@@ -1,0 +1,37 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1><%= @event.name %></h1>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-secondary">
+        <%= @event.status.humanize %>
+      </span>
+
+      <%= link_to "Edit event",
+                  edit_event_path(@event),
+                  class: "btn btn-outline-primary" %>
+    </div>
+  </div>
+
+  <p class="text-muted">
+    <%= @event.group.name %>
+  </p>
+
+  <p><%= @event.description %></p>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">Planning period</h5>
+
+      <p class="mb-0">
+        <%= @event.earliest_date.strftime("%d %B %Y") %>
+        –
+        <%= @event.latest_date.strftime("%d %B %Y") %>
+      </p>
+    </div>
+  </div>
+  <%= render "activities/activity_list", event: @event %>
+  <%= link_to "Back to group",
+              group_path(@event.group),
+              class: "btn btn-outline-secondary" %>
+</div>
