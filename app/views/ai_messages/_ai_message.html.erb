@@ -1,0 +1,4 @@
+<div class="message message--<%= ai_message.role %>">
+  <strong><%= ai_message.role == "user" ? "You" : "AI" %></strong>
+  <%= simple_format(ai_message.content) %>
+</div>
