@@ -1,7 +1,10 @@
 require "test_helper"
 
 class ParticipantTest < ActiveSupport::TestCase
-  setup { @event = create_event }
+  setup do
+    travel_to Date.new(2027, 1, 1)
+    @event = create_event
+  end
 
   test "gets a secure random token on create" do
     participant = @event.participants.create!(name: "Sam")

@@ -2,6 +2,7 @@ require "test_helper"
 
 class ParticipantsControllerTest < ActionDispatch::IntegrationTest
   setup do
+    travel_to Date.new(2027, 1, 1)
     @organizer = create_organizer
     @event = create_event(user: @organizer)
     @participant = @event.participants.create!(name: "Sam")

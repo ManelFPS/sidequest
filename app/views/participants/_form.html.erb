@@ -1,5 +1,6 @@
 <%# Shared by organizer edit and guest edit. Locals: form_url %>
-<% date_limits = { min: @event.earliest_date, max: @event.latest_date } %>
+<% window = Availability.selectable_dates %>
+<% datepicker = { controller: "datepicker", datepicker_min_value: window.first.iso8601, datepicker_max_value: window.last.iso8601 } %>
 
 <div data-controller="availabilities">
   <%= simple_form_for(@participant, url: form_url, method: :patch) do |f| %>
@@ -15,14 +16,14 @@
 
     <h5 class="mt-4 mb-1">Available dates</h5>
     <p class="text-muted small mb-2">
-      Between <%= l(@event.earliest_date, format: :long) %> and <%= l(@event.latest_date, format: :long) %>.
+      Type a date (dd/mm/yyyy) or pick it from the calendar, between <%= l(window.first, format: :long) %> and <%= l(window.last, format: :long) %>.
     </p>
 
     <div data-availabilities-target="container">
       <%= f.simple_fields_for :availabilities do |af| %>
         <div class="row g-2 align-items-start mb-2 availability-row">
           <div class="col-8">
-            <%= af.input :available_on, as: :date, html5: true, label: false, input_html: date_limits %>
+            <%= af.input :available_on, as: :string, label: false, input_html: { data: datepicker, value: af.object.available_on&.iso8601 } %>
           </div>
           <div class="col-4">
             <%= af.hidden_field :_destroy, value: "0" if af.object.persisted? %>
@@ -37,11 +38,9 @@
     <template data-availabilities-target="template">
       <div class="row g-2 align-items-start mb-2 availability-row">
         <div class="col-8">
-          <input type="date"
-                 name="participant[availabilities_attributes][NEW_RECORD][available_on]"
-                 id="participant_availabilities_attributes_NEW_RECORD_available_on"
-                 min="<%= @event.earliest_date %>" max="<%= @event.latest_date %>"
-                 class="form-control date optional">
+          <%= text_field_tag "participant[availabilities_attributes][NEW_RECORD][available_on]", nil,
+                             id: "participant_availabilities_attributes_NEW_RECORD_available_on",
+                             class: "form-control", data: datepicker %>
         </div>
         <div class="col-4">
           <button type="button" class="btn btn-sm btn-outline-danger" data-action="availabilities#remove">
