@@ -46,7 +46,19 @@
     <% end %>
   </div>
 
-  <div class="card-footer bg-transparent d-flex gap-2">
+  <div class="card-footer bg-transparent d-flex flex-wrap gap-2">
+    <% if activity.published? %>
+      <%= button_to "Unpublish",
+                    unpublish_event_activity_path(activity.event, activity),
+                    method: :patch,
+                    class: "btn btn-sm btn-outline-secondary" %>
+    <% else %>
+      <%= button_to "Publish",
+                    publish_event_activity_path(activity.event, activity),
+                    method: :patch,
+                    class: "btn btn-sm btn-success" %>
+    <% end %>
+
     <%= link_to "Edit",
                 edit_event_activity_path(activity.event, activity),
                 class: "btn btn-sm btn-outline-primary" %>

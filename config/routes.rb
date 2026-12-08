@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     resources :activities, only: %i[new create edit update destroy] do
       member do
         patch :publish
+        patch :unpublish
       end
     end
 

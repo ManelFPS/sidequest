@@ -1,6 +1,6 @@
 class ActivitiesController < ApplicationController
   before_action :set_event
-  before_action :set_activity, only: %i[edit update destroy]
+  before_action :set_activity, only: %i[edit update destroy publish unpublish]
 
   def new
     @activity = @event.activities.build
@@ -40,6 +40,34 @@ class ActivitiesController < ApplicationController
     else
       redirect_to event_path(@event),
                   alert: "The activity could not be deleted.",
+                  status: :see_other
+    end
+  end
+
+  def publish
+    if @activity.update(published: true)
+      redirect_to event_path(@event),
+                  notice: "Activity published successfully.",
+                  status: :see_other
+    else
+      redirect_to event_path(@event),
+                  alert: "The activity could not be published.",
+                  status: :see_other
+    end
+  end
+
+  def unpublish
+    if @event.selected_activity_id == @activity.id
+      redirect_to event_path(@event),
+                  alert: "You cannot unpublish the selected activity.",
+                  status: :see_other
+    elsif @activity.update(published: false)
+      redirect_to event_path(@event),
+                  notice: "Activity unpublished successfully.",
+                  status: :see_other
+    else
+      redirect_to event_path(@event),
+                  alert: "The activity could not be unpublished.",
                   status: :see_other
     end
   end
