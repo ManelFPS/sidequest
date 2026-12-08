@@ -21,7 +21,18 @@ class Event < ApplicationRecord
   }, validate: true
 
   validates :name, :earliest_date, :latest_date, presence: true
+
+  validates :selected_activity_id, :scheduled_at,
+            presence: true,
+            if: :final_plan?
+
   validate :valid_date_range
+  validate :valid_selected_activity, if: :final_plan?
+  validate :scheduled_date_within_range, if: :final_plan?
+
+  def final_plan?
+    finalized? || completed?
+  end
 
   private
 
@@ -30,5 +41,23 @@ class Event < ApplicationRecord
     return if latest_date >= earliest_date
 
     errors.add(:latest_date, "must be on or after the earliest date")
+  end
+
+  def valid_selected_activity
+    return if selected_activity_id.blank?
+
+    if selected_activity.nil? || selected_activity.event_id != id
+      errors.add(:selected_activity_id, "must belong to this event")
+    elsif !selected_activity.published?
+      errors.add(:selected_activity_id, "must be published")
+    end
+  end
+
+  def scheduled_date_within_range
+    return if scheduled_at.blank?
+    return if earliest_date.blank? || latest_date.blank?
+    return if scheduled_at.to_date.between?(earliest_date, latest_date)
+
+    errors.add(:scheduled_at, "must be within the planning period")
   end
 end

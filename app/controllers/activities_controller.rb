@@ -1,5 +1,6 @@
 class ActivitiesController < ApplicationController
   before_action :set_event
+  before_action :ensure_event_open
   before_action :set_activity, only: %i[edit update destroy publish unpublish]
 
   def new
@@ -89,5 +90,13 @@ class ActivitiesController < ApplicationController
       :location,
       :price
     )
+  end
+
+  def ensure_event_open
+    return unless @event.final_plan?
+
+    redirect_to event_path(@event),
+                alert: "This event has already been finalized.",
+                status: :see_other
   end
 end

@@ -1,6 +1,7 @@
 class EventsController < ApplicationController
   before_action :set_group, only: %i[new create]
-  before_action :set_event, only: %i[show edit update]
+  before_action :set_event, only: %i[show edit update finalize]
+  before_action :ensure_event_open, only: %i[edit update finalize]
 
   def new
     @event = @group.events.build
@@ -24,9 +25,25 @@ class EventsController < ApplicationController
 
   def update
     if @event.update(event_params)
-      redirect_to event_path(@event), notice: "Event updated successfully."
+      redirect_to event_path(@event),
+                  notice: "Event updated successfully.",
+                  status: :see_other
     else
       render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def finalize
+    @event.assign_attributes(finalization_params)
+    @event.status = :finalized
+
+    if @event.save
+      redirect_to event_path(@event),
+                  notice: "Event finalized successfully.",
+                  status: :see_other
+    else
+      @event.status = @event.status_in_database
+      render :show, status: :unprocessable_entity
     end
   end
 
@@ -40,12 +57,27 @@ class EventsController < ApplicationController
     @event = current_user.events.find(params[:id])
   end
 
+  def ensure_event_open
+    return unless @event.final_plan?
+
+    redirect_to event_path(@event),
+                alert: "This event has already been finalized.",
+                status: :see_other
+  end
+
   def event_params
     params.require(:event).permit(
       :name,
       :description,
       :earliest_date,
       :latest_date
+    )
+  end
+
+  def finalization_params
+    params.require(:event).permit(
+      :selected_activity_id,
+      :scheduled_at
     )
   end
 end

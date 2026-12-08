@@ -3,13 +3,15 @@
     <h1><%= @event.name %></h1>
 
     <div class="d-flex align-items-center gap-2">
-      <span class="badge bg-secondary">
+      <span class="badge <%= @event.final_plan? ? "bg-success" : "bg-secondary" %>">
         <%= @event.status.humanize %>
       </span>
 
-      <%= link_to "Edit event",
-                  edit_event_path(@event),
-                  class: "btn btn-outline-primary" %>
+      <% unless @event.final_plan? %>
+        <%= link_to "Edit event",
+                    edit_event_path(@event),
+                    class: "btn btn-outline-primary" %>
+      <% end %>
     </div>
   </div>
 
@@ -19,18 +21,26 @@
 
   <p><%= @event.description %></p>
 
-  <div class="card mb-4">
-    <div class="card-body">
-      <h5 class="card-title">Planning period</h5>
+  <% if @event.final_plan? %>
+    <%= render "events/finalized_plan", event: @event %>
+  <% else %>
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Planning period</h5>
 
-      <p class="mb-0">
-        <%= @event.earliest_date.strftime("%d %B %Y") %>
-        –
-        <%= @event.latest_date.strftime("%d %B %Y") %>
-      </p>
+        <p class="mb-0">
+          <%= @event.earliest_date.strftime("%d %B %Y") %>
+          –
+          <%= @event.latest_date.strftime("%d %B %Y") %>
+        </p>
+      </div>
     </div>
-  </div>
-  <%= render "activities/activity_list", event: @event %>
+
+    <%= render "activities/activity_list", event: @event %>
+
+    <%= render "events/finalization_form" %>
+  <% end %>
+
   <%= link_to "Back to group",
               group_path(@event.group),
               class: "btn btn-outline-secondary" %>
