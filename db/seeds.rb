@@ -2,9 +2,9 @@ abort "Development seeds only" unless Rails.env.development?
 
 puts "Creating organizer..."
 
-user = User.find_or_create_by!(email: "organizer@example.com") do |u|
-  u.name = "Manuel"
-  u.password = "password123"
+user = User.find_or_create_by!(email: "test@example.com") do |u|
+  u.name = "Test User"
+  u.password = "password"
 end
 
 puts "Creating group..."
