@@ -22,8 +22,7 @@ class ActivitiesController < ApplicationController
 
   def update
     if @activity.update(activity_params)
-      redirect_to event_path(@event), notice: "Activity updated successfully.",
-                                     status: :see_other
+      redirect_to_event notice: "Activity updated successfully."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -31,49 +30,37 @@ class ActivitiesController < ApplicationController
 
   def destroy
     if @event.selected_activity_id == @activity.id
-      redirect_to event_path(@event),
-                  alert: "You cannot delete the selected activity.",
-                  status: :see_other
+      redirect_to_event alert: "You cannot delete the selected activity."
     elsif @activity.destroy
-      redirect_to event_path(@event),
-                  notice: "Activity deleted successfully.",
-                  status: :see_other
+      redirect_to_event notice: "Activity deleted successfully."
     else
-      redirect_to event_path(@event),
-                  alert: "The activity could not be deleted.",
-                  status: :see_other
+      redirect_to_event alert: "The activity could not be deleted."
     end
   end
 
   def publish
     if @activity.update(published: true)
-      redirect_to event_path(@event),
-                  notice: "Activity published successfully.",
-                  status: :see_other
+      redirect_to_event notice: "Activity published successfully."
     else
-      redirect_to event_path(@event),
-                  alert: "The activity could not be published.",
-                  status: :see_other
+      redirect_to_event alert: "The activity could not be published."
     end
   end
 
   def unpublish
     if @event.selected_activity_id == @activity.id
-      redirect_to event_path(@event),
-                  alert: "You cannot unpublish the selected activity.",
-                  status: :see_other
+      redirect_to_event alert: "You cannot unpublish the selected activity."
     elsif @activity.update(published: false)
-      redirect_to event_path(@event),
-                  notice: "Activity unpublished successfully.",
-                  status: :see_other
+      redirect_to_event notice: "Activity unpublished successfully."
     else
-      redirect_to event_path(@event),
-                  alert: "The activity could not be unpublished.",
-                  status: :see_other
+      redirect_to_event alert: "The activity could not be unpublished."
     end
   end
 
   private
+
+  def redirect_to_event(**flash)
+    redirect_to event_path(@event), status: :see_other, **flash
+  end
 
   def set_event
     @event = current_user.events.find(params[:event_id])
@@ -95,8 +82,6 @@ class ActivitiesController < ApplicationController
   def ensure_event_open
     return unless @event.final_plan?
 
-    redirect_to event_path(@event),
-                alert: "This event has already been finalized.",
-                status: :see_other
+    redirect_to_event alert: "This event has already been finalized."
   end
 end
