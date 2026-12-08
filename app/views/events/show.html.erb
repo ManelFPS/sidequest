@@ -36,6 +36,12 @@
       </div>
     </div>
 
+    <div class="mb-4">
+      <%= link_to "Ask the AI assistant",
+                  event_ai_chats_path(@event),
+                  class: "btn btn-primary" %>
+    </div>
+
     <%= render "activities/activity_list", event: @event %>
 
     <%= render "events/finalization_form" %>

@@ -1,0 +1,5 @@
+<div class="container py-5" style="max-width: 650px;">
+  <h2 class="mb-3">Edit Participant: <%= @participant.name %></h2>
+  <%= render "form", form_url: event_participant_path(@event, @participant) %>
+  <%= link_to "Back to Event", @event, class: "btn btn-link mt-3 ps-0" %>
+</div>
