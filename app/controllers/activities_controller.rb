@@ -1,5 +1,6 @@
 class ActivitiesController < ApplicationController
   before_action :set_event
+  before_action :set_activity, only: %i[edit update destroy]
 
   def new
     @activity = @event.activities.build
@@ -15,10 +16,42 @@ class ActivitiesController < ApplicationController
     end
   end
 
+  def edit
+  end
+
+  def update
+    if @activity.update(activity_params)
+      redirect_to event_path(@event), notice: "Activity updated successfully.",
+                                     status: :see_other
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    if @event.selected_activity_id == @activity.id
+      redirect_to event_path(@event),
+                  alert: "You cannot delete the selected activity.",
+                  status: :see_other
+    elsif @activity.destroy
+      redirect_to event_path(@event),
+                  notice: "Activity deleted successfully.",
+                  status: :see_other
+    else
+      redirect_to event_path(@event),
+                  alert: "The activity could not be deleted.",
+                  status: :see_other
+    end
+  end
+
   private
 
   def set_event
     @event = current_user.events.find(params[:event_id])
+  end
+
+  def set_activity
+    @activity = @event.activities.find(params[:id])
   end
 
   def activity_params
