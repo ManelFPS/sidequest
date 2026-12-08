@@ -1,7 +1,75 @@
 require "test_helper"
 
 class ParticipantsControllerTest < ActionDispatch::IntegrationTest
-  # test "the truth" do
-  #   assert true
-  # end
+  setup do
+    @organizer = create_organizer
+    @event = create_event(user: @organizer)
+    @participant = @event.participants.create!(name: "Sam")
+  end
+
+  test "requires login" do
+    post event_participants_path(@event), params: { participant: { name: "Kim" } }
+
+    assert_redirected_to new_user_session_path
+  end
+
+  test "the organizer adds a participant, who gets a token" do
+    sign_in @organizer
+
+    assert_difference -> { @event.participants.count }, 1 do
+      post event_participants_path(@event), params: { participant: { name: "Kim" } }
+    end
+
+    assert_redirected_to event_path(@event)
+    assert @event.participants.find_by(name: "Kim").token.present?
+  end
+
+  test "another user cannot manage this event's participants" do
+    intruder = create_organizer(email: "intruder@example.com")
+
+    sign_in intruder
+    assert_no_difference -> { Participant.count } do
+      post event_participants_path(@event), params: { participant: { name: "Kim" } }
+    end
+    assert_response :not_found
+
+    sign_in intruder # a 404 response doesn't persist the login cookie
+    assert_no_difference -> { Participant.count } do
+      delete event_participant_path(@event, @participant)
+    end
+    assert_response :not_found
+  end
+
+  test "the organizer edits a participant" do
+    sign_in @organizer
+
+    get edit_event_participant_path(@event, @participant)
+    assert_response :success
+
+    patch event_participant_path(@event, @participant), params: { participant: { name: "Samantha" } }
+    assert_equal "Samantha", @participant.reload.name
+  end
+
+  test "the organizer revokes and regenerates an invite link" do
+    sign_in @organizer
+    old_token = @participant.token
+
+    patch revoke_access_event_participant_path(@event, @participant)
+    assert @participant.reload.access_revoked?
+
+    patch regenerate_access_event_participant_path(@event, @participant)
+    @participant.reload
+    refute @participant.access_revoked?
+    refute_equal old_token, @participant.token
+  end
+
+  test "the organizer removes a participant and their dates" do
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 12))
+    sign_in @organizer
+
+    assert_difference -> { Availability.count }, -1 do
+      delete event_participant_path(@event, @participant)
+    end
+    refute Participant.exists?(@participant.id)
+  end
 end

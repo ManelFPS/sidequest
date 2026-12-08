@@ -1,0 +1,62 @@
+<%# Shared by organizer edit and guest edit. Locals: form_url %>
+<% date_limits = { min: @event.earliest_date, max: @event.latest_date } %>
+
+<div data-controller="availabilities">
+  <%= simple_form_for(@participant, url: form_url, method: :patch) do |f| %>
+    <%= f.error_notification %>
+    <% if f.object.errors[:base].any? %>
+      <div class="alert alert-danger"><%= f.object.errors[:base].to_sentence %></div>
+    <% end %>
+
+    <%= f.input :name, label: "Name" %>
+    <%= f.input :budget, label: "Budget (€)", input_html: { min: 0, step: 1 } %>
+    <%= f.input :preferred_location, label: "Preferred location" %>
+    <%= f.input :preferences, label: "Preferences (dietary, activities…)", input_html: { rows: 3 } %>
+
+    <h5 class="mt-4 mb-1">Available dates</h5>
+    <p class="text-muted small mb-2">
+      Between <%= l(@event.earliest_date, format: :long) %> and <%= l(@event.latest_date, format: :long) %>.
+    </p>
+
+    <div data-availabilities-target="container">
+      <%= f.simple_fields_for :availabilities do |af| %>
+        <div class="row g-2 align-items-start mb-2 availability-row">
+          <div class="col-8">
+            <%= af.input :available_on, as: :date, html5: true, label: false, input_html: date_limits %>
+          </div>
+          <div class="col-4">
+            <%= af.hidden_field :_destroy, value: "0" if af.object.persisted? %>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="availabilities#remove">
+              Remove
+            </button>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <template data-availabilities-target="template">
+      <div class="row g-2 align-items-start mb-2 availability-row">
+        <div class="col-8">
+          <input type="date"
+                 name="participant[availabilities_attributes][NEW_RECORD][available_on]"
+                 id="participant_availabilities_attributes_NEW_RECORD_available_on"
+                 min="<%= @event.earliest_date %>" max="<%= @event.latest_date %>"
+                 class="form-control date optional">
+        </div>
+        <div class="col-4">
+          <button type="button" class="btn btn-sm btn-outline-danger" data-action="availabilities#remove">
+            Remove
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <button type="button" class="btn btn-sm btn-outline-primary mt-1" data-action="availabilities#add">
+      + Add another date
+    </button>
+
+    <div class="mt-4">
+      <%= f.button :submit, "Save", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>
