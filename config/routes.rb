@@ -1,16 +1,48 @@
 Rails.application.routes.draw do
   devise_for :users
-  root to: "pages#home"
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "up" => "rails/health#show", as: :rails_health_check
+  root "pages#home"
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # Developer 1 — Groups and organizer dashboard
+  resources :groups, only: %i[index show new create edit update] do
+    resources :events, only: %i[new create]
+  end
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  resources :events, only: %i[show edit update] do
+    # Developer 2 — Events and activities
+    member do
+      patch :finalize
+    end
+
+    resources :activities, only: %i[new create edit update destroy] do
+      member do
+        patch :publish
+      end
+    end
+
+    # Lead Programmer — Participant management
+    resources :participants, only: %i[create edit update destroy] do
+      member do
+        patch :regenerate_access
+        patch :revoke_access
+      end
+    end
+
+    # Developer 4 — AI assistant
+    resource :ai_chat, only: %i[show create] do
+      resources :ai_messages, only: :create
+    end
+  end
+
+  # Lead Programmer — Guest invitations
+  get "invite/:token", to: "guests/sessions#show", as: :guest_invitation
+  post "invite/:token", to: "guests/sessions#create"
+
+  namespace :guests do
+    resource :session, only: :destroy
+
+    resources :events, only: [] do
+      resource :participant, only: %i[show edit update]
+    end
+  end
 end
