@@ -76,4 +76,16 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path
   end
+
+  test "a guest cannot change their response once the event is finalized" do
+    @event.update_column(:status, Event.statuses[:finalized])
+    post guest_invitation_path(token: @participant.token)
+
+    get edit_guests_event_participant_path(@event)
+    assert_redirected_to guests_event_participant_path(@event)
+
+    patch guests_event_participant_path(@event), params: { participant: { budget: 99 } }
+    assert_redirected_to guests_event_participant_path(@event)
+    assert_nil @participant.reload.budget
+  end
 end

@@ -3,6 +3,7 @@ module Guests
   class ParticipantsController < ApplicationController
     skip_before_action :authenticate_user!
     before_action :set_guest_participant
+    before_action :ensure_responses_open, only: %i[edit update]
 
     def show
     end
@@ -33,6 +34,14 @@ module Guests
       else
         @event = @participant.event
       end
+    end
+
+    def ensure_responses_open
+      return unless @event.final_plan?
+
+      redirect_to guests_event_participant_path(@event),
+                  alert: "The plan is final, so responses are closed.",
+                  status: :see_other
     end
 
     def guest_participant_params

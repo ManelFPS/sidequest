@@ -73,4 +73,27 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     end
     refute Participant.exists?(@participant.id)
   end
+
+  test "participants cannot be added or removed once the event is finalized" do
+    @event.update_column(:status, Event.statuses[:finalized])
+    sign_in @organizer
+
+    post event_participants_path(@event), params: { participant: { name: "Kim" } }
+    assert_redirected_to event_path(@event)
+    refute @event.participants.exists?(name: "Kim")
+
+    delete event_participant_path(@event, @participant)
+    assert_redirected_to event_path(@event)
+    assert Participant.exists?(@participant.id)
+  end
+
+  test "invite links can still be regenerated once the event is finalized" do
+    @event.update_column(:status, Event.statuses[:finalized])
+    sign_in @organizer
+    old_token = @participant.token
+
+    patch regenerate_access_event_participant_path(@event, @participant)
+
+    refute_equal old_token, @participant.reload.token
+  end
 end

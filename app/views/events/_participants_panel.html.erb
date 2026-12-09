@@ -1,0 +1,17 @@
+<%# Organizer: participants overview on the event dashboard (open events only).
+    The list and form partials belong to the participants feature. %>
+<% active_participants = event.participants.active %>
+
+<section class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="card-title mb-0">Participants</h5>
+      <span class="text-muted small">
+        <%= active_participants.submitted.count %> of <%= active_participants.count %> responded
+      </span>
+    </div>
+
+    <%= render "participants/list", event: event %>
+    <%= render "participants/new", event: event %>
+  </div>
+</section>
