@@ -47,12 +47,13 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :solid_cache_store
+  # Heroku gives us a single Postgres database and one web process, so we don't use
+  # Solid Cache/Queue (they need their own databases). Nothing uses the cache yet.
+  config.cache_store = :memory_store
 
-  # Replace the default in-process and non-durable queuing backend for Active Job.
-  config.active_job.queue_adapter = :solid_queue
-  config.solid_queue.connects_to = { database: { writing: :queue } }
+  # Jobs (AI replies) run inside the web process, like in development. A job running
+  # at the exact moment the server restarts is lost; acceptable for this MVP.
+  config.active_job.queue_adapter = :async
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

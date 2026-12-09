@@ -84,21 +84,8 @@ test:
 # Read https://guides.rubyonrails.org/configuring.html#configuring-a-database
 # for a full overview on how database connection configuration can be specified.
 #
+# Heroku provides one database through DATABASE_URL. We don't use separate
+# cache/queue/cable databases (see config/environments/production.rb and cable.yml).
 production:
-  primary: &primary_production
-    <<: *default
-    database: sidequest_production
-    username: sidequest
-    password: <%= ENV["SIDEQUEST_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: sidequest_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: sidequest_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: sidequest_production_cable
-    migrations_paths: db/cable_migrate
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>
