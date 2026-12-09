@@ -281,6 +281,10 @@
   margin: 0 0 8px;
   color: #dc2626;
   font-size: 14px;
+
+  &:empty {
+    display: none;
+  }
 }
 
 /* ---------- Side panel ---------- */
