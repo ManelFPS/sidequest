@@ -6,7 +6,7 @@
 
   <div class="card shadow-sm">
     <div class="card-body p-4">
-      <h3 class="mb-3"><%= @event.final_plan? ? "Your response" : "Thanks, #{@participant.name}!" %></h3>
+      <h3 class="mb-3">Your response</h3>
       <p><strong>Event:</strong> <%= @event.name %></p>
       <p><strong>Budget:</strong> <%= @participant.budget.present? ? "€#{@participant.budget}" : "Not set" %></p>
       <p><strong>Preferred Location:</strong> <%= @participant.preferred_location.presence || "Not set" %></p>
