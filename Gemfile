@@ -71,6 +71,8 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+  # Minitest 6 moved `stub` and `Minitest::Mock` into this separate gem
+  gem "minitest-mock"
 end
 
 # For AI
