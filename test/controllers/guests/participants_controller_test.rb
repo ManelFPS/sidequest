@@ -88,4 +88,19 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to guests_event_participant_path(@event)
     assert_nil @participant.reload.budget
   end
+
+  test "a guest sees the final plan and who's coming once the event is finalized" do
+    activity = @event.activities.create!(title: "Bowling", published: true)
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    post guest_invitation_path(token: @participant.token)
+
+    get guests_event_participant_path(@event)
+
+    assert_response :success
+    assert_match "Bowling", response.body
+    assert_select "h5", "Who's coming"
+    assert_select "a", text: "Edit My Response", count: 0
+    assert_select "h3", "Your response"
+  end
 end
