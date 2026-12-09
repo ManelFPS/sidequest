@@ -37,9 +37,16 @@
     </div>
 
     <div class="mb-4">
-      <%= link_to "Ask the AI assistant",
-                  event_ai_chat_path(@event),
-                  class: "btn btn-primary" %>
+      <% if @event.ai_chat.present? %>
+        <%= link_to "Ask the AI assistant",
+                    event_ai_chat_path(@event),
+                    class: "btn btn-primary" %>
+      <% else %>
+        <%= button_to "Ask the AI assistant",
+                      event_ai_chat_path(@event),
+                      method: :post,
+                      class: "btn btn-primary" %>
+      <% end %>
     </div>
 
     <%= render "activities/activity_list", event: @event %>
