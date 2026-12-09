@@ -1,6 +1,6 @@
 # app/services/ai_chat_responder.rb
 class AiChatResponder
-  MODEL = "gpt-4o-mini"
+  MODEL = "gpt-6-luna"
 
   def initialize(ai_chat)
     @ai_chat = ai_chat
