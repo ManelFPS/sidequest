@@ -1,6 +1,7 @@
 class AiMessagesController < ApplicationController
-  before_action :set_event_and_chat
+  before_action :set_event
   before_action :ensure_event_open
+  before_action :set_ai_chat
 
   def create
     @ai_message = @ai_chat.ai_messages.new(ai_message_params.merge(role: "user"))
@@ -30,9 +31,23 @@ class AiMessagesController < ApplicationController
 
   private
 
-  # The AI chat is private to the organizer, so only their own events are allowed.
-  def set_event_and_chat
-    @event = accessible_events.find(params[:event_id])
+  # The AI chat is private to the organizer, so only their own events are allowed
+  # (not accessible_events, which also includes events they're a participant in).
+  def set_event
+    @event = current_user.events.find(params[:event_id])
+  end
+
+  # Finalized events are locked; checked before the chat can be auto-created.
+  def ensure_event_open
+    return unless @event.final_plan?
+
+    redirect_to event_path(@event),
+                alert: "This event has already been finalized.",
+                status: :see_other
+  end
+
+  # Creating the chat here is fine: this is a POST.
+  def set_ai_chat
     @ai_chat = @event.ai_chat || @event.create_ai_chat!
   end
 

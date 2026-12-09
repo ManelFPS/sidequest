@@ -2,6 +2,9 @@ require "test_helper"
 
 class AiMessagesControllerTest < ActionDispatch::IntegrationTest
   # Integration tests only enqueue jobs, so the real AI is never called here.
+  # The chat form submits through Turbo, which asks for a Turbo Stream response.
+  TURBO_STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html" }.freeze
+
   setup do
     travel_to Date.new(2027, 1, 1)
     @organizer = create_organizer
@@ -14,23 +17,25 @@ class AiMessagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_difference -> { @ai_chat.ai_messages.count }, 1 do
       assert_enqueued_with(job: AiReplyJob) do
-        post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Ideas?" } }
+        post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Ideas?" } }, headers: TURBO_STREAM
       end
     end
 
-    assert_redirected_to event_ai_chat_path(@event)
-    assert_response :see_other
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_equal "user", @ai_chat.ai_messages.last.role
   end
 
-  test "a blank message is rejected" do
+  test "a blank message is rejected with an error" do
     sign_in @organizer
 
     assert_no_difference -> { AiMessage.count } do
-      post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "" } }
+      post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "" } }, headers: TURBO_STREAM
     end
 
     assert_response :unprocessable_entity
+    assert_match "chat_errors", response.body
+    assert_match "Content can't be blank", response.body
   end
 
   test "a registered participant cannot post to the organizer's chat" do
@@ -39,29 +44,32 @@ class AiMessagesControllerTest < ActionDispatch::IntegrationTest
     sign_in guest_user
 
     assert_no_difference -> { AiMessage.count } do
-      post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Hi" } }
+      post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Hi" } }, headers: TURBO_STREAM
     end
 
     assert_response :not_found
   end
 
-  test "a finalized event does not accept messages" do
+  test "a finalized event does not accept messages or get a chat" do
+    @ai_chat.destroy
     @event.update_column(:status, Event.statuses[:finalized])
     sign_in @organizer
 
     assert_no_difference -> { AiMessage.count } do
-      post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Hi" } }
+      post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Hi" } }, headers: TURBO_STREAM
     end
 
     assert_redirected_to event_path(@event)
+    assert_nil @event.reload.ai_chat
   end
 
-  test "without a chat the organizer is sent back to the event" do
+  test "the first message creates the chat if it doesn't exist yet" do
     @ai_chat.destroy
     sign_in @organizer
 
-    post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Hi" } }
+    post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Hi" } }, headers: TURBO_STREAM
 
-    assert_redirected_to event_path(@event)
+    assert_response :success
+    assert_equal ["Hi"], @event.reload.ai_chat.ai_messages.map(&:content)
   end
 end

@@ -55,9 +55,8 @@
     </main>
 
     <footer class="sidekick__footer">
-      <% if @ai_message.errors.any? %>
-        <p class="sidekick__error" id="chat_errors"></p>
-      <% end %>
+      <%# Always present so Turbo Stream can fill it; hidden by CSS while empty. %>
+      <p class="sidekick__error" id="chat_errors"></p>
 
       <%= form_with model: @ai_message,
                     url: event_ai_chat_ai_messages_path(@event),
