@@ -3,5 +3,5 @@ class Group < ApplicationRecord
 
   has_many :events
 
-  validates :name, presence: true
+  validates :name, presence: true, uniqueness: { scope: :user_id }
 end

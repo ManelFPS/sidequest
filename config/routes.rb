@@ -4,7 +4,7 @@ Rails.application.routes.draw do
   root "pages#home"
 
   # Developer 1 — Groups and organizer dashboard
-  resources :groups, only: %i[index show new create edit update] do
+  resources :groups, only: %i[index show new create edit update destroy] do
     resources :events, only: %i[new create]
   end
 
