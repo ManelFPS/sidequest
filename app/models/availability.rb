@@ -1,13 +1,13 @@
 class Availability < ApplicationRecord
   # How far ahead participants can pick dates.
-  BOOKING_WINDOW = 2.months
+  BOOKING_WINDOW = 3.months
 
   belongs_to :participant, inverse_of: :availabilities
 
   validates :available_on, presence: true, uniqueness: { scope: :participant_id }
   validate :within_booking_window, if: :will_save_change_to_available_on?
 
-  # Dates a participant can choose from: today up to 2 months ahead.
+  # Dates a participant can choose from: today up to 3 months ahead.
   def self.selectable_dates
     Date.current..(Date.current + BOOKING_WINDOW)
   end

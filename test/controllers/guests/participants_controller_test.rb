@@ -39,11 +39,11 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_empty @participant.availabilities.reload
   end
 
-  test "a date more than 2 months ahead is not saved" do
+  test "a date more than 3 months ahead is not saved" do
     post guest_invitation_path(token: @participant.token)
 
     patch guests_event_participant_path(@event), params: { participant: {
-      availabilities_attributes: { "0" => { available_on: "2027-03-15" } }
+      availabilities_attributes: { "0" => { available_on: "2027-04-15" } }
     } }
 
     assert_response :unprocessable_entity
