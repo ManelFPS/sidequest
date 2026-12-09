@@ -47,6 +47,27 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", "Edit My Response"
   end
 
+  test "reopening the link in the same browser skips the invite page" do
+    @participant.update!(submitted_at: Time.current)
+    post guest_invitation_path(token: @participant.token)
+
+    get guest_invitation_path(token: @participant.token)
+
+    assert_redirected_to guests_event_participant_path(@event)
+    follow_redirect!
+    assert_select "h3", "Your response"
+  end
+
+  test "another participant's link in the same browser still shows the invite page" do
+    other = @event.participants.create!(name: "Kim")
+    post guest_invitation_path(token: @participant.token)
+
+    get guest_invitation_path(token: other.token)
+
+    assert_response :success
+    assert_match "Continue as Kim", response.body
+  end
+
   test "a finalized event's invite link shows the plan without starting a session" do
     finalize_event
 
