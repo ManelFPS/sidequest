@@ -3,7 +3,7 @@ abort "Development seeds only" unless Rails.env.development?
 puts "Creating organizer..."
 
 user = User.find_or_create_by!(email: "test@example.com") do |u|
-  u.name = "Test User"
+  u.name = "SideQuest"
   u.password = "password"
 end
 
