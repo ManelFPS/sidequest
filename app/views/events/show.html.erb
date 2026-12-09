@@ -36,6 +36,15 @@
       </div>
     </div>
 
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Participants</h5>
+
+        <%= render "participants/list", event: @event %>
+        <%= render "participants/new", event: @event %>
+      </div>
+    </div>
+
     <div class="mb-4">
       <%= link_to "Ask the AI assistant",
                   event_ai_chat_path(@event),
