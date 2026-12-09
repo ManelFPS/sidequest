@@ -7,7 +7,7 @@ class Event < ApplicationRecord
   has_many :availabilities, through: :participants
   has_many :activities
 
-  has_one :ai_chat
+  has_one :ai_chat, dependent: :destroy
 
   belongs_to :selected_activity,
              class_name: "Activity",

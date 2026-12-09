@@ -1,14 +1,147 @@
 <%= turbo_stream_from @ai_chat %>
 
-<h1>AI assistant – <%= @event.name %></h1>
+<div class="sidekick" data-controller="chat">
 
-<div id="messages">
-  <% @ai_chat.ai_messages.each do |message| %>
-    <%= render "ai_messages/ai_message", ai_message: message %>
-  <% end %>
+  <!-- ============ CHAT COLUMN ============ -->
+  <section class="sidekick__chat">
+
+    <header class="sidekick__header">
+      <%= link_to "←", event_path(@event), class: "sidekick__back", title: "Back to event" %>
+      <div class="sidekick__logo">✦</div>
+      <div class="sidekick__heading">
+        <h1>SideKick</h1>
+        <p><span class="sidekick__online"></span>Your personal AI companion for every quest · <%= @event.name %></p>
+      </div>
+    </header>
+
+    <main class="sidekick__body" data-chat-target="body">
+      <% if @ai_chat.ai_messages.empty? %>
+        <div class="sidekick__empty" id="sidekick_empty">
+          <div class="sidekick__empty-logo">✦</div>
+          <h2>How can I help plan <%= @event.name %>?</h2>
+          <p>I know your group's preferences, budgets, availabilities and suggested activities.</p>
+
+          <div class="sidekick__suggestions">
+            <% [
+                 ["🎯", "Suggest 3 activities that fit everyone's budget"],
+                 ["📅", "Which date works best for the group?"],
+                 ["💬", "Summarize everyone's preferences"],
+                 ["💶", "What is the average budget of the group?"]
+               ].each do |icon, text| %>
+              <button type="button" class="sidekick__chip"
+                      data-action="chat#suggest"
+                      data-chat-text-param="<%= text %>">
+                <span class="sidekick__chip-icon"><%= icon %></span>
+                <span><%= text %></span>
+              </button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <div id="messages" class="sidekick__messages" data-chat-target="messages">
+        <% @ai_chat.ai_messages.each do |message| %>
+          <%= render "ai_messages/ai_message", ai_message: message %>
+        <% end %>
+      </div>
+
+      <div class="chat-typing <%= 'is-visible' if @ai_chat.ai_messages.last&.role == 'user' %>"
+           data-chat-target="typing">
+        <div class="chat-message__avatar">✦</div>
+        <div class="chat-typing__bubble">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="sidekick__footer">
+      <% if @ai_message.errors.any? %>
+        <p class="sidekick__error" id="chat_errors"></p>
+      <% end %>
+
+      <%= form_with model: @ai_message,
+                    url: event_ai_chat_ai_messages_path(@event),
+                    class: "sidekick__form",
+                    data: { action: "turbo:submit-start->chat#submitting turbo:submit-end->chat#submitted" } do |f| %>
+        <%= f.text_area :content,
+                        rows: 1,
+                        placeholder: "Ask Sidekick anything about this event…",
+                        class: "sidekick__input",
+                        data: { chat_target: "input", action: "keydown->chat#keydown input->chat#resize" } %>
+        <%= f.button class: "sidekick__send", data: { chat_target: "send" }, title: "Send" do %>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>
+          </svg>
+        <% end %>
+      <% end %>
+
+      <p class="sidekick__hint">Enter to send · Shift + Enter for a new line · AI can make mistakes</p>
+    </footer>
+  </section>
+
+  <!-- ============ SIDE PANEL ============ -->
+  <aside class="sidekick__sidebar">
+    <h2 class="sidekick__sidebar-title">What Sidekick knows</h2>
+
+    <div class="sidekick__card">
+      <h3>Event</h3>
+      <dl class="sidekick__facts">
+        <dt>Status</dt>
+        <dd><span class="sidekick__badge"><%= @event.status.to_s.humanize %></span></dd>
+
+        <dt>Possible dates</dt>
+        <dd>
+          <%= @event.earliest_date.strftime("%d %b") %>
+          –
+          <%= @event.latest_date.strftime("%d %b %Y") %>
+        </dd>
+
+        <dt>Scheduled</dt>
+        <dd><%= @event.scheduled_at ? @event.scheduled_at.strftime("%d %b %Y, %H:%M") : "Not yet" %></dd>
+
+        <dt>Activity</dt>
+        <dd>
+          <%= Activity.find_by(id: @event.selected_activity_id)&.title || "Not chosen yet" %>
+        </dd>
+      </dl>
+    </div>
+
+    <div class="sidekick__card">
+      <h3>Participants <span class="sidekick__count"><%= @event.participants.size %></span></h3>
+      <% if @event.participants.any? %>
+        <ul class="sidekick__people">
+          <% @event.participants.each do |participant| %>
+            <li>
+              <span class="sidekick__initial"><%= participant.name.first.upcase %></span>
+              <span class="sidekick__person-name"><%= participant.name %></span>
+              <span class="sidekick__person-budget">
+                <%= participant.budget ? number_to_currency(participant.budget, unit: "€", format: "%n %u", strip_insignificant_zeros: true) : "—" %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="sidekick__muted">No participants yet.</p>
+      <% end %>
+    </div>
+
+    <div class="sidekick__card">
+      <h3>Activities <span class="sidekick__count"><%= @event.activities.size %></span></h3>
+      <% if @event.activities.any? %>
+        <ul class="sidekick__activities">
+          <% @event.activities.first(5).each do |activity| %>
+            <li>
+              <span><%= activity.title %></span>
+              <span class="sidekick__muted">
+                <%= activity.price ? number_to_currency(activity.price, unit: "€", format: "%n %u", strip_insignificant_zeros: true) : "" %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="sidekick__muted">No activities yet. Ask Sidekick for ideas!</p>
+      <% end %>
+    </div>
+  </aside>
 </div>
-
-<%= form_with model: @ai_message, url: event_ai_chat_ai_messages_path(@event) do |f| %>
-  <%= f.text_area :content, rows: 3, placeholder: "e.g. Suggest 3 activities that fit everyone's budget" %>
-  <%= f.submit "Send" %>
-<% end %>

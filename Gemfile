@@ -77,3 +77,4 @@ end
 
 # For AI
 gem "ruby_llm"
+gem "redcarpet"
