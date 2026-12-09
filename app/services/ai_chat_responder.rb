@@ -1,6 +1,6 @@
 # app/services/ai_chat_responder.rb
 class AiChatResponder
-  MODEL = "gpt-6-luna"
+  MODEL = "gpt-4o-mini"
 
   def initialize(ai_chat)
     @ai_chat = ai_chat
@@ -31,8 +31,8 @@ class AiChatResponder
       Name: #{@event.name}
       Description: #{@event.description}
       Status: #{@event.status}
-      Date range: #{@event.start_date} to #{@event.end_date}
-      Selected date: #{@event.selected_date || 'not chosen yet'}
+      Possible dates: #{@event.earliest_date} to #{@event.latest_date}
+      Final date: #{@event.scheduled_at || 'not chosen yet'}
 
       PARTICIPANTS
       #{participants_text}
@@ -44,8 +44,10 @@ class AiChatResponder
 
   def participants_text
     @event.participants.includes(:availabilities).map do |p|
-      dates = p.availabilities.map(&:available_dates).join(", ")
-      "- #{p.name} | preferences: #{p.preferences} | budget: #{p.budget} | available: #{dates.presence || 'unknown'}"
+      dates = p.availabilities.map(&:available_on).join(", ")
+      "- #{p.name} | preferences: #{p.preferences} | budget: #{p.budget} " \
+        "| preferred location: #{p.preferred_location.presence || 'unknown'} " \
+        "| available: #{dates.presence || 'unknown'}"
     end.join("\n").presence || "None yet."
   end
 
