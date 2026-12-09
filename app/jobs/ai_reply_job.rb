@@ -2,6 +2,8 @@
 class AiReplyJob < ApplicationJob
   queue_as :default
 
+  FALLBACK_REPLY = "Sorry, the AI assistant is not available right now. Please try again.".freeze
+
   def perform(user_message)
     chat = user_message.ai_chat
     reply = AiChatResponder.new(chat).reply_to(user_message)

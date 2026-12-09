@@ -1,5 +1,6 @@
 class AiMessagesController < ApplicationController
   before_action :set_event_and_chat
+  before_action :ensure_event_open
 
   def create
     @ai_message = @ai_chat.ai_messages.new(ai_message_params.merge(role: "user"))
@@ -29,6 +30,7 @@ class AiMessagesController < ApplicationController
 
   private
 
+  # The AI chat is private to the organizer, so only their own events are allowed.
   def set_event_and_chat
     @event = accessible_events.find(params[:event_id])
     @ai_chat = @event.ai_chat || @event.create_ai_chat!

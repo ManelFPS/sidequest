@@ -36,6 +36,8 @@
       </div>
     </div>
 
+    <%= render "events/participants_panel", event: @event %>
+
     <div class="mb-4">
       <% if @event.ai_chat.present? %>
         <%= link_to "Ask SideKick",

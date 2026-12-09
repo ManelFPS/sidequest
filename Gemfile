@@ -37,7 +37,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.3"
 
 gem "sprockets-rails"
 gem "bootstrap", "~> 5.3"
@@ -71,6 +71,8 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+  # Minitest 6 moved `stub` and `Minitest::Mock` into this separate gem
+  gem "minitest-mock"
 end
 
 # For AI
