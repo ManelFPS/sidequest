@@ -6,21 +6,32 @@ class AiMessagesController < ApplicationController
 
     if @ai_message.save
       AiReplyJob.perform_later(@ai_message)
-      redirect_to event_ai_chat_path(@event, @ai_chat)
+
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.remove("sidekick_empty"),   # hide the suggestions after the first question
+            turbo_stream.update("chat_errors", "")   # clear old errors
+          ]
+        end
+        format.html { redirect_to event_ai_chat_path(@event) }
+      end
     else
-      render "ai_chats/show", status: :unprocessable_entity
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("chat_errors", @ai_message.errors.full_messages.to_sentence),
+                 status: :unprocessable_entity
+        end
+        format.html { redirect_to event_ai_chat_path(@event), alert: @ai_message.errors.full_messages.to_sentence }
+      end
     end
-  rescue RubyLLM::Error => e
-    Rails.logger.error("AI error: #{e.message}")
-    redirect_to event_ai_chat_path(@event, @ai_chat),
-                alert: "The AI assistant is not available right now. Please try again."
   end
 
   private
 
   def set_event_and_chat
     @event = accessible_events.find(params[:event_id])
-    @ai_chat = @event.ai_chats.find(params[:ai_chat_id])
+    @ai_chat = @event.ai_chat || @event.create_ai_chat!
   end
 
   def ai_message_params
