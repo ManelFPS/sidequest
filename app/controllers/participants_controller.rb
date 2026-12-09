@@ -1,6 +1,9 @@
 # Organizer side: the event's organizer adds participants and manages their invite links.
 class ParticipantsController < ApplicationController
   before_action :set_event
+  # Invite links can still be regenerated or revoked after finalizing,
+  # so guests can be given (or denied) access to the final plan.
+  before_action :ensure_event_open, only: %i[create edit update destroy]
   before_action :set_participant, only: %i[edit update destroy regenerate_access revoke_access]
 
   def create
@@ -47,6 +50,14 @@ class ParticipantsController < ApplicationController
   # Only the organizer (owner of the event's group) can manage its participants.
   def set_event
     @event = current_user.events.find(params[:event_id])
+  end
+
+  def ensure_event_open
+    return unless @event.final_plan?
+
+    redirect_to event_path(@event),
+                alert: "This event has already been finalized.",
+                status: :see_other
   end
 
   def set_participant

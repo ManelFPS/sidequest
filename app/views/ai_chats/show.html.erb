@@ -8,7 +8,7 @@
   <% end %>
 </div>
 
-<%= form_with model: [@event, @ai_chat, @ai_message] do |f| %>
+<%= form_with model: @ai_message, url: event_ai_chat_ai_messages_path(@event) do |f| %>
   <%= f.text_area :content, rows: 3, placeholder: "e.g. Suggest 3 activities that fit everyone's budget" %>
   <%= f.submit "Send" %>
 <% end %>
