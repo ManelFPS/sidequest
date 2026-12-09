@@ -10,8 +10,17 @@ module Guests
 
     def create
       session[:guest_participant_token] = @participant.token
-      redirect_to edit_guests_event_participant_path(@event),
-                  notice: "Welcome, #{@participant.name}! Please enter your preferences and availability."
+
+      # Once the plan is final, responses are closed: go to the guest's own page instead.
+      # Guests who already responded also land there, with an "Edit" button.
+      if @event.final_plan?
+        redirect_to guests_event_participant_path(@event)
+      elsif @participant.submitted?
+        redirect_to guests_event_participant_path(@event), notice: "Welcome back, #{@participant.name}!"
+      else
+        redirect_to edit_guests_event_participant_path(@event),
+                    notice: "Welcome, #{@participant.name}! Please enter your preferences and availability."
+      end
     end
 
     def destroy

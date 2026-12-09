@@ -34,4 +34,45 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
   end
+
+  test "a guest who already responded goes to their response page" do
+    @participant.update!(submitted_at: Time.current)
+
+    get guest_invitation_path(token: @participant.token)
+    assert_match "you've already responded", response.body
+
+    post guest_invitation_path(token: @participant.token)
+    assert_redirected_to guests_event_participant_path(@event)
+    follow_redirect!
+    assert_select "a", "Edit My Response"
+  end
+
+  test "a finalized event's invite link shows the plan without starting a session" do
+    finalize_event
+
+    get guest_invitation_path(token: @participant.token)
+
+    assert_response :success
+    assert_match "Bowling", response.body
+    assert_select "h5", "Who's coming"
+    assert_nil session[:guest_participant_token]
+  end
+
+  test "on a finalized event, continuing goes to the guest's own page" do
+    finalize_event
+
+    post guest_invitation_path(token: @participant.token)
+
+    assert_redirected_to guests_event_participant_path(@event)
+    follow_redirect!
+    assert_select "h3", "Your response"
+  end
+
+  private
+
+  def finalize_event
+    activity = @event.activities.create!(title: "Bowling", published: true)
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+  end
 end

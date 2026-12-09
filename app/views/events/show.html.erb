@@ -23,6 +23,8 @@
 
   <% if @event.final_plan? %>
     <%= render "events/finalized_plan", event: @event %>
+    <%= render "events/attendance", event: @event %>
+    <%= render "events/invite_links", event: @event %>
   <% else %>
     <div class="card mb-4">
       <div class="card-body">

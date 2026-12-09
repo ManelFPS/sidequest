@@ -34,6 +34,28 @@ class Event < ApplicationRecord
     finalized? || completed?
   end
 
+  # Who can make the scheduled date, based on the dates participants gave.
+  # There is no RSVP yet, so this is "said they're free that day", not "confirmed".
+  # Returns { available: [...], unavailable: [...], no_response: [...] }.
+  def attendance
+    date = scheduled_at&.to_date
+    groups = { available: [], unavailable: [], no_response: [] }
+
+    participants.active.includes(:availabilities).order(:name).each do |participant|
+      dates = participant.availabilities.map(&:available_on)
+
+      if dates.include?(date)
+        groups[:available] << participant
+      elsif participant.submitted? || dates.any?
+        groups[:unavailable] << participant
+      else
+        groups[:no_response] << participant
+      end
+    end
+
+    groups
+  end
+
   private
 
   def valid_date_range
