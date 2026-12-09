@@ -1,4 +1,3 @@
-# app/services/ai_chat_responder.rb
 class AiChatResponder
   MODEL = "gpt-4o-mini"
 
@@ -23,16 +22,20 @@ class AiChatResponder
 
   def system_prompt
     <<~PROMPT
-      You are a helpful assistant for planning a group event.
+      You are Sidekick, a helpful assistant for planning a group event.
       Be concise and practical. Base suggestions on the participants' preferences,
-      budgets and availabilities. Answer in the user's language.
+      budgets, preferred locations and availabilities. Use short lists where helpful.
+      When suggesting a date, pick one inside the event's date range on which
+      as many participants as possible are available.
+      Answer in the user's language.
 
       EVENT
       Name: #{@event.name}
-      Description: #{@event.description}
+      Description: #{@event.description.presence || 'none'}
       Status: #{@event.status}
-      Possible dates: #{@event.earliest_date} to #{@event.latest_date}
-      Final date: #{@event.scheduled_at || 'not chosen yet'}
+      Possible dates: #{format_date(@event.earliest_date)} to #{format_date(@event.latest_date)}
+      Scheduled for: #{@event.scheduled_at ? @event.scheduled_at.strftime('%A, %d %B %Y, %H:%M') : 'not scheduled yet'}
+      Selected activity: #{selected_activity_title || 'none yet'}
 
       PARTICIPANTS
       #{participants_text}
@@ -43,17 +46,39 @@ class AiChatResponder
   end
 
   def participants_text
-    @event.participants.includes(:availabilities).map do |p|
-      dates = p.availabilities.map(&:available_on).join(", ")
-      "- #{p.name} | preferences: #{p.preferences} | budget: #{p.budget} " \
+    participants = @event.participants.includes(:availabilities)
+    return "None yet." if participants.empty?
+
+    participants.map do |p|
+      dates = p.availabilities.map(&:available_on).sort.map { |d| format_date(d) }.join(", ")
+
+      "- #{p.name} " \
+        "| preferences: #{p.preferences.presence || 'unknown'} " \
+        "| budget: #{p.budget ? "#{p.budget.to_f} €" : 'unknown'} " \
         "| preferred location: #{p.preferred_location.presence || 'unknown'} " \
-        "| available: #{dates.presence || 'unknown'}"
-    end.join("\n").presence || "None yet."
+        "| available on: #{dates.presence || 'unknown'}"
+    end.join("\n")
   end
 
   def activities_text
-    @event.activities.map do |a|
-      "- #{a.title} (#{a.location}, #{a.price}): #{a.description}"
-    end.join("\n").presence || "None yet."
+    activities = @event.activities
+    return "None yet." if activities.empty?
+
+    activities.map do |a|
+      "- #{a.title} " \
+        "(location: #{a.location.presence || 'unknown'}, " \
+        "price: #{a.price ? "#{a.price.to_f} €" : 'unknown'})" \
+        "#{": #{a.description}" if a.description.present?}"
+    end.join("\n")
+  end
+
+  def selected_activity_title
+    return nil unless @event.selected_activity_id
+
+    Activity.find_by(id: @event.selected_activity_id)&.title
+  end
+
+  def format_date(date)
+    date&.strftime("%a, %d %b %Y")
   end
 end

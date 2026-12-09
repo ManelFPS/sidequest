@@ -42,11 +42,11 @@
 
     <div class="mb-4">
       <% if @event.ai_chat.present? %>
-        <%= link_to "Ask the AI assistant",
+        <%= link_to "Ask SideKick",
                     event_ai_chat_path(@event),
                     class: "btn btn-primary" %>
       <% else %>
-        <%= button_to "Ask the AI assistant",
+        <%= button_to "Ask SideKick",
                       event_ai_chat_path(@event),
                       method: :post,
                       class: "btn btn-primary" %>
