@@ -1,0 +1,17 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <h1>Edit event</h1>
+
+      <p class="text-muted">
+        Update the details of <%= @event.name_in_database %>.
+      </p>
+
+      <%= render "form" %>
+
+      <%= link_to "Back to event",
+                  event_path(@event),
+                  class: "btn btn-outline-secondary mt-3" %>
+    </div>
+  </div>
+</div>

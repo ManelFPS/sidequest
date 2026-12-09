@@ -1,0 +1,60 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1><%= @event.name %></h1>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge <%= @event.final_plan? ? "bg-success" : "bg-secondary" %>">
+        <%= @event.status.humanize %>
+      </span>
+
+      <% unless @event.final_plan? %>
+        <%= link_to "Edit event",
+                    edit_event_path(@event),
+                    class: "btn btn-outline-primary" %>
+      <% end %>
+    </div>
+  </div>
+
+  <p class="text-muted">
+    <%= @event.group.name %>
+  </p>
+
+  <p><%= @event.description %></p>
+
+  <% if @event.final_plan? %>
+    <%= render "events/finalized_plan", event: @event %>
+  <% else %>
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Planning period</h5>
+
+        <p class="mb-0">
+          <%= @event.earliest_date.strftime("%d %B %Y") %>
+          –
+          <%= @event.latest_date.strftime("%d %B %Y") %>
+        </p>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <% if @event.ai_chat.present? %>
+        <%= link_to "Ask the AI assistant",
+                    event_ai_chat_path(@event),
+                    class: "btn btn-primary" %>
+      <% else %>
+        <%= button_to "Ask the AI assistant",
+                      event_ai_chat_path(@event),
+                      method: :post,
+                      class: "btn btn-primary" %>
+      <% end %>
+    </div>
+
+    <%= render "activities/activity_list", event: @event %>
+
+    <%= render "events/finalization_form" %>
+  <% end %>
+
+  <%= link_to "Back to group",
+              group_path(@event.group),
+              class: "btn btn-outline-secondary" %>
+</div>

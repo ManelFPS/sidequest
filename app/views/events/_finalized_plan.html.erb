@@ -1,0 +1,44 @@
+<section class="card border-success mb-4">
+  <div class="card-header bg-success text-white">
+    <h2 class="h4 mb-0">Finalized plan</h2>
+  </div>
+
+  <div class="card-body">
+    <% activity = event.selected_activity %>
+
+    <h3 class="h3 mb-3"><%= activity.title %></h3>
+
+    <% if activity.description.present? %>
+      <p><%= activity.description %></p>
+    <% end %>
+
+    <p>
+      <strong>Date:</strong>
+      <%= event.scheduled_at.strftime("%A, %d %B %Y") %>
+    </p>
+
+    <p>
+      <strong>Time:</strong>
+      <%= event.scheduled_at.strftime("%H:%M") %>
+    </p>
+
+    <% if activity.location.present? %>
+      <p>
+        <strong>Location:</strong>
+        <%= activity.location %>
+      </p>
+    <% end %>
+
+    <p class="mb-0">
+      <strong>Estimated price:</strong>
+
+      <% if activity.price.nil? %>
+        Not specified
+      <% elsif activity.price.zero? %>
+        Free
+      <% else %>
+        <%= number_to_currency(activity.price, unit: "€") %> per person
+      <% end %>
+    </p>
+  </div>
+</section>
