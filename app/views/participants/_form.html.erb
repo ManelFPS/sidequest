@@ -1,8 +1,7 @@
 <%# Shared by organizer edit and guest edit. Locals: form_url %>
 <% window = Availability.selectable_dates %>
-<% datepicker = { controller: "datepicker", datepicker_min_value: window.first.iso8601, datepicker_max_value: window.last.iso8601 } %>
 
-<div data-controller="availabilities">
+<div>
   <%= simple_form_for(@participant, url: form_url, method: :patch) do |f| %>
     <%= f.error_notification %>
     <% if f.object.errors[:base].any? %>
@@ -14,45 +13,53 @@
     <%= f.input :preferred_location, label: "Preferred location" %>
     <%= f.input :preferences, label: "Preferences (dietary, activities…)", input_html: { rows: 3 } %>
 
-    <h5 class="mt-4 mb-1">Available dates</h5>
-    <p class="text-muted small mb-2">
-      Type a date (dd/mm/yyyy) or pick it from the calendar, between <%= l(window.first, format: :long) %> and <%= l(window.last, format: :long) %>.
-    </p>
+    <% saved = f.object.availabilities.select(&:persisted?).map { |a| { id: a.id, date: a.available_on_in_database.iso8601 } } %>
+    <% picked = f.object.availabilities.reject(&:marked_for_destruction?).filter_map { |a| a.available_on&.iso8601 } %>
+    <% date_errors = f.object.errors.select { |e| e.attribute.to_s.start_with?("availabilities") }.map(&:full_message).uniq %>
 
-    <div data-availabilities-target="container">
-      <%= f.simple_fields_for :availabilities do |af| %>
-        <div class="row g-2 align-items-start mb-2 availability-row">
-          <div class="col-8">
-            <%= af.input :available_on, as: :string, label: false, input_html: { data: datepicker, value: af.object.available_on&.iso8601 } %>
-          </div>
-          <div class="col-4">
-            <%= af.hidden_field :_destroy, value: "0" if af.object.persisted? %>
-            <button type="button" class="btn btn-sm btn-outline-danger" data-action="availabilities#remove">
-              Remove
+    <div class="glass-cal-stage">
+      <section class="glass-cal"
+               data-controller="glass-calendar"
+               data-glass-calendar-min-value="<%= window.first.iso8601 %>"
+               data-glass-calendar-max-value="<%= window.last.iso8601 %>"
+               data-glass-calendar-saved-value="<%= saved.to_json %>"
+               data-glass-calendar-picked-value="<%= picked.to_json %>">
+        <h5 class="glass-cal__title">When are you free?</h5>
+        <p class="glass-cal__hint">Tap every day that works for you, from <%= l(window.first, format: :long) %> to <%= l(window.last, format: :long) %>. Tap a day again to remove it.</p>
+
+        <% if date_errors.any? %>
+          <div class="alert alert-danger py-2 small"><%= date_errors.to_sentence %></div>
+        <% end %>
+
+        <div class="glass-cal__head">
+          <h6 class="glass-cal__month" data-glass-calendar-target="month" aria-live="polite"></h6>
+          <div class="glass-cal__nav">
+            <button type="button" class="glass-cal__arrow" aria-label="Previous month" data-glass-calendar-target="prev" data-action="glass-calendar#prev">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="glass-cal__arrow" aria-label="Next month" data-glass-calendar-target="next" data-action="glass-calendar#next">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
             </button>
           </div>
         </div>
-      <% end %>
+
+        <div class="glass-cal__weekdays" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="glass-cal__grid" data-glass-calendar-target="grid"></div>
+
+        <div class="glass-cal__divider"></div>
+
+        <div class="glass-cal__summary-head">
+          <strong data-glass-calendar-target="count" aria-live="polite">0 days picked</strong>
+          <button type="button" class="glass-cal__clear" data-action="glass-calendar#clear">Clear all</button>
+        </div>
+        <p class="glass-cal__empty" data-glass-calendar-target="empty">No days picked yet. Tap the days you're free in the calendar.</p>
+        <div class="glass-cal__chips" data-glass-calendar-target="chips"></div>
+
+        <div data-glass-calendar-target="fields"></div>
+      </section>
     </div>
-
-    <template data-availabilities-target="template">
-      <div class="row g-2 align-items-start mb-2 availability-row">
-        <div class="col-8">
-          <%= text_field_tag "participant[availabilities_attributes][NEW_RECORD][available_on]", nil,
-                             id: "participant_availabilities_attributes_NEW_RECORD_available_on",
-                             class: "form-control", data: datepicker %>
-        </div>
-        <div class="col-4">
-          <button type="button" class="btn btn-sm btn-outline-danger" data-action="availabilities#remove">
-            Remove
-          </button>
-        </div>
-      </div>
-    </template>
-
-    <button type="button" class="btn btn-sm btn-outline-primary mt-1" data-action="availabilities#add">
-      + Add another date
-    </button>
 
     <div class="mt-4">
       <%= f.button :submit, "Save", class: "btn btn-primary" %>
