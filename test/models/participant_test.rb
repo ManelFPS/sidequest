@@ -53,4 +53,21 @@ class ParticipantTest < ActiveSupport::TestCase
 
     assert_equal [Date.new(2027, 1, 12), Date.new(2027, 1, 14)], participant.availabilities.reload.map(&:available_on)
   end
+
+  test "available dates from the calendar add new days, drop unpicked ones and keep the rest" do
+    participant = @event.participants.create!(name: "Sam", available_dates: "2027-01-12, 2027-01-14")
+    kept = participant.availabilities.find_by(available_on: Date.new(2027, 1, 14))
+
+    participant.update!(available_dates: "2027-01-14, 2027-01-16, not-a-date")
+
+    assert_equal [Date.new(2027, 1, 14), Date.new(2027, 1, 16)], participant.availabilities.reload.map(&:available_on)
+    assert_includes participant.availabilities, kept
+    assert_equal "2027-01-14, 2027-01-16", participant.available_dates
+  end
+
+  test "a picked day outside the planning window makes the participant invalid" do
+    participant = @event.participants.build(name: "Sam", available_dates: "2027-01-12, 2027-01-25")
+
+    refute participant.valid?
+  end
 end

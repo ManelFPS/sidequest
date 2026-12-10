@@ -1,0 +1,82 @@
+<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Polls</h2>
+
+    <% unless event.final_plan? %>
+      <div class="d-flex gap-2">
+        <% if event.activities.published.count >= 2 %>
+          <%= link_to "New activity poll", new_event_poll_path(event, kind: "activities"),
+                      class: "btn btn-sm btn-outline-primary" %>
+        <% end %>
+        <%= link_to "New date poll", new_event_poll_path(event, kind: "dates"),
+                    class: "btn btn-sm btn-outline-primary" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% polls = event.polls.order(:created_at) %>
+  <% if polls.any? %>
+    <% participant_count = event.participants.active.count %>
+    <% free_counts = event.free_counts %>
+
+    <% polls.each do |poll| %>
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h3 class="h5 mb-1"><%= poll.question %></h3>
+              <p class="text-muted small mb-3">
+                <%= poll.dates? ? "Date poll" : "Activity poll" %> ·
+                <%= poll.poll_responses.count %> of <%= participant_count %> participants voted
+              </p>
+            </div>
+
+            <% unless event.final_plan? %>
+              <%= button_to "Delete", event_poll_path(event, poll),
+                            method: :delete,
+                            class: "btn btn-sm btn-outline-danger",
+                            form: { data: { turbo_confirm: "Delete this poll and all its votes?" } } %>
+            <% end %>
+          </div>
+
+          <% results = poll.results %>
+          <% top_points = results.map { |row| row[:points] }.max.to_i %>
+          <% results.each do |row| %>
+            <% percent = top_points.zero? ? 0 : row[:points] * 100 / top_points %>
+            <div class="mb-2">
+              <div class="d-flex justify-content-between small">
+                <span>
+                  <%= row[:option].label %>
+                  <% if poll.dates? %>
+                    <span class="text-muted">
+                      · <%= free_counts.fetch(row[:option].starts_at.to_date, 0) %> of <%= participant_count %> free that day
+                    </span>
+                  <% end %>
+                </span>
+                <span class="text-muted">
+                  <%= pluralize(row[:points], "point") %> ·
+                  <%= pluralize(row[:first_choices], "first choice") %>
+                </span>
+              </div>
+              <div class="progress" style="height: 8px;" role="progressbar"
+                   aria-label="<%= row[:option].label %>" aria-valuenow="<%= percent %>"
+                   aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" style="width: <%= percent %>%"></div>
+              </div>
+            </div>
+          <% end %>
+
+          <p class="small text-muted mb-0 mt-3">
+            None of the above: <%= poll.none_of_the_above_count %>
+          </p>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="card">
+      <div class="card-body text-center text-muted py-4">
+        No polls yet. Publish at least two activities to poll them, or poll a few dates.
+      </div>
+    </div>
+  <% end %>
+</section>

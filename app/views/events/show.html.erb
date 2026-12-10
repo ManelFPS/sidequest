@@ -25,6 +25,7 @@
     <%= render "events/finalized_plan", event: @event %>
     <%= render "events/attendance", event: @event %>
     <%= render "events/invite_links", event: @event %>
+    <%= render "events/polls_panel", event: @event %>
   <% else %>
     <div class="card mb-4">
       <div class="card-body">
@@ -54,6 +55,8 @@
     </div>
 
     <%= render "activities/activity_list", event: @event %>
+
+    <%= render "events/polls_panel", event: @event %>
 
     <%= render "events/finalization_form" %>
   <% end %>

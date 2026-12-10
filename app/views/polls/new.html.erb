@@ -1,0 +1,83 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <h1><%= @poll.dates? ? "New date poll" : "New activity poll" %></h1>
+
+      <p class="text-muted">
+        <% if @poll.dates? %>
+          Suggest two to four dates and times between
+          <%= @event.selectable_dates.first.strftime("%d %B") %> and <%= @event.selectable_dates.last.strftime("%d %B %Y") %>.
+          Pick from the days most people are free.
+        <% else %>
+          Choose the published activities participants can rank.
+        <% end %>
+      </p>
+
+      <%= simple_form_for [@event, @poll] do |f| %>
+        <%# Option errors live on each option, so collect them with the poll's own errors. %>
+        <% messages = (@poll.errors.full_messages - @poll.errors.full_messages_for(:poll_options)) +
+                      @poll.poll_options.flat_map { |option| option.errors.full_messages } %>
+        <% if messages.any? %>
+          <div class="alert alert-danger">
+            <ul class="mb-0">
+              <% messages.uniq.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <%= f.input :kind, as: :hidden %>
+        <%= f.input :question %>
+
+        <% if @poll.dates? %>
+          <% window = @event.selectable_dates %>
+          <% participant_count = @event.participants.active.count %>
+          <% free_days = @event.free_counts.select { |date, _count| window.cover?(date) }
+                                           .sort_by { |date, count| [-count, date] } %>
+          <div class="card mb-3">
+            <div class="card-body">
+              <h2 class="h6">Who's free</h2>
+              <% if free_days.any? %>
+                <ul class="list-unstyled small mb-0">
+                  <% free_days.first(8).each do |date, count| %>
+                    <li><%= date.strftime("%a %d %b") %>: <%= count %> of <%= participant_count %> free</li>
+                  <% end %>
+                </ul>
+              <% else %>
+                <p class="small text-muted mb-0">No availability yet.</p>
+              <% end %>
+            </div>
+          </div>
+
+          <% values = @poll.poll_options.map { |option| option.starts_at&.strftime("%Y-%m-%dT%H:%M") } %>
+          <label class="form-label">Options</label>
+          <% 4.times do |index| %>
+            <div class="mb-2">
+              <%= datetime_local_field_tag "poll[starts_at][]", values[index],
+                                           id: "poll_starts_at_#{index}",
+                                           class: "form-control",
+                                           min: "#{window.first}T00:00",
+                                           max: "#{window.last}T23:59",
+                                           aria: { label: "Option #{index + 1}" } %>
+            </div>
+          <% end %>
+        <% else %>
+          <% selected_ids = @poll.poll_options.map(&:activity_id) %>
+          <label class="form-label">Options</label>
+          <% @event.activities.published.order(:title).each do |activity| %>
+            <div class="form-check mb-2">
+              <%= check_box_tag "poll[activity_ids][]", activity.id, selected_ids.include?(activity.id),
+                                id: "poll_activity_#{activity.id}", class: "form-check-input" %>
+              <%= label_tag "poll_activity_#{activity.id}", activity.title, class: "form-check-label" %>
+            </div>
+          <% end %>
+        <% end %>
+
+        <%= f.submit "Create poll", class: "btn btn-primary mt-3" %>
+      <% end %>
+
+      <%= link_to "Back to event", event_path(@event), class: "btn btn-outline-secondary mt-3" %>
+    </div>
+  </div>
+</div>

@@ -22,7 +22,14 @@ Rails.application.routes.draw do
       end
     end
 
+    resources :polls, only: %i[new create destroy]
+
     resources :participants, only: %i[create edit update destroy] do
+      # The organizer takes part too: POST /events/:event_id/participants/join
+      collection do
+        post :join
+      end
+
       member do
         patch :regenerate_access
         patch :revoke_access
@@ -42,6 +49,11 @@ Rails.application.routes.draw do
 
     resources :events, only: [] do
       resource :participant, only: %i[show edit update]
+
+      # A guest's ballot for one poll: /guests/events/:event_id/polls/:poll_id/response
+      resources :polls, only: [] do
+        resource :response, only: %i[new create edit update], controller: "poll_responses"
+      end
     end
   end
 end

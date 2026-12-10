@@ -1,4 +1,9 @@
 <div class="container py-5" style="max-width: 650px;">
+  <%# The organizer filling in their own response gets a way back to the dashboard. %>
+  <% if user_signed_in? && @participant.user_id == current_user.id %>
+    <%= link_to "← Back to event dashboard", event_path(@event), class: "btn btn-sm btn-outline-secondary mb-3" %>
+  <% end %>
+
   <% if @event.final_plan? %>
     <%= render "events/finalized_plan", event: @event %>
     <%= render "events/attendance", event: @event %>
@@ -28,4 +33,6 @@
       <% end %>
     </div>
   </div>
+
+  <%= render "guests/poll_responses/list", event: @event, participant: @participant %>
 </div>

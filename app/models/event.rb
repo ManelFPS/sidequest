@@ -6,6 +6,7 @@ class Event < ApplicationRecord
   has_many :participants
   has_many :availabilities, through: :participants
   has_many :activities
+  has_many :polls, dependent: :destroy
 
   has_one :ai_chat, dependent: :destroy
 
@@ -32,6 +33,17 @@ class Event < ApplicationRecord
 
   def final_plan?
     finalized? || completed?
+  end
+
+  # Days participants (and date polls) can choose: the planning window, never in the past.
+  # Empty once the window is over.
+  def selectable_dates
+    [earliest_date, Date.current].max..latest_date
+  end
+
+  # How many active participants said they're free on each day: { date => count }.
+  def free_counts
+    availabilities.merge(Participant.active).group(:available_on).count
   end
 
   # Who can make the scheduled date, based on the dates participants gave.
