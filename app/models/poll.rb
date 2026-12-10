@@ -1,0 +1,45 @@
+class Poll < ApplicationRecord
+  belongs_to :event
+
+  has_many :poll_options, dependent: :destroy
+  has_many :poll_responses, dependent: :destroy
+
+  # What participants vote on: published activities, or dates/times.
+  enum :kind, {
+    activities: 0,
+    dates: 1
+  }, validate: true
+
+  validates :question, presence: true
+
+  # Voting closes once the event has a final plan.
+  def open?
+    !event.final_plan?
+  end
+
+  def response_for(participant)
+    poll_responses.find_by(participant: participant)
+  end
+
+  def none_of_the_above_count
+    poll_responses.where(none_of_the_above: true).count
+  end
+
+  # Ranked results. With N options, a 1st choice is worth N points, a 2nd N - 1, and so on.
+  # Returns [{ option:, points:, first_choices: }, ...], best first.
+  def results
+    options = poll_options.includes(:activity, :poll_choices).to_a
+    size = options.size
+
+    rows = options.map do |option|
+      ranks = option.poll_choices.map(&:rank)
+      {
+        option: option,
+        points: ranks.sum { |rank| [size - rank + 1, 0].max },
+        first_choices: ranks.count(1)
+      }
+    end
+
+    rows.sort_by { |row| [-row[:points], -row[:first_choices], row[:option].id] }
+  end
+end

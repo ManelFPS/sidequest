@@ -1,6 +1,9 @@
 class Activity < ApplicationRecord
   belongs_to :event
 
+  # Deleting an activity removes it from any poll (and the votes for it).
+  has_many :poll_options, dependent: :destroy
+
   enum :source, {
     manual: 0,
     ai: 1

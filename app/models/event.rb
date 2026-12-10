@@ -6,6 +6,7 @@ class Event < ApplicationRecord
   has_many :participants
   has_many :availabilities, through: :participants
   has_many :activities
+  has_many :polls, dependent: :destroy
 
   has_one :ai_chat, dependent: :destroy
 

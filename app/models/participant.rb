@@ -9,6 +9,8 @@ class Participant < ApplicationRecord
   has_many :availabilities, -> { order(:available_on) }, dependent: :destroy, inverse_of: :participant
   accepts_nested_attributes_for :availabilities, allow_destroy: true, reject_if: :all_blank
 
+  has_many :poll_responses, dependent: :destroy
+
   validates :name, presence: true
   validates :user_id, uniqueness: { scope: :event_id }, allow_nil: true
   validates :budget, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
