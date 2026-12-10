@@ -1,4 +1,25 @@
-<div class="message message--<%= ai_message.role %>">
-  <strong><%= ai_message.role == "user" ? "You" : "AI" %></strong>
-  <%= simple_format(ai_message.content) %>
+<div id="<%= dom_id(ai_message) %>"
+     class="chat-message chat-message--<%= ai_message.role %>"
+     data-role="<%= ai_message.role %>">
+
+  <% if ai_message.role == "assistant" %>
+    <div class="chat-message__avatar">✦</div>
+  <% end %>
+
+  <div class="chat-message__content">
+    <div class="chat-message__bubble">
+      <% if ai_message.role == "assistant" %>
+        <%= render_markdown(ai_message.content) %>
+      <% else %>
+        <%= simple_format(ai_message.content) %>
+      <% end %>
+    </div>
+
+    <div class="chat-message__meta">
+      <time datetime="<%= ai_message.created_at.iso8601 %>"><%= ai_message.created_at.strftime("%H:%M") %></time>
+      <% if ai_message.role == "assistant" %>
+        <button type="button" class="chat-message__copy" data-action="chat#copy">Copy</button>
+      <% end %>
+    </div>
+  </div>
 </div>

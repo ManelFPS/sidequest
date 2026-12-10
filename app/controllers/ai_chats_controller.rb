@@ -3,11 +3,11 @@ class AiChatsController < ApplicationController
   before_action :ensure_event_open
 
   def show
+    # A GET must not create records: the "Ask SideKick" button POSTs to #create.
     @ai_chat = @event.ai_chat
 
     if @ai_chat.nil?
-      redirect_to event_path(@event),
-                  alert: "No AI conversation has been created yet."
+      redirect_to event_path(@event), alert: "No AI conversation has been created yet."
       return
     end
 

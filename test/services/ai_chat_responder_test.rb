@@ -10,9 +10,9 @@ class AiChatResponderTest < ActiveSupport::TestCase
 
     prompt = AiChatResponder.new(AiChat.create!(event: event)).send(:system_prompt)
 
-    assert_includes prompt, "Possible dates: 2027-01-10 to 2027-01-20"
-    assert_includes prompt, "Final date: not chosen yet"
+    assert_includes prompt, "Possible dates: Sun, 10 Jan 2027 to Wed, 20 Jan 2027"
+    assert_includes prompt, "Scheduled for: not scheduled yet"
     assert_includes prompt, "preferred location: Lisbon"
-    assert_includes prompt, "available: 2027-01-12"
+    assert_includes prompt, "available on: Tue, 12 Jan 2027"
   end
 end

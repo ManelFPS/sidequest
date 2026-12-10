@@ -1,7 +1,12 @@
 <div class="container py-5" style="max-width: 650px;">
+  <% if @event.final_plan? %>
+    <%= render "events/finalized_plan", event: @event %>
+    <%= render "events/attendance", event: @event %>
+  <% end %>
+
   <div class="card shadow-sm">
     <div class="card-body p-4">
-      <h3 class="mb-3">Thanks, <%= @participant.name %>!</h3>
+      <h3 class="mb-3">Your response</h3>
       <p><strong>Event:</strong> <%= @event.name %></p>
       <p><strong>Budget:</strong> <%= @participant.budget.present? ? "€#{@participant.budget}" : "Not set" %></p>
       <p><strong>Preferred Location:</strong> <%= @participant.preferred_location.presence || "Not set" %></p>
@@ -18,7 +23,9 @@
         <p class="text-muted">No dates selected yet.</p>
       <% end %>
 
-      <%= link_to "Edit My Response", edit_guests_event_participant_path(@event), class: "btn btn-outline-primary mt-3" %>
+      <% unless @event.final_plan? %>
+        <%= link_to "Edit My Response", edit_guests_event_participant_path(@event), class: "btn btn-outline-primary mt-3" %>
+      <% end %>
     </div>
   </div>
 </div>

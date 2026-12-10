@@ -37,7 +37,11 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.3"
+# image_processing 2.x no longer pulls this in; it needs the libvips system library
+# (preinstalled on Heroku; locally: sudo apt install libvips). require: false lets
+# Active Storage load it, so the app still boots on machines without libvips.
+gem "ruby-vips", "~> 2.3", require: false
 
 gem "sprockets-rails"
 gem "bootstrap", "~> 5.3"
@@ -77,3 +81,4 @@ end
 
 # For AI
 gem "ruby_llm"
+gem "redcarpet"

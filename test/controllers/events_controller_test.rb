@@ -39,5 +39,9 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Finalized plan", response.body
     assert_select "h5", text: "Participants", count: 0
+    assert_select "h5", "Who's coming"
+    assert_match "Didn&#39;t respond (1)", response.body
+    assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
+    assert_select "form[action=?]", regenerate_access_event_participant_path(@event, @participant)
   end
 end
