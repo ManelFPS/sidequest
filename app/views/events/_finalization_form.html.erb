@@ -1,20 +1,17 @@
-<section class="card mb-4">
-  <div class="card-body">
-    <h2 class="h4 mb-3">Finalize event</h2>
+<%# Organizer: pick the final activity and date/time. Uses @event, so the controller
+    can re-render events/show with validation errors. %>
+<section class="card">
+  <div class="card-body p-4">
+    <h5 class="card-title">Make it final</h5>
 
     <% if @event.activities.published.any? %>
-      <p class="text-muted">
-        Select the final activity and decide when the event will take place.
-      </p>
-
       <%= simple_form_for @event,
                           url: finalize_event_path(@event),
                           method: :patch do |f| %>
-
         <%= f.error_notification %>
 
         <%= f.input :selected_activity_id,
-                    label: "Selected activity",
+                    label: "Activity",
                     collection: @event.activities.published.order(:title),
                     label_method: :title,
                     value_method: :id,
@@ -27,14 +24,17 @@
                     html5: true,
                     required: true %>
 
+        <p class="small text-body-secondary">
+          Only published activities, on a day inside the planning window.
+          Not everyone has to have answered.
+        </p>
+
         <%= f.submit "Finalize event",
-                     class: "btn btn-success",
-                     data: {
-                       turbo_confirm: "Are you sure you want to finalize this event?"
-                     } %>
+                     class: "btn btn-primary w-100",
+                     data: { turbo_confirm: "Finalize this event? Voting closes and everyone sees the plan." } %>
       <% end %>
     <% else %>
-      <p class="text-muted mb-0">
+      <p class="small text-body-secondary mb-0">
         Publish at least one activity before finalizing the event.
       </p>
     <% end %>

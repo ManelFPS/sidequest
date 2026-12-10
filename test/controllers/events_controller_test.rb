@@ -20,6 +20,18 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
   end
 
+  test "the dashboard shows SideKick and the best days in the planning window" do
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 12))
+    sign_in @organizer
+
+    get event_path(@event)
+
+    # No chat yet, so "Ask SideKick" must POST (a GET must not create the chat).
+    assert_select "form[action=?][method=post]", event_ai_chat_path(@event)
+    assert_select "h5", "Planning window"
+    assert_match "1 of 1 free", response.body
+  end
+
   test "another organizer cannot see the event" do
     sign_in create_organizer(email: "other@example.com")
 
