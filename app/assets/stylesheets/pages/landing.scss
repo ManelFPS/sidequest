@@ -1,0 +1,155 @@
+.landing-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #080f2b;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.landing-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 70px 12%;
+  border-right: 1px solid #29334d;
+}
+
+.brand {
+  margin-bottom: 50px;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.brand-tagline {
+  font-size: 11px;
+  margin-left: 10px;
+  color: #c3c9dc;
+}
+
+.hero-content h1 {
+  font-size: 55px;
+  font-weight: bold;
+}
+
+.hero-content h1 span {
+  color: #e9ed9c;
+}
+
+.hero-description {
+  max-width: 430px;
+  color: #d0d5e5;
+  line-height: 1.7;
+}
+
+.features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.features li {
+  margin: 15px 0;
+  font-size: 13px;
+}
+
+.features li span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e9ed9c;
+  color:#101b36;
+}
+
+.landing-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 30px;
+  border: 1px solid #46516b;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.login-card h2 {
+  margin-bottom: 5px;
+}
+
+.login-subtitle {
+  color: #c3c9dc;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.login-card .form-control {
+  background: #101a38;
+  border: 1px solid #46516b;
+  color: white;
+  border-radius: 8px;
+}
+
+.login-card .form-label {
+  color: white;
+  font-size: 12px;
+}
+
+.forgot-password {
+  display: block;
+  color: #e9ed9c;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+
+.login-button {
+  width: 100%;
+  background-color: #b7d936;
+  color: #0b1024;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.signup-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: #c3c9dc;
+}
+
+.signup-link a {
+  color: white;
+  font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .landing-page {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-left{
+    border-right: none;
+    border-bottom: 1px solid #29334d;
+  }
+
+  .hero-content h1 {
+    font-size: 42px;
+  }
+}
+
+.form-control::placeholder {
+  color: white;
+}

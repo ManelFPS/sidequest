@@ -1,2 +1,54 @@
-<h1>Pages#home</h1>
-<p>Find me in app/views/pages/home.html.erb</p>
+<main class="landing-page">
+
+  <section class="landing-left">
+    <div class="brand">
+      <span class="brand-name">SIDEQUEST</span>
+      <span class="brand-tagline">Social planning, reimagined</span>
+    </div>
+
+    <div class="hero-content">
+      <h1>
+        Less planning<br>
+        <span>More doing.</span>
+      </h1>
+
+      <p class="hero-description">
+        Start with an idea, even a vague one. Your friends share when
+        they're free, and SideQuest does the rest.
+      </p>
+
+      <ul class="features">
+        <li><span></span> Share availability and budget in one tap</li>
+        <li><span></span> AI ideas that fit the whole group</li>
+        <li><span></span> Vote, decide, done - straight into the group chat</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="landing-right">
+    <div class="login-card">
+      <h2>Welcome back</h2>
+      <p class="login-subtitle">Sign in to plan your next SideQuest.</p>
+
+      <%= simple_form_for(User.new, as: :user, url: user_session_path) do |f| %>
+
+        <%= f.input :password,
+        label: "Password",
+        placeholder: "Enter your password",
+        required: true %>
+
+        <%= link_to "Forgot password?",
+        new_user_password_path,
+        class: "forgot-password" %>
+
+        <%= f.submit "Sign in", class: "login-button" %>
+      <% end %>
+
+      <div class="signup-link">
+        New here?
+        <%= link_to "Create an account", new_user_registration_path %>
+      </div>
+    </div>
+  </section>
+
+</main>
