@@ -2,26 +2,56 @@ $sidekick-lime: #c4f25a;
 
 .app {
   display: flex;
+  flex-direction: column; // phones: top bar above the page
   min-height: 100vh;
+
+  @include media-breakpoint-up(lg) {
+    flex-direction: row;  // desktop: sidebar beside the page
+  }
 }
 
 .app-content {
   flex: 1;
   min-width: 0;
-  padding: 2rem;
+  padding: 1rem;
+
+  @include media-breakpoint-up(lg) {
+    padding: 2rem;
+  }
 }
 
-.sidebar {
-  width: 220px;
-  flex-shrink: 0;
+// Phones and tablets only (d-lg-none in the view).
+.app-topbar {
   position: sticky;
   top: 0;
-  height: 100vh;
+  z-index: $zindex-sticky;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 0 .5rem;
+  background: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+// Below lg this is a Bootstrap offcanvas (slides in from the left); from lg up
+// a normal column. Bootstrap makes a responsive offcanvas transparent from lg
+// up with !important, so the background needs !important too.
+.sidebar {
+  --bs-offcanvas-width: 260px;
   display: flex;
   flex-direction: column;
   padding: 1.5rem 1rem 1rem;
-  background: var(--bs-tertiary-bg);
-  border-right: 1px solid var(--bs-border-color);
+  background: var(--bs-tertiary-bg) !important;
+
+  @include media-breakpoint-up(lg) {
+    width: 220px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-right: 1px solid var(--bs-border-color);
+  }
 }
 
 .sidebar-brand {
