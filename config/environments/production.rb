@@ -53,7 +53,7 @@ Rails.application.configure do
 
   # Jobs (AI replies) run inside the web process, like in development. A job running
   # at the exact moment the server restarts is lost; acceptable for this MVP.
-  config.active_job.queue_adapter = :async
+  config.active_job.queue_adapter = :solid_queue
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

@@ -28,5 +28,8 @@ module Sidequest
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Tell Rails to use Sidekiq for jobs
+    config.active_job.queue_adapter = :sidekiq
   end
 end

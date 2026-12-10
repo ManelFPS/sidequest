@@ -82,3 +82,5 @@ end
 # For AI
 gem "ruby_llm"
 gem "redcarpet"
+gem "sidekiq"
+gem "redis", ">= 4.0"

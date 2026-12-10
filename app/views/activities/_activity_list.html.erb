@@ -1,24 +1,29 @@
+<%= turbo_stream_from event %>
+
 <section class="mb-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h4 mb-0">Activity suggestions</h2>
 
-    <%= link_to "Add activity",
-                new_event_activity_path(event),
-                class: "btn btn-primary" %>
+    <div class="d-flex gap-2">
+      <%= link_to "✦ Ask Sidekick",
+                  event_ai_chat_path(event),
+                  class: "btn btn-outline-primary" %>
+      <%= link_to "Add activity",
+                  new_event_activity_path(event),
+                  class: "btn btn-primary" %>
+    </div>
   </div>
 
-  <% if event.activities.any? %>
-    <div class="row g-3">
-      <% event.activities.order(created_at: :desc).each do |activity| %>
-        <div class="col-12 col-md-6 col-lg-4">
-          <%= render "activities/activity", activity: activity %>
-        </div>
-      <% end %>
-    </div>
-  <% else %>
-    <div class="card">
+  <div id="activities" class="row g-3">
+    <% event.activities.order(created_at: :desc).each do |activity| %>
+      <%= render "activities/activity_column", activity: activity %>
+    <% end %>
+  </div>
+
+  <% if event.activities.none? %>
+    <div id="activities_empty" class="card">
       <div class="card-body text-center text-muted py-4">
-        No activities suggested yet.
+        No activities suggested yet. Ask Sidekick for ideas!
       </div>
     </div>
   <% end %>
