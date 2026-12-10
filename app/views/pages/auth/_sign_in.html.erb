@@ -1,0 +1,25 @@
+<%# Landing card: sign in. Devise's sessions#create checks the password. Locals: user %>
+<h2 class="landing-card-title">Welcome back</h2>
+<p class="text-body-secondary mb-4">Sign in to plan your next sidequest.</p>
+
+<%= simple_form_for(user, as: :user, url: user_session_path) do |f| %>
+  <%= f.input :email,
+              required: false,
+              autofocus: true,
+              placeholder: "you@example.com",
+              input_html: { autocomplete: "email" } %>
+  <%= f.input :password,
+              required: false,
+              input_html: { autocomplete: "current-password" } %>
+
+  <p class="mb-4">
+    <%= link_to "Forgot password?", new_user_password_path, class: "small fw-medium text-decoration-none" %>
+  </p>
+
+  <%= f.button :submit, "Sign in", class: "btn btn-primary w-100" %>
+<% end %>
+
+<p class="small text-center text-body-secondary mt-4 mb-0">
+  New here?
+  <%= link_to "Create an account", new_user_registration_path, class: "fw-semibold link-light text-decoration-none ms-1" %>
+</p>

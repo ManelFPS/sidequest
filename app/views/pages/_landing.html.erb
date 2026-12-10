@@ -1,0 +1,47 @@
+<%# The landing page (prototype screen 01). Also rendered by the Devise pages, so
+    signing in, signing up and resetting a password all happen here; each page
+    only picks which card shows on the right.
+    Locals: card (sign_in, sign_up, forgot_password, reset_password),
+            user (optional: the Devise resource, keeps typed values and errors) %>
+<% content_for :flashes_in_page, "true" %>
+
+<main class="landing-page">
+  <div class="row g-0 min-vh-100">
+    <section class="col-xl landing-hero d-flex flex-column justify-content-center gap-4">
+      <div class="d-flex align-items-center gap-3">
+        <span class="landing-brand">SIDEQUEST</span>
+        <span class="small text-body-secondary">Plan less. Meet more.</span>
+      </div>
+
+      <h1 class="landing-headline mb-0">
+        Plan less.<br>
+        <span class="text-primary">Meet more.</span>
+      </h1>
+
+      <p class="landing-lead text-body-secondary mb-0">
+        Create an event, invite your friends, and let everyone share when they’re free,
+        what they like and what they can spend. No more endless group chats.
+      </p>
+
+      <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+        <% ["Friends answer from a personal link, no account needed",
+            "SideKick suggests ideas that fit the whole group",
+            "Everyone ranks the options, you make it final"].each do |feature| %>
+          <li class="d-flex align-items-center gap-3">
+            <span class="landing-check"><%= image_tag "icon-check.svg", alt: "", width: 14, height: 14 %></span>
+            <%= feature %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="col-xl-auto landing-panel d-flex align-items-center justify-content-center">
+      <div class="card landing-card w-100">
+        <div class="card-body">
+          <%= render "shared/flashes" %>
+          <%= render "pages/auth/#{card}", user: local_assigns[:user] || User.new %>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>

@@ -1,0 +1,28 @@
+<%# Landing card: create an organizer account (RegistrationsController). Locals: user %>
+<h2 class="landing-card-title">Create your account</h2>
+<p class="text-body-secondary mb-4">Organize your first sidequest in a few minutes.</p>
+
+<%= simple_form_for(user, as: :user, url: user_registration_path) do |f| %>
+  <%= f.error_notification %>
+
+  <%= f.input :name,
+              autofocus: true,
+              placeholder: "First name or nickname",
+              input_html: { autocomplete: "name" } %>
+  <%= f.input :email,
+              placeholder: "you@example.com",
+              input_html: { autocomplete: "email" } %>
+  <%= f.input :password,
+              hint: "#{User.password_length.min} characters minimum",
+              input_html: { autocomplete: "new-password" } %>
+  <%= f.input :password_confirmation,
+              label: "Confirm password",
+              input_html: { autocomplete: "new-password" } %>
+
+  <%= f.button :submit, "Create account", class: "btn btn-primary w-100 mt-2" %>
+<% end %>
+
+<p class="small text-center text-body-secondary mt-4 mb-0">
+  Already have an account?
+  <%= link_to "Sign in", new_user_session_path, class: "fw-semibold link-light text-decoration-none ms-1" %>
+</p>
