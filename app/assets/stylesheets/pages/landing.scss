@@ -150,6 +150,7 @@
   }
 }
 
-.form-control::placeholder {
+// Scoped to the landing page: unscoped, it turned every placeholder in the app white.
+.landing-page .form-control::placeholder {
   color: white;
 }
