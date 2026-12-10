@@ -1,17 +1,43 @@
 <div class="container py-4">
-  <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-      <h1>Create an event</h1>
+  <%= link_to "← #{@group.name}", group_path(@group),
+              class: "link-secondary text-decoration-none small" %>
 
-      <p class="text-muted">
-        Organize a new event for <%= @group.name %>.
-      </p>
+  <h1 class="mt-2 mb-1">Start with an idea.</h1>
+  <p class="text-body-secondary mb-4">New event in <%= @group.name %>. Even a vague idea is enough.</p>
 
-      <%= render "form" %>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="card">
+        <div class="card-body p-4">
+          <p class="small fw-bold text-primary mb-3">NEW EVENT</p>
+          <%= render "form" %>
+        </div>
+      </section>
+    </div>
 
-      <%= link_to "Back to group",
-                  group_path(@group),
-                  class: "btn btn-outline-secondary mt-3" %>
+    <div class="col-lg-5">
+      <section class="card">
+        <div class="card-body p-4">
+          <h5 class="card-title mb-3">What happens next</h5>
+
+          <ol class="list-unstyled mb-0 d-flex flex-column gap-3">
+            <% [
+                 ["Invite friends", "Each friend gets a personal link. No account needed."],
+                 ["They answer", "Free days, budget, location and what they like."],
+                 ["Ideas & polls", "Ask SideKick, publish the best ideas, run activity and date polls."],
+                 ["Make it final", "You pick the activity and the time. Everyone sees the plan."]
+               ].each_with_index do |(title, text), index| %>
+              <li class="d-flex gap-3">
+                <span class="badge rounded-pill text-bg-primary align-self-start"><%= index + 1 %></span>
+                <div>
+                  <p class="fw-semibold mb-0"><%= title %></p>
+                  <p class="small text-body-secondary mb-0"><%= text %></p>
+                </div>
+              </li>
+            <% end %>
+          </ol>
+        </div>
+      </section>
     </div>
   </div>
 </div>
