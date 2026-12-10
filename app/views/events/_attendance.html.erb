@@ -1,27 +1,27 @@
 <%# Who's coming to a finalized event, based on availability on the scheduled date.
-    Shown to the organizer (events/show) and to guests (guests/participants/show).
-    Names only: budgets and preferences stay private. Locals: event %>
+    Shown to the organizer (events/show) and to guests (guests/participants/show,
+    guests/sessions/show). Names only: budgets and preferences stay private. Locals: event %>
 <% attendance = event.attendance %>
 <% groups = [
-     [:available, "Available", "bg-success"],
-     [:unavailable, "Not available", "bg-danger"],
-     [:no_response, "Didn't respond", "bg-secondary"]
+     [:available, "Available", "text-bg-primary"],
+     [:unavailable, "Not available", "border text-body-secondary"],
+     [:no_response, "Didn't respond", "border text-body-secondary"]
    ] %>
 
 <section class="card mb-4">
-  <div class="card-body">
+  <div class="card-body p-4">
     <h5 class="card-title">Who's coming</h5>
-    <p class="text-muted small">Based on the dates everyone said they're free.</p>
+    <p class="text-body-secondary small">Based on the dates everyone said they're free.</p>
 
     <% if attendance.values.all?(&:empty?) %>
-      <p class="text-muted mb-0">No participants yet.</p>
+      <p class="text-body-secondary mb-0">No participants yet.</p>
     <% else %>
       <% groups.each do |key, label, badge| %>
         <% next if attendance[key].empty? %>
 
-        <div class="mb-2">
-          <span class="badge <%= badge %> me-1"><%= label %> (<%= attendance[key].size %>)</span>
-          <%= attendance[key].map(&:name).to_sentence %>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="badge <%= badge %>"><%= label %> (<%= attendance[key].size %>)</span>
+          <span class="fw-medium"><%= attendance[key].map(&:name).to_sentence %></span>
         </div>
       <% end %>
     <% end %>

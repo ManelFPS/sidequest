@@ -22,10 +22,21 @@
   </div>
 
   <% if @event.final_plan? %>
+    <%# Final plan on top, who's coming and invite links side by side, then the closed polls.
+        The cards carry their own bottom margin (they're shared with the guest pages). %>
     <%= render "events/finalized_plan", event: @event %>
-    <%= render "events/attendance", event: @event %>
-    <%= render "events/invite_links", event: @event %>
-    <%= render "events/polls_panel", event: @event %>
+
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-6">
+        <%= render "events/attendance", event: @event %>
+      </div>
+      <div class="col-lg-6">
+        <%= render "events/invite_links", event: @event %>
+      </div>
+    </div>
+
+    <%# Voting is closed: only show results if there were polls. %>
+    <%= render "events/polls_panel", event: @event if @event.polls.any? %>
   <% else %>
     <%# Planning dashboard: who's in and ideas/polls on the left, next actions on the right. %>
     <div class="row g-4">

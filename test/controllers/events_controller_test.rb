@@ -65,7 +65,11 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get event_path(@event)
 
     assert_response :success
-    assert_match "Finalized plan", response.body
+    assert_match "IT'S A PLAN", response.body
+    assert_match "Friday, 15 January 2027", response.body
+    assert_match "19:00", response.body
+    assert_match "Price unknown", response.body
+    assert_select "h5", text: "Polls", count: 0 # no polls, voting closed: no empty panel
     assert_select "h5", text: "Participants", count: 0
     assert_select "h5", "Who's coming"
     assert_match "Didn&#39;t respond (1)", response.body

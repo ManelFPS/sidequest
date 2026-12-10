@@ -3,20 +3,20 @@
 <% participants = event.participants.order(:name) %>
 
 <section class="card mb-4">
-  <div class="card-body">
+  <div class="card-body p-4">
     <h5 class="card-title">Invite links</h5>
-    <p class="text-muted small">Send these so everyone can see the final plan. A new link replaces the old one.</p>
+    <p class="text-body-secondary small">Send these so everyone can see the final plan. A new link replaces the old one.</p>
 
     <% if participants.empty? %>
-      <p class="text-muted mb-0">No participants.</p>
+      <p class="text-body-secondary mb-0">No participants.</p>
     <% else %>
-      <ul class="list-group">
+      <div class="d-flex flex-column gap-2">
         <% participants.each do |participant| %>
-          <li class="list-group-item d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2">
             <strong class="text-nowrap"><%= participant.name %></strong>
 
             <% if participant.access_revoked? %>
-              <span class="badge bg-secondary flex-grow-1 text-start">Link revoked</span>
+              <span class="badge border text-body-secondary flex-grow-1 text-start">Link revoked</span>
             <% else %>
               <input type="text" readonly class="form-control form-control-sm"
                      value="<%= guest_invitation_url(token: participant.token) %>"
@@ -24,11 +24,11 @@
             <% end %>
 
             <%= button_to "New link", regenerate_access_event_participant_path(event, participant),
-                          method: :patch, class: "btn btn-sm btn-outline-secondary text-nowrap",
+                          method: :patch, class: "btn btn-sm btn-link link-secondary text-decoration-none text-nowrap",
                           form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } %>
-          </li>
+          </div>
         <% end %>
-      </ul>
+      </div>
     <% end %>
   </div>
 </section>

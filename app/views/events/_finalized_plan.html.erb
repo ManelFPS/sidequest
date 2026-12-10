@@ -1,44 +1,30 @@
-<section class="card border-success mb-4">
-  <div class="card-header bg-success text-white">
-    <h2 class="h4 mb-0">Finalized plan</h2>
-  </div>
+<%# The final plan. Shown to the organizer (events/show) and to guests
+    (guests/participants/show, guests/sessions/show), so it must fit a phone. Locals: event %>
+<% activity = event.selected_activity %>
 
-  <div class="card-body">
-    <% activity = event.selected_activity %>
-
-    <h3 class="h3 mb-3"><%= activity.title %></h3>
+<section class="card border-primary mb-4">
+  <div class="card-body p-4">
+    <p class="small fw-bold text-primary mb-2">IT'S A PLAN</p>
+    <h2 class="mb-2"><%= activity.title %></h2>
 
     <% if activity.description.present? %>
-      <p><%= activity.description %></p>
+      <p class="text-body-secondary"><%= activity.description %></p>
     <% end %>
 
-    <p>
-      <strong>Date:</strong>
-      <%= event.scheduled_at.strftime("%A, %d %B %Y") %>
-    </p>
-
-    <p>
-      <strong>Time:</strong>
-      <%= event.scheduled_at.strftime("%H:%M") %>
-    </p>
-
-    <% if activity.location.present? %>
-      <p>
-        <strong>Location:</strong>
-        <%= activity.location %>
-      </p>
-    <% end %>
-
-    <p class="mb-0">
-      <strong>Estimated price:</strong>
-
-      <% if activity.price.nil? %>
-        Not specified
-      <% elsif activity.price.zero? %>
-        Free
-      <% else %>
-        <%= number_to_currency(activity.price, unit: "€") %> per person
+    <div class="row row-cols-1 row-cols-sm-2 g-3">
+      <% [
+           ["When", event.scheduled_at.strftime("%A, %d %B %Y")],
+           ["Time", event.scheduled_at.strftime("%H:%M")],
+           ["Where", activity.location.presence || "To be confirmed"],
+           ["Price", activity_price(activity)]
+         ].each do |label, value| %>
+        <div class="col">
+          <div class="bg-body-tertiary border rounded-3 p-3 h-100">
+            <p class="small fw-bold text-body-secondary mb-1"><%= label.upcase %></p>
+            <p class="fw-semibold mb-0"><%= value %></p>
+          </div>
+        </div>
       <% end %>
-    </p>
+    </div>
   </div>
 </section>
