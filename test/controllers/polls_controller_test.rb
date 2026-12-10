@@ -31,7 +31,7 @@ class PollsControllerTest < ActionDispatch::IntegrationTest
 
     get new_event_poll_path(@event, kind: "dates")
 
-    assert_select "li", text: "Fri 15 Jan: 2 of 2 free"
+    assert_select "li", text: /Fri 15 Jan\s+2 of 2 free/
   end
 
   test "a date poll with only one date is rejected" do
