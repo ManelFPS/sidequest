@@ -14,7 +14,7 @@ class Activity < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0, less_than: 100_000 },
             allow_nil: true
 
-  scope :published, -> { where(published: false) }
+  scope :published, -> { where(published: true) }
 
   after_create_commit :broadcast_to_event_page
 
