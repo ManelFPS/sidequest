@@ -37,6 +37,7 @@ Rails.application.routes.draw do
     end
 
     resource :ai_chat, only: %i[show create] do
+      post :retry_reply
       resources :ai_messages, only: :create
     end
   end
