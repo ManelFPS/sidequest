@@ -1,0 +1,14 @@
+// Event dashboard (planning): the right column (SideKick, planning window,
+// "Make it final") stays in view while you scroll the left column.
+// Desktop only: on phones the columns stack, so there is nothing to follow.
+.dashboard-aside {
+  @include media-breakpoint-up(lg) {
+    position: sticky;
+    top: 1.5rem;
+    // Taller than the screen, the bottom ("Finalize event") would be out of
+    // reach until the end of the page, so it scrolls on its own instead.
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
