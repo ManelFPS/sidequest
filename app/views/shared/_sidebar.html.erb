@@ -10,7 +10,12 @@
     <% if @event&.persisted? %>
       <div class="sidebar-section">This event</div>
       <%= sidebar_link "Dashboard", event_path(@event), icon: "calendar" %>
-      <%= sidebar_link "SideKick", event_ai_chat_path(@event), icon: "sparkle" %>
+      <%# A link is a GET, which must not create the chat: until it exists, the
+          "Ask SideKick" button on the dashboard (a POST) is the way in.
+          Finalized events have no chat page. %>
+      <% if @event.ai_chat.present? && !@event.final_plan? %>
+        <%= sidebar_link "SideKick", event_ai_chat_path(@event), icon: "sparkle" %>
+      <% end %>
     <% end %>
   </nav>
 

@@ -32,6 +32,29 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_match "1 of 1 free", response.body
   end
 
+  test "the sidebar links to SideKick only once the chat exists" do
+    sign_in @organizer
+
+    get event_path(@event)
+    assert_select "aside.sidebar a[href=?]", event_ai_chat_path(@event), count: 0
+
+    AiChat.create!(event: @event)
+    get event_path(@event)
+    assert_select "aside.sidebar a[href=?]", event_ai_chat_path(@event), count: 1
+  end
+
+  test "the sidebar hides SideKick on a finalized event" do
+    AiChat.create!(event: @event)
+    activity = @event.activities.create!(title: "Bowling", published: true)
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "aside.sidebar a[href=?]", event_ai_chat_path(@event), count: 0
+  end
+
   test "the organizer creates an event from the new event page" do
     sign_in @organizer
     group = @event.group
