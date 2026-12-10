@@ -5,9 +5,10 @@ class PollResponseTest < ActiveSupport::TestCase
     @event = create_event
     @bowling = @event.activities.create!(title: "Bowling", published: true)
     @karaoke = @event.activities.create!(title: "Karaoke", published: true)
-    @poll = @event.polls.create!(question: "Which activity?", kind: :activities)
-    @bowling_option = @poll.poll_options.create!(activity: @bowling)
-    @karaoke_option = @poll.poll_options.create!(activity: @karaoke)
+    @poll = @event.polls.build(question: "Which activity?", kind: :activities)
+    @bowling_option = @poll.poll_options.build(activity: @bowling)
+    @karaoke_option = @poll.poll_options.build(activity: @karaoke)
+    @poll.save!
     @ana = @event.participants.create!(name: "Ana")
   end
 
@@ -37,8 +38,10 @@ class PollResponseTest < ActiveSupport::TestCase
   end
 
   test "options from another poll are rejected" do
-    other_poll = @event.polls.create!(question: "Second round?", kind: :activities)
-    foreign_option = other_poll.poll_options.create!(activity: @bowling)
+    other_poll = @event.polls.build(question: "Second round?", kind: :activities)
+    foreign_option = other_poll.poll_options.build(activity: @bowling)
+    other_poll.poll_options.build(activity: @karaoke)
+    other_poll.save!
 
     assert_not ballot({ foreign_option => 1 }).valid?
   end

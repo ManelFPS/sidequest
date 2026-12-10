@@ -3,8 +3,8 @@ require "test_helper"
 class PollOptionTest < ActiveSupport::TestCase
   setup do
     @event = create_event
-    @activities_poll = @event.polls.create!(question: "Which activity?", kind: :activities)
-    @dates_poll = @event.polls.create!(question: "When?", kind: :dates)
+    @activities_poll = @event.polls.build(question: "Which activity?", kind: :activities)
+    @dates_poll = @event.polls.build(question: "When?", kind: :dates)
   end
 
   test "an activities poll accepts a published activity from its own event" do
