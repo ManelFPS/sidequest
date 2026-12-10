@@ -1,0 +1,37 @@
+<%# Organizer: the event's possible dates and the days most participants are free.
+    Locals: event %>
+<% participant_count = event.participants.active.count %>
+<% window = event.selectable_dates %>
+<% best_days = event.free_counts.select { |date, _count| window.cover?(date) }
+                                .sort_by { |date, count| [-count, date] }
+                                .first(3) %>
+
+<section class="card">
+  <div class="card-body p-4">
+    <h5 class="card-title">Planning window</h5>
+    <p class="fw-medium mb-3">
+      <%= event.earliest_date.strftime("%d %B") %> – <%= event.latest_date.strftime("%d %B %Y") %>
+    </p>
+
+    <% if best_days.any? %>
+      <p class="small text-body-secondary mb-2">Best days so far</p>
+
+      <% best_days.each do |date, count| %>
+        <% percent = count * 100 / participant_count %>
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-medium"><%= date.strftime("%a %d %b") %></span>
+            <span class="text-body-secondary"><%= count %> of <%= participant_count %> free</span>
+          </div>
+          <div class="progress" style="height: 6px;" role="progressbar"
+               aria-label="<%= date.strftime("%a %d %b") %>" aria-valuenow="<%= percent %>"
+               aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar bg-success" style="width: <%= percent %>%"></div>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="small text-body-secondary mb-0">Nobody has picked their free days yet.</p>
+    <% end %>
+  </div>
+</section>

@@ -1,25 +1,25 @@
 <div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1><%= @event.name %></h1>
+  <%= link_to "← #{@event.group.name}", group_path(@event.group),
+              class: "link-secondary text-decoration-none small" %>
 
-    <div class="d-flex align-items-center gap-2">
-      <span class="badge <%= @event.final_plan? ? "bg-success" : "bg-secondary" %>">
-        <%= @event.status.humanize %>
-      </span>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-2 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-3">
+        <h1 class="mb-0"><%= @event.name %></h1>
+        <span class="badge <%= @event.final_plan? ? "text-bg-primary" : "border text-body-secondary" %>">
+          <%= @event.status.humanize %>
+        </span>
+      </div>
 
-      <% unless @event.final_plan? %>
-        <%= link_to "Edit event",
-                    edit_event_path(@event),
-                    class: "btn btn-outline-primary" %>
+      <% if @event.description.present? %>
+        <p class="text-body-secondary mt-2 mb-0"><%= @event.description %></p>
       <% end %>
     </div>
+
+    <% unless @event.final_plan? %>
+      <%= link_to "Edit event", edit_event_path(@event), class: "btn btn-outline-secondary" %>
+    <% end %>
   </div>
-
-  <p class="text-muted">
-    <%= @event.group.name %>
-  </p>
-
-  <p><%= @event.description %></p>
 
   <% if @event.final_plan? %>
     <%= render "events/finalized_plan", event: @event %>
@@ -27,28 +27,19 @@
     <%= render "events/invite_links", event: @event %>
     <%= render "events/polls_panel", event: @event %>
   <% else %>
-    <div class="card mb-4">
-      <div class="card-body">
-        <h5 class="card-title">Planning period</h5>
+    <%# Planning dashboard: who's in and ideas/polls on the left, next actions on the right. %>
+    <div class="row g-4">
+      <div class="col-lg-8 d-flex flex-column gap-4">
+        <%= render "events/participants_panel", event: @event %>
+        <%= render "activities/activity_list", event: @event %>
+        <%= render "events/polls_panel", event: @event %>
+      </div>
 
-        <p class="mb-0">
-          <%= @event.earliest_date.strftime("%d %B %Y") %>
-          –
-          <%= @event.latest_date.strftime("%d %B %Y") %>
-        </p>
+      <div class="col-lg-4 d-flex flex-column gap-4">
+        <%= render "events/sidekick_card", event: @event %>
+        <%= render "events/planning_window", event: @event %>
+        <%= render "events/finalization_form" %>
       </div>
     </div>
-
-    <%= render "events/participants_panel", event: @event %>
-
-    <%= render "activities/activity_list", event: @event %>
-
-    <%= render "events/polls_panel", event: @event %>
-
-    <%= render "events/finalization_form" %>
   <% end %>
-
-  <%= link_to "Back to group",
-              group_path(@event.group),
-              class: "btn btn-outline-secondary" %>
 </div>

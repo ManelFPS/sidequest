@@ -1,0 +1,17 @@
+<%# Organizer: the way into the private AI chat. Locals: event
+    Creating the chat is a POST (a GET must not create records), so the button
+    only becomes a plain link once the chat exists. %>
+<section class="card">
+  <div class="card-body p-4">
+    <h5 class="card-title text-primary">✦ SideKick</h5>
+    <p class="small text-body-secondary">
+      Ask for ideas that fit everyone's budget, dates and preferences. You decide what to publish.
+    </p>
+
+    <% if event.ai_chat.present? %>
+      <%= link_to "Ask SideKick", event_ai_chat_path(event), class: "btn btn-primary w-100" %>
+    <% else %>
+      <%= button_to "Ask SideKick", event_ai_chat_path(event), method: :post, class: "btn btn-primary w-100" %>
+    <% end %>
+  </div>
+</section>

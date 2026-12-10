@@ -1,30 +1,29 @@
+<%# Organizer: the event's activity ideas. New activities (e.g. added by SideKick)
+    arrive live: Activity#broadcast_to_event_page prepends to #activities and
+    removes #activities_empty, so keep those ids. Locals: event %>
 <%= turbo_stream_from event %>
 
-<section class="mb-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h4 mb-0">Activity suggestions</h2>
+<section class="card">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+      <div>
+        <h5 class="card-title mb-1">Activity ideas</h5>
+        <p class="small text-body-secondary mb-0">Publish the ideas you want the group to see and vote on.</p>
+      </div>
 
-    <div class="d-flex gap-2">
-      <%= link_to "✦ Ask Sidekick",
-                  event_ai_chat_path(event),
-                  class: "btn btn-outline-primary" %>
-      <%= link_to "Add activity",
-                  new_event_activity_path(event),
-                  class: "btn btn-primary" %>
+      <%= link_to "Add activity", new_event_activity_path(event), class: "btn btn-sm btn-outline-secondary" %>
     </div>
-  </div>
 
-  <div id="activities" class="row g-3">
-    <% event.activities.order(created_at: :desc).each do |activity| %>
-      <%= render "activities/activity_column", activity: activity %>
+    <div id="activities" class="row g-3">
+      <% event.activities.order(created_at: :desc).each do |activity| %>
+        <%= render "activities/activity_column", activity: activity %>
+      <% end %>
+    </div>
+
+    <% if event.activities.none? %>
+      <div id="activities_empty" class="bg-body-tertiary border rounded-3 text-center text-body-secondary small py-4">
+        No activities yet. Ask SideKick for ideas, or add one yourself.
+      </div>
     <% end %>
   </div>
-
-  <% if event.activities.none? %>
-    <div id="activities_empty" class="card">
-      <div class="card-body text-center text-muted py-4">
-        No activities suggested yet. Ask Sidekick for ideas!
-      </div>
-    </div>
-  <% end %>
 </section>
