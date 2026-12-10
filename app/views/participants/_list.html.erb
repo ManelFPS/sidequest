@@ -11,6 +11,9 @@
         <div class="d-flex justify-content-between align-items-start gap-3">
           <div class="flex-grow-1">
             <strong><%= participant.name %></strong>
+            <% if participant.user_id.present? && participant.user_id == current_user&.id %>
+              <span class="text-muted">(you)</span>
+            <% end %>
             <% if participant.access_revoked? %>
               <span class="badge bg-secondary ms-1">Link revoked</span>
             <% elsif participant.submitted? %>

@@ -87,6 +87,52 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert Participant.exists?(@participant.id)
   end
 
+  test "the organizer joins their own event once, then votes like a guest" do
+    bowling = @event.activities.create!(title: "Bowling", published: true)
+    karaoke = @event.activities.create!(title: "Karaoke", published: true)
+    poll = @event.polls.build(question: "Which activity?", kind: :activities)
+    bowling_option = poll.poll_options.build(activity: bowling)
+    poll.poll_options.build(activity: karaoke)
+    poll.save!
+    sign_in @organizer
+
+    assert_difference -> { @event.participants.count }, 1 do
+      post join_event_participants_path(@event)
+      post join_event_participants_path(@event) # a second click reuses the same participant
+    end
+
+    me = @event.participants.find_by!(user: @organizer)
+    assert_equal "Organizer", me.name
+
+    post guests_event_poll_response_path(@event, poll), params: { poll_response: {
+      none_of_the_above: "0",
+      poll_choices_attributes: { "0" => { poll_option_id: bowling_option.id, rank: "1" } }
+    } }
+    assert_equal [bowling_option], poll.response_for(me).poll_choices.map(&:poll_option)
+
+    get event_path(@event)
+    assert_select "span", "(you)"
+  end
+
+  test "another user cannot join someone else's event" do
+    sign_in create_organizer(email: "intruder@example.com")
+
+    assert_no_difference -> { Participant.count } do
+      post join_event_participants_path(@event)
+    end
+    assert_response :not_found
+  end
+
+  test "the organizer cannot join once the event is finalized" do
+    @event.update_column(:status, Event.statuses[:finalized])
+    sign_in @organizer
+
+    assert_no_difference -> { Participant.count } do
+      post join_event_participants_path(@event)
+    end
+    assert_redirected_to event_path(@event)
+  end
+
   test "invite links can still be regenerated once the event is finalized" do
     @event.update_column(:status, Event.statuses[:finalized])
     sign_in @organizer

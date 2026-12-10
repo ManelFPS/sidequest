@@ -11,6 +11,17 @@
       </span>
     </div>
 
+    <%# The organizer takes part too: their own dates, preferences and votes. %>
+    <% joined = event.participants.exists?(user: current_user) %>
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <%= button_to joined ? "My response & votes" : "Join in: add my dates & vote",
+                    join_event_participants_path(event),
+                    class: "btn btn-sm btn-outline-primary" %>
+      <% unless joined %>
+        <span class="small text-muted">You're part of the group too.</span>
+      <% end %>
+    </div>
+
     <%= render "participants/list", event: event %>
     <%= render "participants/new", event: event %>
   </div>
