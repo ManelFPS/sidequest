@@ -1,15 +1,32 @@
-<h1>My Groups</h1>
+<%# My groups (prototype screen 02). %>
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <h1 class="mb-1">My groups</h1>
+      <p class="text-body-secondary mb-0">Each group keeps your events for the same crew.</p>
+    </div>
+    <%= link_to "New group", new_group_path, class: "btn btn-primary" %>
+  </div>
 
-<%= link_to "Create a New Group", new_group_path %>
+  <% if @groups.any? %>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4">
+      <% @groups.each do |group| %>
+        <div class="col">
+          <%= render "groups/group_card", group: group %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <section class="card mb-4">
+      <div class="card-body p-4">
+        <h5 class="card-title">No groups yet</h5>
+        <p class="text-body-secondary">Create a group for a crew of friends, then plan events in it.</p>
+        <%= link_to "New group", new_group_path, class: "btn btn-primary" %>
+      </div>
+    </section>
+  <% end %>
 
-<% if @groups.any? %>
-  <ul>
-    <% @groups.each do |group| %>
-      <li>
-        <%= link_to group.name, group_path(group) %>
-      </li>
-    <% end %>
-  </ul>
-<% else %>
-  <p>You haven't created any groups yet.</p>
-<% end %>
+  <p class="small text-body-secondary bg-body-secondary border rounded-4 px-4 py-3 mb-0">
+    Groups are containers for your events. Friends don’t need an account: you invite them per event.
+  </p>
+</div>

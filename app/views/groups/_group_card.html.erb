@@ -1,0 +1,26 @@
+<%# One group on My groups: event count and its latest event. The whole card
+    links to the group. Locals: group (with events preloaded) %>
+<% latest_event = group.events.max_by(&:created_at) %>
+
+<section class="card h-100 position-relative">
+  <div class="card-body p-4 d-flex flex-column">
+    <h5 class="fw-bold mb-3">
+      <%= link_to group.name, group_path(group), class: "stretched-link link-light text-decoration-none" %>
+    </h5>
+    <p class="small text-body-secondary mb-3">
+      <%= group.events.any? ? pluralize(group.events.size, "event") : "No events yet" %>
+    </p>
+
+    <div class="d-flex justify-content-between align-items-center gap-2 border-top pt-3 mt-auto">
+      <% if latest_event %>
+        <span class="fw-medium text-truncate"><%= latest_event.name %></span>
+        <%= event_status_badge(latest_event) %>
+      <% else %>
+        <span class="fw-medium">Start the first one</span>
+        <%# Above the card's stretched link, so it stays clickable on its own. %>
+        <%= link_to "New event →", new_group_event_path(group),
+                    class: "badge rounded-pill border text-body-secondary fw-medium text-decoration-none position-relative z-2" %>
+      <% end %>
+    </div>
+  </div>
+</section>

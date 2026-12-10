@@ -1,0 +1,26 @@
+<%# One event on the group page. Open events show the planning progress, finalized
+    ones the plan. Locals: event (participants, polls, selected_activity preloaded) %>
+<% details =
+     if event.final_plan?
+       [event.scheduled_at.strftime("%a %-d %b · %H:%M"),
+        event.selected_activity&.title,
+        "#{event.attendance[:available].size} available"]
+     else
+       participants = event.participants.reject(&:access_revoked?)
+       ["Possible dates: #{event.earliest_date.strftime("%-d %b")} – #{event.latest_date.strftime("%-d %b")}",
+        pluralize(participants.size, "participant"),
+        "#{participants.count(&:submitted?)} responded",
+        (pluralize(event.polls.size, "poll") if event.polls.any?)]
+     end %>
+
+<div class="bg-body-tertiary border rounded-3 px-3 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="min-w-0">
+    <div class="fw-semibold"><%= event.name %></div>
+    <div class="small text-body-secondary"><%= details.compact.join(" · ") %></div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <%= event_status_badge(event) %>
+    <%= link_to "Open", event_path(event), class: "btn btn-sm btn-link link-light fw-semibold text-decoration-none" %>
+  </div>
+</div>
