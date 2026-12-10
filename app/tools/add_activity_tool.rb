@@ -13,6 +13,11 @@ class AddActivityTool < RubyLLM::Tool
   end
 
   def execute(title:, description:, location:, price:, reasoning:)
+    # Finalized events are locked in the controllers only, and this tool runs in a job.
+    if @event.final_plan?
+      return { error: "This event is finalized; no new activities can be added." }
+    end
+
     if @event.activities.where("LOWER(title) = ?", title.downcase).exists?
       return { error: "An activity called '#{title}' already exists for this event." }
     end
@@ -23,11 +28,13 @@ class AddActivityTool < RubyLLM::Tool
       location: location,
       price: price,
       reasoning: reasoning,
-      source: :ai, # ← change if your enum uses another name
-      published: true
+      source: :ai,
+      published: false # the organizer decides what guests see
     )
 
-    { success: true, message: "Added '#{activity.title}' to the event." }
+    { success: true,
+      message: "Added '#{activity.title}' to the activity ideas. It is not published yet: " \
+               "the organizer can publish it from the event dashboard." }
   rescue ActiveRecord::RecordInvalid => e
     { error: e.message }
   end
