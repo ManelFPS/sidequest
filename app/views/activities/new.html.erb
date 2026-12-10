@@ -1,17 +1,19 @@
 <div class="container py-4">
-  <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-      <h1>Add an activity</h1>
+  <%= link_to "← #{@event.name}", event_path(@event),
+              class: "link-secondary text-decoration-none small" %>
 
-      <p class="text-muted">
-        Suggest an activity for <%= @event.name %>.
-      </p>
+  <h1 class="mt-2 mb-1">Add an activity</h1>
+  <p class="text-body-secondary mb-4">
+    It starts unpublished: publish it on the dashboard when you want the group to see it.
+  </p>
 
-      <%= render "form" %>
-
-      <%= link_to "Back to event",
-                  event_path(@event),
-                  class: "btn btn-outline-secondary mt-3" %>
+  <div class="row">
+    <div class="col-lg-7">
+      <section class="card">
+        <div class="card-body p-4">
+          <%= render "form" %>
+        </div>
+      </section>
     </div>
   </div>
 </div>
