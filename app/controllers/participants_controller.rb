@@ -3,7 +3,7 @@ class ParticipantsController < ApplicationController
   before_action :set_event
   # Invite links can still be regenerated or revoked after finalizing,
   # so guests can be given (or denied) access to the final plan.
-  before_action :ensure_event_open, only: %i[create edit update destroy]
+  before_action :ensure_event_open, only: %i[create edit update destroy join]
   before_action :set_participant, only: %i[edit update destroy regenerate_access revoke_access]
 
   def create
@@ -42,6 +42,25 @@ class ParticipantsController < ApplicationController
   def revoke_access
     @participant.revoke_access!
     redirect_to @event, notice: "#{@participant.name}'s invite link has been revoked."
+  end
+
+  # The organizer joins their own event as a participant (created on first click),
+  # then fills in dates and votes on the same pages guests use.
+  def join
+    participant = @event.participants.find_or_create_by!(user: current_user) do |new_participant|
+      new_participant.name = current_user.name.presence || current_user.email.split("@").first
+    end
+    participant.regenerate_access! if participant.access_revoked?
+
+    # Same as opening the personal invite link (Guests::SessionsController#create).
+    session[:guest_participant_token] = participant.token
+
+    if participant.submitted?
+      redirect_to guests_event_participant_path(@event)
+    else
+      redirect_to edit_guests_event_participant_path(@event),
+                  notice: "Add your own dates and preferences, then vote in the polls."
+    end
   end
 
   private
