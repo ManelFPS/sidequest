@@ -1,0 +1,69 @@
+// Dark colours for the flatpickr calendar (guest availability form and date pickers).
+// The vendor file is flatpickr's light theme; these rules override its colours only.
+
+.flatpickr-calendar {
+  background: $sq-surface;
+  box-shadow: 0 0 0 1px $sq-border;
+}
+
+.flatpickr-calendar.arrowTop:after { border-bottom-color: $sq-surface; }
+.flatpickr-calendar.arrowBottom:after { border-top-color: $sq-surface; }
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+  color: $sq-text;
+  fill: $sq-text;
+}
+
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+  fill: $sq-lime;
+}
+
+span.flatpickr-weekday {
+  color: $sq-muted;
+}
+
+.flatpickr-day {
+  color: $sq-text;
+}
+
+.flatpickr-day:hover,
+.flatpickr-day:focus {
+  background: $sq-raised;
+  border-color: $sq-border;
+}
+
+.flatpickr-day.today {
+  border-color: $sq-muted;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover,
+.flatpickr-day.selected:focus {
+  background: $sq-lime;
+  border-color: $sq-lime;
+  color: $sq-base;
+  font-weight: 600;
+}
+
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover,
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay {
+  color: rgba($sq-text, .25);
+}
+
+.flatpickr-time input,
+.flatpickr-time .flatpickr-time-separator,
+.flatpickr-time .flatpickr-am-pm {
+  color: $sq-text;
+}
+
+.flatpickr-time input:hover,
+.flatpickr-time input:focus,
+.flatpickr-time .flatpickr-am-pm:hover,
+.flatpickr-time .flatpickr-am-pm:focus {
+  background: $sq-raised;
+}

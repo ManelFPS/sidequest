@@ -1,28 +1,48 @@
-// This is where you override default Bootstrap variables
-// 1. Find all Bootstrap variables that you can override at the end of each component's documentation under the `Sass variables` anchor
-// e.g. here are the ones you can override for the navbar https://getbootstrap.com/docs/5.3/components/navbar/#sass-variables
-// 2. These variables are defined with default value (see https://robots.thoughtbot.com/sass-default)
-// 3. You can override them below!
+// Bootstrap variables, set to the SideQuest prototype theme.
+// The layout turns on Bootstrap's dark mode (<html data-bs-theme="dark">),
+// so the "-dark" variables below are the ones that show on screen.
+// Full list of variables: https://getbootstrap.com/docs/5.3/customize/sass/
 
-// General style
+// Fonts
 $font-family-sans-serif: $body-font;
-$headings-font-family:   $headers-font;
-$body-bg:                $light-gray;
-$font-size-base:         1rem;
+$headings-font-family: $headers-font;
+$headings-font-weight: 700;
+$font-size-base: 1rem;
+$btn-font-weight: 600;
 
-// Colors
-$body-color: $gray;
-$primary:    $blue;
-$success:    $green;
-$info:       $yellow;
-$danger:     $red;
-$warning:    $orange;
+// Theme colours (btn-primary, text-bg-success, alert-danger...)
+$primary: $sq-lime;
+$secondary: $sq-muted;
+$success: $sq-teal;
+$info: $sq-blue;
+$warning: $sq-orange;
+$danger: $sq-red;
+$color-contrast-dark: $sq-base; // text on light buttons such as btn-primary
 
-// Buttons & inputs' radius
-$border-radius-sm:            .0625rem;
-$border-radius:               .125rem;
-$border-radius-lg:            .25rem;
-$border-radius-xl:            .5rem;
-$border-radius-xxl:           1rem;
+// Dark mode: page, text, borders
+$body-bg-dark: $sq-base;
+$body-color-dark: $sq-text;
+$body-secondary-color-dark: $sq-muted;   // text-body-secondary, text-muted
+$body-secondary-bg-dark: $sq-surface;    // bg-body-secondary
+$body-tertiary-bg-dark: $sq-raised;      // bg-body-tertiary
+$border-color-dark: $sq-border;
+$link-color-dark: $sq-lime;
+$link-hover-color-dark: lighten($sq-lime, 10%);
 
-// Override other variables below!
+// Components
+$card-bg: $sq-surface;
+$card-border-color: $sq-border;
+$card-cap-bg: $sq-raised;
+$input-bg: $sq-raised;
+$input-border-color: $sq-border;
+$list-group-bg: $sq-raised;
+$list-group-border-color: $sq-border;
+$progress-bg: $sq-border;
+
+// Rounded corners: 12px buttons and inputs, 18px cards (as in the prototype)
+$border-radius-sm: .5rem;
+$border-radius: .75rem;
+$border-radius-lg: 1.125rem;
+$border-radius-xl: 1.5rem;
+$border-radius-xxl: 2rem;
+$card-border-radius: $border-radius-lg;

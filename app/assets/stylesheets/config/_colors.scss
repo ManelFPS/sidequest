@@ -1,10 +1,20 @@
-// Define variables for your color scheme
+// SideQuest palette, from the Figma prototype ("Prototype v2" page, colour variables).
+// Use these in SCSS; in views prefer Bootstrap classes (btn-primary, text-body-secondary...).
 
-// For example:
-$red: #FD1015;
-$blue: #0D6EFD;
-$yellow: #FFC65A;
-$orange: #E67E22;
-$green: #1EDD88;
-$gray: #0E0000;
-$light-gray: #F4F4F4;
+// Backgrounds
+$sq-base: #0b1220;     // page background
+$sq-surface: #131c2b;  // cards
+$sq-raised: #0e1624;   // inputs, boxes inside cards, sidebar
+$sq-border: #243147;   // borders and dividers
+
+// Text
+$sq-text: #f3f6fa;     // main text
+$sq-muted: #8b98ad;    // secondary text
+
+// Accents
+$sq-lime: #b9f06b;     // main accent: primary buttons, active states
+$sq-teal: #6fcdbe;
+$sq-orange: #f2a46f;
+$sq-blue: #8fa3f5;
+$sq-gold: #dcc57f;
+$sq-red: #f07178;      // not in the prototype; used for errors and "Delete"
