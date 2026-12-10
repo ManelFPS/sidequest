@@ -34,7 +34,8 @@
         </main>
       </div>
     <% else %>
-      <%= render "shared/flashes" %>
+      <%# The landing page shows flashes inside its card instead. %>
+      <%= render "shared/flashes" unless content_for?(:flashes_in_page) %>
       <%= yield %>
     <% end %>
   </body>
