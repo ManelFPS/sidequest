@@ -1,0 +1,27 @@
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo">SIDEQUEST</div>
+    <div class="sidebar-tagline">Plan less. Meet more.</div>
+  </div>
+
+  <nav class="nav flex-column gap-1">
+    <%= sidebar_link "My groups", groups_path, icon: "users" %>
+
+    <% if @event&.persisted? %>
+      <div class="sidebar-section">This event</div>
+      <%= sidebar_link "Dashboard", event_path(@event), icon: "calendar" %>
+      <%= sidebar_link "SideKick", event_ai_chat_path(@event), icon: "sparkle" %>
+    <% end %>
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="sidebar-avatar"><%= current_user.email.first.upcase %></div>
+    <div class="min-w-0">
+      <div class="sidebar-user-name text-truncate"><%= current_user.email.split("@").first.capitalize %></div>
+      <div class="sidebar-user-meta">
+        Organizer ·
+        <%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete } %>
+      </div>
+    </div>
+  </div>
+</aside>

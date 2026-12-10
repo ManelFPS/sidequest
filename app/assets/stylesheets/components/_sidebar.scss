@@ -1,0 +1,115 @@
+$sidekick-lime: #c4f25a;
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-content {
+  flex: 1;
+  min-width: 0;
+  padding: 2rem;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem 1rem;
+  background: var(--bs-tertiary-bg);
+  border-right: 1px solid var(--bs-border-color);
+}
+
+.sidebar-brand {
+  padding: 0 .5rem 1.5rem;
+}
+
+.sidebar-logo {
+  font-weight: 700;
+  font-size: .8rem;
+  letter-spacing: .25em;
+}
+
+.sidebar-tagline {
+  font-size: .7rem;
+  color: var(--bs-secondary-color);
+  margin-top: .25rem;
+}
+
+.sidebar-section {
+  margin: 1.25rem .5rem .5rem;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .6rem;
+  border-radius: .5rem;
+  font-size: .875rem;
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+  transition: background-color .15s, color .15s;
+
+  &:hover {
+    background: rgba(255, 255, 255, .04);
+    color: var(--bs-body-color);
+  }
+
+  &.active {
+    background: rgba($sidekick-lime, .1);
+    color: $sidekick-lime;
+    font-weight: 600;
+  }
+}
+
+.sidebar-user {
+  margin-top: auto; // pushes the card to the bottom
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .75rem;
+}
+
+.sidebar-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: $sidekick-lime;
+  color: #0b1120;
+  font-weight: 700;
+  font-size: .85rem;
+}
+
+.sidebar-user-name {
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.sidebar-user-meta {
+  font-size: .7rem;
+  color: var(--bs-secondary-color);
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover { color: var(--bs-body-color); }
+  }
+}
+
+.min-w-0 { min-width: 0; }

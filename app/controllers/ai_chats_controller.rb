@@ -14,6 +14,18 @@ class AiChatsController < ApplicationController
     @ai_message = AiMessage.new
   end
 
+  def retry_reply
+    @ai_chat = @event.ai_chat
+    last_message = @ai_chat&.ai_messages&.last
+
+    if last_message&.role == "user"
+      last_message.touch # resets updated_at → page shows "thinking" again
+      AiReplyJob.perform_later(last_message)
+    end
+
+    redirect_to event_ai_chat_path(@event)
+  end
+
   def create
     @ai_chat = AiChat.find_or_create_by!(event: @event)
 
