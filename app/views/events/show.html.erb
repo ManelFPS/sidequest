@@ -50,10 +50,13 @@
         <%= render "events/polls_panel", event: @event %>
       </div>
 
-      <div class="col-lg-4 d-flex flex-column gap-4">
-        <%= render "events/sidekick_card", event: @event %>
-        <%= render "events/planning_window", event: @event %>
-        <%= render "events/finalization_form" %>
+      <div class="col-lg-4">
+        <%# Follows you as you scroll (desktop only), see pages/_event_dashboard.scss. %>
+        <div class="dashboard-aside d-flex flex-column gap-4">
+          <%= render "events/sidekick_card", event: @event %>
+          <%= render "events/planning_window", event: @event %>
+          <%= render "events/finalization_form" %>
+        </div>
       </div>
     </div>
   <% end %>
