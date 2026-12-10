@@ -21,6 +21,9 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", "Climbing crew"
     assert_select "a[href=?]", new_group_event_path(empty_group), "New event →"
     assert_select ".sidebar-user-name", "Organizer" # the user's name, not their email
+    # Phones: the ☰ button opens the sidebar as a slide-in menu.
+    assert_select "button[data-bs-toggle=offcanvas][data-bs-target='#app-sidebar']"
+    assert_select "aside#app-sidebar.offcanvas-lg"
   end
 
   test "the sidebar avatar changes on a refresh but not on Turbo visits" do

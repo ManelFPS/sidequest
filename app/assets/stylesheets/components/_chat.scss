@@ -14,6 +14,11 @@
   grid-template-columns: 1fr 300px;
   gap: 24px;
   height: calc(100vh - 4rem); // .app-content has 2rem padding top + bottom
+
+  // Phones: 1rem padding top + bottom and the 3.5rem top bar (_sidebar.scss).
+  @include media-breakpoint-down(lg) {
+    height: calc(100vh - 5.5rem);
+  }
   color: var(--sk-text);
   font-size: 14px;
 }
