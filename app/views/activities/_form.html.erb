@@ -1,16 +1,18 @@
 <%# Shared by activities/new and activities/edit. Price is euros per person: empty = unknown, 0 = free. %>
 <%= simple_form_for [@event, @activity] do |f| %>
-  <%= f.input :title, label: "Activity name" %>
+  <%= f.input :title, label: "Activity name", placeholder: "e.g. Bowling, a picnic, an escape room" %>
 
   <%= f.input :description,
               label: "Description (optional)",
               as: :text,
               required: false,
+              placeholder: "What it is, what to bring…",
               input_html: { rows: 3 } %>
 
   <div class="row g-3">
     <div class="col-sm-7">
-      <%= f.input :location, label: "Location (optional)", required: false %>
+      <%= f.input :location, label: "Location (optional)", required: false,
+                             placeholder: "Name of the place or address" %>
     </div>
 
     <div class="col-sm-5">
