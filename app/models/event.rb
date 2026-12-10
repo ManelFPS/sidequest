@@ -3,9 +3,14 @@ class Event < ApplicationRecord
 
   has_one :organizer, through: :group, source: :user
 
-  has_many :participants
+  # A finalized event points at its chosen activity: clear that first, or the
+  # database refuses to delete the activities below. prepend: true makes it run
+  # before the dependent: :destroy callbacks, which run in declaration order.
+  before_destroy -> { update_column(:selected_activity_id, nil) }, prepend: true
+
+  has_many :participants, dependent: :destroy
   has_many :availabilities, through: :participants
-  has_many :activities
+  has_many :activities, dependent: :destroy
   has_many :polls, dependent: :destroy
 
   has_one :ai_chat, dependent: :destroy
