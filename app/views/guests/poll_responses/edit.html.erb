@@ -22,15 +22,23 @@
           </div>
         <% end %>
 
+        <% my_dates = @participant.availabilities.map(&:available_on) %>
         <div class="d-grid gap-2 mb-3">
           <%= f.simple_fields_for :poll_choices, @rows do |choice_fields| %>
+            <% option = choice_fields.object.poll_option %>
             <button type="button"
                     class="btn btn-outline-primary text-start d-flex align-items-center gap-3 py-3"
                     aria-pressed="false"
                     data-ranking-target="option"
                     data-action="ranking#toggle">
               <span class="badge rounded-pill bg-white text-primary d-none"></span>
-              <span><%= choice_fields.object.poll_option.label %></span>
+              <span>
+                <%= option.label %>
+                <%# A hint, not a block: they gave dates, and this day isn't one of them. %>
+                <% if @poll.dates? && my_dates.any? && my_dates.exclude?(option.starts_at.to_date) %>
+                  <small class="d-block opacity-75">You said you're busy that day</small>
+                <% end %>
+              </span>
               <%= choice_fields.hidden_field :poll_option_id %>
               <%= choice_fields.hidden_field :rank, data: { rank: true } %>
             </button>

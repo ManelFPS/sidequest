@@ -18,7 +18,7 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
 
     patch guests_event_participant_path(@event), params: { participant: {
       name: "Sam", budget: 80, preferences: "Vegetarian",
-      availabilities_attributes: { "0" => { available_on: "2027-01-11" }, "1" => { available_on: "2027-01-15" } }
+      available_dates: "2027-01-11, 2027-01-15"
     } }
 
     assert_redirected_to guests_event_participant_path(@event)
@@ -29,21 +29,21 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a guest can remove a saved date" do
-    availability = @participant.availabilities.create!(available_on: Date.new(2027, 1, 11))
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 11))
     post guest_invitation_path(token: @participant.token)
 
     patch guests_event_participant_path(@event), params: { participant: {
-      availabilities_attributes: { "0" => { id: availability.id, available_on: "2027-01-11", _destroy: "1" } }
+      available_dates: ""
     } }
 
     assert_empty @participant.availabilities.reload
   end
 
-  test "a date more than 2 months ahead is not saved" do
+  test "a date outside the planning window is not saved" do
     post guest_invitation_path(token: @participant.token)
 
     patch guests_event_participant_path(@event), params: { participant: {
-      availabilities_attributes: { "0" => { available_on: "2027-03-15" } }
+      available_dates: "2027-01-25"
     } }
 
     assert_response :unprocessable_entity

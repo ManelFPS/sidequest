@@ -24,6 +24,16 @@ class PollsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h3", "Which activity?"
   end
 
+  test "the new date poll page shows how many participants are free each day" do
+    %w[Ana Ben].each do |name|
+      @event.participants.create!(name: name).availabilities.create!(available_on: Date.new(2027, 1, 15))
+    end
+
+    get new_event_poll_path(@event, kind: "dates")
+
+    assert_select "li", text: "Fri 15 Jan: 2 of 2 free"
+  end
+
   test "a date poll with only one date is rejected" do
     assert_no_difference "Poll.count" do
       post event_polls_path(@event), params: { poll: {
