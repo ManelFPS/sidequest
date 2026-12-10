@@ -12,6 +12,7 @@ class AiMessagesController < ApplicationController
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: [
+            turbo_stream.append("messages", partial: "ai_messages/ai_message", locals: { ai_message: @ai_message }),
             turbo_stream.remove("sidekick_empty"),   # hide the suggestions after the first question
             turbo_stream.update("chat_errors", "")   # clear old errors
           ]

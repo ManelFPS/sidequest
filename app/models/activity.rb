@@ -14,5 +14,17 @@ class Activity < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0, less_than: 100_000 },
             allow_nil: true
 
-  scope :published, -> { where(published: true) }
+  scope :published, -> { where(published: false) }
+
+  after_create_commit :broadcast_to_event_page
+
+  private
+
+  def broadcast_to_event_page
+    broadcast_remove_to event, target: "activities_empty"
+    broadcast_prepend_to event,
+                         target: "activities",
+                         partial: "activities/activity_column",
+                         locals: { activity: self }
+  end
 end

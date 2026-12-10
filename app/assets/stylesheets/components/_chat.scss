@@ -257,6 +257,10 @@
   font: inherit;
   line-height: 1.5;
 }
+.sidekick__input:read-only {
+  cursor: not-allowed;
+  color: var(--sk-muted);
+}
 .sidekick__send {
   display: grid;
   place-items: center;
@@ -369,6 +373,17 @@
 .sidekick__person-name { flex: 1; }
 .sidekick__person-budget { color: var(--sk-muted); }
 .sidekick__muted { margin: 0; color: var(--sk-muted); font-size: 13px; }
+
+.sidekick__activities li > span:last-child,
+.sidekick__person-budget {
+  white-space: nowrap;   // never break "0 €" onto two lines
+  flex-shrink: 0;        // the price keeps its width, the title wraps instead
+  text-align: right;
+}
+
+.sidekick__activities li > span:first-child {
+  min-width: 0;          // lets long titles wrap nicely
+}
 
 /* ---------- Animations ---------- */
 @keyframes sk-bounce {
