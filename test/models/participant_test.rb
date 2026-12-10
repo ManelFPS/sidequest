@@ -1,7 +1,56 @@
 require "test_helper"
 
 class ParticipantTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  setup do
+    travel_to Date.new(2027, 1, 1)
+    @event = create_event
+  end
+
+  test "gets a secure random token on create" do
+    participant = @event.participants.create!(name: "Sam")
+
+    assert_equal 24, participant.token.length
+    assert_match(/\A[1-9A-HJ-NP-Za-km-z]+\z/, participant.token) # base58
+    refute_equal participant.token, @event.participants.create!(name: "Kim").token
+  end
+
+  test "regenerate_access! replaces the token and restores access" do
+    participant = @event.participants.create!(name: "Sam")
+    participant.revoke_access!
+    old_token = participant.token
+
+    participant.regenerate_access!
+
+    refute_equal old_token, participant.reload.token
+    refute participant.access_revoked?
+    assert_equal 1, participant.access_version
+  end
+
+  test "requires a name and a non-negative budget" do
+    participant = @event.participants.build(name: "", budget: -5)
+
+    refute participant.valid?
+    assert participant.errors[:name].any?
+    assert participant.errors[:budget].any?
+  end
+
+  test "rejects the same date twice in one submission" do
+    participant = @event.participants.build(
+      name: "Sam",
+      availabilities_attributes: [{ available_on: "2027-01-12" }, { available_on: "2027-01-12" }]
+    )
+
+    refute participant.valid?
+    assert_includes participant.errors[:base], "You picked the same date more than once"
+  end
+
+  test "saves availabilities through nested attributes, ignoring blank rows" do
+    participant = @event.participants.create!(
+      name: "Sam",
+      availabilities_attributes: [{ available_on: "2027-01-14" }, { available_on: "2027-01-12" },
+                                  { available_on: "" }]
+    )
+
+    assert_equal [Date.new(2027, 1, 12), Date.new(2027, 1, 14)], participant.availabilities.reload.map(&:available_on)
+  end
 end

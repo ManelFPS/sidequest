@@ -1,0 +1,23 @@
+<%= simple_form_for(@event.persisted? ? @event : [@group, @event]) do |f| %>
+  <%= f.input :name, label: "Event name" %>
+
+  <%= f.input :description,
+              as: :text,
+              required: false %>
+
+  <div class="row">
+    <div class="col-md-6">
+      <%= f.input :earliest_date,
+                  as: :date,
+                  html5: true %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.input :latest_date,
+                  as: :date,
+                  html5: true %>
+    </div>
+  </div>
+
+  <%= f.submit class: "btn btn-primary" %>
+<% end %>

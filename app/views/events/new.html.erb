@@ -1,0 +1,17 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <h1>Create an event</h1>
+
+      <p class="text-muted">
+        Organize a new event for <%= @group.name %>.
+      </p>
+
+      <%= render "form" %>
+
+      <%= link_to "Back to group",
+                  group_path(@group),
+                  class: "btn btn-outline-secondary mt-3" %>
+    </div>
+  </div>
+</div>

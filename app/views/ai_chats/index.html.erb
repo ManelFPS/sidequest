@@ -1,0 +1,12 @@
+<h1>AI assistant for <%= @event.name %></h1>
+
+<%= button_to "Start new chat", event_ai_chats_path(@event) %>
+
+<ul>
+  <% @ai_chats.each do |chat| %>
+    <li>
+      <%= link_to "Chat from #{l(chat.created_at, format: :short)}",
+                  event_ai_chat_path(@event, chat) %>
+    </li>
+  <% end %>
+</ul>

@@ -1,0 +1,76 @@
+<div class="card h-100">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <h5 class="card-title mb-0">
+        <%= activity.title %>
+      </h5>
+
+      <% if activity.ai? %>
+        <span class="badge bg-primary">AI suggested</span>
+      <% end %>
+    </div>
+
+    <% if activity.description.present? %>
+      <p class="card-text"><%= activity.description %></p>
+    <% end %>
+
+    <% if activity.location.present? %>
+      <p class="mb-1">
+        <strong>Location:</strong>
+        <%= activity.location %>
+      </p>
+    <% end %>
+
+    <p class="mb-3">
+      <strong>Price:</strong>
+
+      <% if activity.price.nil? %>
+        Not specified
+      <% elsif activity.price.zero? %>
+        Free
+      <% else %>
+        <%= number_to_currency(activity.price, unit: "€") %> per person
+      <% end %>
+    </p>
+
+    <% if activity.reasoning.present? %>
+      <p class="text-muted small">
+        <%= activity.reasoning %>
+      </p>
+    <% end %>
+
+    <% if activity.published? %>
+      <span class="badge bg-success">Published</span>
+    <% else %>
+      <span class="badge bg-secondary">Unpublished</span>
+    <% end %>
+  </div>
+
+  <div class="card-footer bg-transparent d-flex flex-wrap gap-2">
+    <% if activity.published? %>
+      <%= button_to "Unpublish",
+                    unpublish_event_activity_path(activity.event, activity),
+                    method: :patch,
+                    class: "btn btn-sm btn-outline-secondary" %>
+    <% else %>
+      <%= button_to "Publish",
+                    publish_event_activity_path(activity.event, activity),
+                    method: :patch,
+                    class: "btn btn-sm btn-success" %>
+    <% end %>
+
+    <%= link_to "Edit",
+                edit_event_activity_path(activity.event, activity),
+                class: "btn btn-sm btn-outline-primary" %>
+
+    <%= button_to "Delete",
+                  event_activity_path(activity.event, activity),
+                  method: :delete,
+                  class: "btn btn-sm btn-outline-danger",
+                  form: {
+                    data: {
+                      turbo_confirm: "Are you sure you want to delete this activity?"
+                    }
+                  } %>
+  </div>
+</div>

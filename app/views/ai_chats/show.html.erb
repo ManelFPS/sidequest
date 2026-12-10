@@ -1,0 +1,14 @@
+<%= turbo_stream_from @ai_chat %>
+
+<h1>AI assistant – <%= @event.name %></h1>
+
+<div id="messages">
+  <% @ai_chat.ai_messages.each do |message| %>
+    <%= render "ai_messages/ai_message", ai_message: message %>
+  <% end %>
+</div>
+
+<%= form_with model: @ai_message, url: event_ai_chat_ai_messages_path(@event) do |f| %>
+  <%= f.text_area :content, rows: 3, placeholder: "e.g. Suggest 3 activities that fit everyone's budget" %>
+  <%= f.submit "Send" %>
+<% end %>

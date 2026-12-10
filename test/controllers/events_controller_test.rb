@@ -1,7 +1,43 @@
 require "test_helper"
 
 class EventsControllerTest < ActionDispatch::IntegrationTest
-  # test "the truth" do
-  #   assert true
-  # end
+  setup do
+    travel_to Date.new(2027, 1, 1)
+    @organizer = create_organizer
+    @event = create_event(user: @organizer)
+    @participant = @event.participants.create!(name: "Sam")
+  end
+
+  test "the organizer sees the participants panel with invite links" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_response :success
+    assert_select "h5", "Participants"
+    assert_match "0 of 1 responded", response.body
+    assert_match "Sam", response.body
+    assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
+  end
+
+  test "another organizer cannot see the event" do
+    sign_in create_organizer(email: "other@example.com")
+
+    get event_path(@event)
+
+    assert_response :not_found
+  end
+
+  test "a finalized event shows the plan instead of the participants panel" do
+    activity = @event.activities.create!(title: "Bowling", published: true)
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_response :success
+    assert_match "Finalized plan", response.body
+    assert_select "h5", text: "Participants", count: 0
+  end
 end

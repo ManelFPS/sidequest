@@ -1,0 +1,55 @@
+<%# Organizer: participants with invite links, availability and actions.
+    Usage in events/show: render "participants/list", event: @event %>
+<% participants = event.participants.includes(:availabilities).order(:created_at) %>
+
+<% if participants.empty? %>
+  <p class="text-muted">No participants yet.</p>
+<% else %>
+  <ul class="list-group mb-3">
+    <% participants.each do |participant| %>
+      <li class="list-group-item">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <div class="flex-grow-1">
+            <strong><%= participant.name %></strong>
+            <% if participant.access_revoked? %>
+              <span class="badge bg-secondary ms-1">Link revoked</span>
+            <% elsif participant.submitted? %>
+              <span class="badge bg-success ms-1">Responded</span>
+            <% else %>
+              <span class="badge bg-warning text-dark ms-1">Waiting</span>
+            <% end %>
+
+            <div class="small text-muted mt-1">
+              <% if participant.availabilities.any? %>
+                Available: <%= participant.availabilities.map { |a| l(a.available_on, format: :short) }.join(", ") %>
+              <% else %>
+                No dates yet
+              <% end %>
+              <% if participant.budget.present? %> · Budget: €<%= participant.budget.to_i %><% end %>
+            </div>
+
+            <% unless participant.access_revoked? %>
+              <input type="text" readonly class="form-control form-control-sm mt-2"
+                     value="<%= guest_invitation_url(token: participant.token) %>"
+                     onclick="this.select()" aria-label="Invite link for <%= participant.name %>">
+            <% end %>
+          </div>
+
+          <div class="d-flex flex-column gap-1">
+            <%= link_to "Edit", edit_event_participant_path(event, participant), class: "btn btn-sm btn-outline-primary" %>
+            <%= button_to "New link", regenerate_access_event_participant_path(event, participant),
+                          method: :patch, class: "btn btn-sm btn-outline-secondary w-100",
+                          form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } %>
+            <% unless participant.access_revoked? %>
+              <%= button_to "Revoke", revoke_access_event_participant_path(event, participant),
+                            method: :patch, class: "btn btn-sm btn-outline-warning w-100" %>
+            <% end %>
+            <%= button_to "Remove", event_participant_path(event, participant),
+                          method: :delete, class: "btn btn-sm btn-outline-danger w-100",
+                          form: { data: { turbo_confirm: "Remove #{participant.name}?" } } %>
+          </div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

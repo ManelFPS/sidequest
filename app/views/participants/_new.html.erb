@@ -1,0 +1,12 @@
+<%# Organizer: add a participant to an event.
+    Usage in events/show: render "participants/new", event: @event %>
+<%= simple_form_for([event, Participant.new]) do |f| %>
+  <div class="row g-2 align-items-end">
+    <div class="col">
+      <%= f.input :name, label: "Add a participant", placeholder: "Their name", required: true %>
+    </div>
+    <div class="col-auto mb-3">
+      <%= f.button :submit, "Add & create invite link", class: "btn btn-primary" %>
+    </div>
+  </div>
+<% end %>

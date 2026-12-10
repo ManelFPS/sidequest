@@ -1,0 +1,15 @@
+<div class="container py-5" style="max-width: 600px;">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <h2 class="card-title mb-2">You're invited to <%= @event.name %>!</h2>
+      <p class="text-muted mb-4">
+        Hi <strong><%= @participant.name %></strong>, click below to share your availability, budget, and preferences.
+      </p>
+
+      <%= button_to "Continue as #{@participant.name}",
+                    guest_invitation_path(token: @participant.token),
+                    method: :post,
+                    class: "btn btn-primary w-100" %>
+    </div>
+  </div>
+</div>

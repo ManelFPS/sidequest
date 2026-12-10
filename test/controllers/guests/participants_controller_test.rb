@@ -1,7 +1,91 @@
 require "test_helper"
 
 class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
-  # test "the truth" do
-  #   assert true
-  # end
+  setup do
+    travel_to Date.new(2027, 1, 1)
+    @event = create_event
+    @participant = @event.participants.create!(name: "Sam")
+  end
+
+  test "without a guest session you are sent away" do
+    get edit_guests_event_participant_path(@event)
+
+    assert_redirected_to root_path
+  end
+
+  test "a guest saves preferences and available dates" do
+    post guest_invitation_path(token: @participant.token)
+
+    patch guests_event_participant_path(@event), params: { participant: {
+      name: "Sam", budget: 80, preferences: "Vegetarian",
+      availabilities_attributes: { "0" => { available_on: "2027-01-11" }, "1" => { available_on: "2027-01-15" } }
+    } }
+
+    assert_redirected_to guests_event_participant_path(@event)
+    @participant.reload
+    assert @participant.submitted?
+    assert_equal 80, @participant.budget
+    assert_equal [ Date.new(2027, 1, 11), Date.new(2027, 1, 15) ], @participant.availabilities.map(&:available_on)
+  end
+
+  test "a guest can remove a saved date" do
+    availability = @participant.availabilities.create!(available_on: Date.new(2027, 1, 11))
+    post guest_invitation_path(token: @participant.token)
+
+    patch guests_event_participant_path(@event), params: { participant: {
+      availabilities_attributes: { "0" => { id: availability.id, available_on: "2027-01-11", _destroy: "1" } }
+    } }
+
+    assert_empty @participant.availabilities.reload
+  end
+
+  test "a date more than 2 months ahead is not saved" do
+    post guest_invitation_path(token: @participant.token)
+
+    patch guests_event_participant_path(@event), params: { participant: {
+      availabilities_attributes: { "0" => { available_on: "2027-03-15" } }
+    } }
+
+    assert_response :unprocessable_entity
+    assert_empty @participant.availabilities.reload
+  end
+
+  test "a guest session for one event does not open another event" do
+    other_event = create_event(user: create_organizer(email: "other@example.com"))
+    post guest_invitation_path(token: @participant.token)
+
+    get edit_guests_event_participant_path(other_event)
+
+    assert_redirected_to root_path
+  end
+
+  test "revoking access ends an open guest session" do
+    post guest_invitation_path(token: @participant.token)
+    @participant.revoke_access!
+
+    get edit_guests_event_participant_path(@event)
+
+    assert_redirected_to root_path
+  end
+
+  test "a new link logs out the guest session using the old token" do
+    post guest_invitation_path(token: @participant.token)
+    @participant.regenerate_access!
+
+    get edit_guests_event_participant_path(@event)
+
+    assert_redirected_to root_path
+  end
+
+  test "a guest cannot change their response once the event is finalized" do
+    @event.update_column(:status, Event.statuses[:finalized])
+    post guest_invitation_path(token: @participant.token)
+
+    get edit_guests_event_participant_path(@event)
+    assert_redirected_to guests_event_participant_path(@event)
+
+    patch guests_event_participant_path(@event), params: { participant: { budget: 99 } }
+    assert_redirected_to guests_event_participant_path(@event)
+    assert_nil @participant.reload.budget
+  end
 end
