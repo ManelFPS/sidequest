@@ -2,6 +2,7 @@ require "test_helper"
 
 class PollOptionTest < ActiveSupport::TestCase
   setup do
+    travel_to Date.new(2027, 1, 1)
     @event = create_event
     @activities_poll = @event.polls.build(question: "Which activity?", kind: :activities)
     @dates_poll = @event.polls.build(question: "When?", kind: :dates)
@@ -34,6 +35,13 @@ class PollOptionTest < ActiveSupport::TestCase
 
     assert inside.valid?
     assert_not outside.valid?
-    assert_includes outside.errors[:starts_at], "must be within the planning period"
+    assert_includes outside.errors[:starts_at], "must be within the planning period, and not in the past"
+  end
+
+  test "a dates poll rejects days that have already passed" do
+    travel_to Date.new(2027, 1, 16)
+
+    assert_not @dates_poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 15, 19)).valid?
+    assert @dates_poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 17, 19)).valid?
   end
 end

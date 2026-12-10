@@ -11,7 +11,6 @@ module Guests
     end
 
     def edit
-      @participant.availabilities.build if @participant.availabilities.empty?
     end
 
     def update
@@ -38,7 +37,7 @@ module Guests
         :preferences,
         :budget,
         :preferred_location,
-        availabilities_attributes: %i[id available_on _destroy]
+        :available_dates
       )
     end
   end

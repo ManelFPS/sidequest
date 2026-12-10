@@ -30,11 +30,10 @@ class PollOption < ApplicationRecord
   def valid_date_option
     errors.add(:activity, "must be blank in a dates poll") if activity_id.present?
 
-    event = poll.event
     if starts_at.blank?
       errors.add(:starts_at, "can't be blank")
-    elsif !starts_at.to_date.between?(event.earliest_date, event.latest_date)
-      errors.add(:starts_at, "must be within the planning period")
+    elsif !poll.event.selectable_dates.cover?(starts_at.to_date)
+      errors.add(:starts_at, "must be within the planning period, and not in the past")
     end
   end
 end

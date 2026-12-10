@@ -45,6 +45,19 @@ class Guests::PollResponsesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", "Change my vote"
   end
 
+  test "a date poll ballot flags days the guest said they're busy" do
+    date_poll = @event.polls.build(question: "When?", kind: :dates)
+    date_poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 15, 19))
+    date_poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 16, 19))
+    date_poll.save!
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 15))
+    open_invite
+
+    get new_guests_event_poll_response_path(@event, date_poll)
+
+    assert_select "small", text: "You said you're busy that day", count: 1
+  end
+
   test "without a guest session you are sent away" do
     get new_guests_event_poll_response_path(@event, @poll)
 

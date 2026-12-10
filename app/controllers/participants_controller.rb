@@ -18,7 +18,6 @@ class ParticipantsController < ApplicationController
   end
 
   def edit
-    @participant.availabilities.build if @participant.availabilities.empty?
   end
 
   def update
@@ -70,7 +69,7 @@ class ParticipantsController < ApplicationController
       :preferences,
       :budget,
       :preferred_location,
-      availabilities_attributes: %i[id available_on _destroy]
+      :available_dates
     )
   end
 end
