@@ -43,7 +43,7 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Friends"
     assert_match "Possible dates: 10 Jan – 20 Jan · 2 participants · 1 responded", response.body
-    assert_select "a[href=?]", event_path(@event), "Open"
+    assert_select "a.stretched-link[href=?]", event_path(@event), "Weekend trip" # the whole row links to it
     assert_select "a[href=?]", new_group_event_path(@group), "New event"
   end
 

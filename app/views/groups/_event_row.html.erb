@@ -13,14 +13,15 @@
         (pluralize(event.polls.size, "poll") if event.polls.any?)]
      end %>
 
-<div class="bg-body-tertiary border rounded-3 px-3 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+<%# The whole row links to the event: stretched-link spreads the name's link over the row. %>
+<div class="bg-body-tertiary border rounded-3 px-3 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
   <div class="min-w-0">
-    <div class="fw-semibold"><%= event.name %></div>
+    <%= link_to event.name, event_path(event), class: "fw-semibold link-light text-decoration-none stretched-link" %>
     <div class="small text-body-secondary"><%= details.compact.join(" · ") %></div>
   </div>
 
   <div class="d-flex align-items-center gap-3">
     <%= event_status_badge(event) %>
-    <%= link_to "Open", event_path(event), class: "btn btn-sm btn-link link-light fw-semibold text-decoration-none" %>
+    <span class="text-body-secondary" aria-hidden="true">→</span>
   </div>
 </div>
