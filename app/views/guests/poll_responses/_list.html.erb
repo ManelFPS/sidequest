@@ -1,0 +1,36 @@
+<%# Polls on the guest's response page. Guests see their own ranking, not the results. %>
+<% polls = event.polls.order(:created_at) %>
+<% if polls.any? && !event.final_plan? %>
+  <div class="card shadow-sm mt-4">
+    <div class="card-body p-4">
+      <h3 class="mb-3">Polls</h3>
+
+      <% polls.each do |poll| %>
+        <% response = poll.response_for(participant) %>
+        <div class="border rounded p-3 mb-3">
+          <p class="fw-semibold mb-2"><%= poll.question %></p>
+
+          <% if response&.none_of_the_above? %>
+            <p class="small text-muted mb-2">You chose: None of the above</p>
+          <% elsif response %>
+            <ol class="small mb-2">
+              <% response.poll_choices.includes(poll_option: :activity).each do |choice| %>
+                <li><%= choice.poll_option.label %></li>
+              <% end %>
+            </ol>
+          <% else %>
+            <p class="small text-muted mb-2">You haven't voted yet.</p>
+          <% end %>
+
+          <% if response %>
+            <%= link_to "Change my vote", edit_guests_event_poll_response_path(event, poll),
+                        class: "btn btn-sm btn-outline-primary" %>
+          <% else %>
+            <%= link_to "Vote", new_guests_event_poll_response_path(event, poll),
+                        class: "btn btn-sm btn-primary" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

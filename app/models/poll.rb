@@ -11,6 +11,8 @@ class Poll < ApplicationRecord
   }, validate: true
 
   validates :question, presence: true
+  # Only on create: deleting an activity later may leave fewer options, and that's fine.
+  validate :at_least_two_options, on: :create
 
   # Voting closes once the event has a final plan.
   def open?
@@ -41,5 +43,13 @@ class Poll < ApplicationRecord
     end
 
     rows.sort_by { |row| [-row[:points], -row[:first_choices], row[:option].id] }
+  end
+
+  private
+
+  def at_least_two_options
+    return if poll_options.reject(&:marked_for_destruction?).size >= 2
+
+    errors.add(:base, "Add at least two options")
   end
 end

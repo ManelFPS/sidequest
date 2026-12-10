@@ -49,6 +49,8 @@ class ActivitiesController < ApplicationController
   def unpublish
     if @event.selected_activity_id == @activity.id
       redirect_to_event alert: "You cannot unpublish the selected activity."
+    elsif @activity.poll_options.exists?
+      redirect_to_event alert: "This activity is in a poll. Delete the poll first."
     elsif @activity.update(published: false)
       redirect_to_event notice: "Activity unpublished successfully."
     else

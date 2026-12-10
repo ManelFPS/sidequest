@@ -1,6 +1,8 @@
 # Guest side: the invited participant fills in preferences, budget and available dates.
 module Guests
   class ParticipantsController < ApplicationController
+    include GuestAccess
+
     skip_before_action :authenticate_user!
     before_action :set_guest_participant
     before_action :ensure_responses_open, only: %i[edit update]
@@ -21,20 +23,6 @@ module Guests
     end
 
     private
-
-    # The participant comes from the token in the session, never from the URL,
-    # so a guest can only ever see and edit their own entry.
-    def set_guest_participant
-      token = session[:guest_participant_token]
-      @participant = Participant.find_by(token: token, event_id: params[:event_id]) if token.present?
-
-      if @participant.nil? || @participant.access_revoked?
-        session.delete(:guest_participant_token) if @participant&.access_revoked?
-        redirect_to root_path, alert: "Please open your personal invitation link to continue."
-      else
-        @event = @participant.event
-      end
-    end
 
     def ensure_responses_open
       return unless @event.final_plan?
