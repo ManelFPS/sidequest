@@ -1,23 +1,27 @@
+<%# Shared by events/new and events/edit. %>
 <%= simple_form_for(@event.persisted? ? @event : [@group, @event]) do |f| %>
-  <%= f.input :name, label: "Event name" %>
+  <%= f.input :name, label: "Event name", placeholder: "Friday night out" %>
 
   <%= f.input :description,
+              label: "Description (optional)",
               as: :text,
-              required: false %>
+              required: false,
+              placeholder: "Something fun for the whole group, not too pricey, ideally central.",
+              input_html: { rows: 3 } %>
 
-  <div class="row">
-    <div class="col-md-6">
-      <%= f.input :earliest_date,
-                  as: :date,
-                  html5: true %>
+  <div class="row g-3">
+    <div class="col-sm-6">
+      <%= f.input :earliest_date, as: :date, html5: true %>
     </div>
 
-    <div class="col-md-6">
-      <%= f.input :latest_date,
-                  as: :date,
-                  html5: true %>
+    <div class="col-sm-6">
+      <%= f.input :latest_date, as: :date, html5: true %>
     </div>
   </div>
 
-  <%= f.submit class: "btn btn-primary" %>
+  <p class="small text-body-secondary">
+    The planning window: the days that could work. Friends pick their free days from these.
+  </p>
+
+  <%= f.submit @event.persisted? ? "Save changes" : "Create event", class: "btn btn-primary" %>
 <% end %>

@@ -32,6 +32,22 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_match "1 of 1 free", response.body
   end
 
+  test "the organizer creates an event from the new event page" do
+    sign_in @organizer
+    group = @event.group
+
+    get new_group_event_path(group)
+    assert_response :success
+    assert_select "h5", "What happens next"
+
+    assert_difference -> { group.events.count }, 1 do
+      post group_events_path(group), params: { event: {
+        name: "New Year dinner", earliest_date: "2027-01-10", latest_date: "2027-01-12"
+      } }
+    end
+    assert_redirected_to event_path(group.events.find_by!(name: "New Year dinner"))
+  end
+
   test "another organizer cannot see the event" do
     sign_in create_organizer(email: "other@example.com")
 
