@@ -1,10 +1,13 @@
 class GroupsController < ApplicationController
+  before_action :set_group, only: %i[show edit update destroy]
+
   def index
-    @groups = current_user.groups
+    @groups = current_user.groups.includes(:events).order(:name)
   end
 
   def show
-    @group = current_user.groups.find(params[:id])
+    # Loaded up front so each event row doesn't run its own queries.
+    @events = @group.events.includes(:participants, :polls, :selected_activity).order(created_at: :desc)
   end
 
   def new
@@ -15,34 +18,34 @@ class GroupsController < ApplicationController
     @group = current_user.groups.build(group_params)
 
     if @group.save
-      redirect_to @group, notice: "Group was successfully created!"
+      redirect_to @group, notice: "Group created."
     else
       render :new, status: :unprocessable_entity
     end
   end
 
   def edit
-    @group = current_user.groups.find(params[:id])
   end
 
   def update
-    @group = current_user.groups.find(params[:id])
-
     if @group.update(group_params)
-      redirect_to @group, notice: "Group was successfully updated!"
+      redirect_to @group, notice: "Group updated."
     else
       render :edit, status: :unprocessable_entity
     end
   end
 
   def destroy
-    @group = current_user.groups.find(params[:id])
-    @group.destroy
+    @group.destroy!
 
-    redirect_to groups_path, notice: "Group was successfully deleted!"
+    redirect_to groups_path, notice: "Group deleted.", status: :see_other
   end
 
   private
+
+  def set_group
+    @group = current_user.groups.find(params[:id])
+  end
 
   def group_params
     params.require(:group).permit(:name)

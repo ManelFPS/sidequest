@@ -1,5 +1,9 @@
+<%# Shared by groups/new and groups/edit. %>
 <%= simple_form_for @group do |f| %>
-  <%= f.input :name, label: "Group Name" %>
+  <%= f.input :name,
+              label: "Group name",
+              placeholder: "e.g. Climbing crew",
+              hint: "Only you see it. Friends are invited per event." %>
 
-  <%= f.button :submit, "Save Group" %>
+  <%= f.button :submit, @group.persisted? ? "Save group" : "Create group", class: "btn btn-primary" %>
 <% end %>

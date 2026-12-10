@@ -1,5 +1,16 @@
-<h1>Create a New Group</h1>
+<div class="container py-4">
+  <%= link_to "← My groups", groups_path, class: "link-secondary text-decoration-none small" %>
 
-<%= render "form" %>
+  <h1 class="mt-2 mb-1">New group</h1>
+  <p class="text-body-secondary mb-4">A group keeps the events for one crew of friends together.</p>
 
-<%= link_to "Back to My Groups", groups_path %>
+  <div class="row">
+    <div class="col-lg-7">
+      <section class="card">
+        <div class="card-body p-4">
+          <%= render "form" %>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

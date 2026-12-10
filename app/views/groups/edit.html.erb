@@ -1,5 +1,21 @@
-<h1>Edit Group</h1>
+<div class="container py-4">
+  <%= link_to "← #{@group.name_in_database}", group_path(@group),
+              class: "link-secondary text-decoration-none small" %>
 
-<%= render "form" %>
+  <h1 class="mt-2 mb-4">Edit group</h1>
 
-<%= link_to "Back to My Groups", groups_path %>
+  <div class="row">
+    <div class="col-lg-7">
+      <section class="card mb-4">
+        <div class="card-body p-4">
+          <%= render "form" %>
+        </div>
+      </section>
+
+      <%= button_to "Delete group", group_path(@group),
+                    method: :delete,
+                    class: "btn btn-link link-danger text-decoration-none px-0",
+                    form: { data: { turbo_confirm: "Delete this group and all its events? This can't be undone." } } %>
+    </div>
+  </div>
+</div>

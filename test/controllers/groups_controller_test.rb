@@ -1,7 +1,70 @@
 require "test_helper"
 
 class GroupsControllerTest < ActionDispatch::IntegrationTest
-  # test "the truth" do
-  #   assert true
-  # end
+  setup do
+    travel_to Date.new(2027, 1, 1)
+    @organizer = create_organizer
+    @event = create_event(user: @organizer) # in group "Friends"
+    @group = @event.group
+    sign_in @organizer
+  end
+
+  test "My groups shows each group with its latest event, and a way to start one" do
+    empty_group = @organizer.groups.create!(name: "Climbing crew")
+
+    get groups_path
+
+    assert_response :success
+    assert_select "h5", "Friends"
+    assert_match "1 event", response.body
+    assert_match "Weekend trip", response.body
+    assert_select "h5", "Climbing crew"
+    assert_select "a[href=?]", new_group_event_path(empty_group), "New event →"
+  end
+
+  test "the group page lists events with their progress and links to a new event" do
+    @event.participants.create!(name: "Sam", submitted_at: Time.current)
+    @event.participants.create!(name: "Kim")
+
+    get group_path(@group)
+
+    assert_response :success
+    assert_select "h1", "Friends"
+    assert_match "Possible dates: 10 Jan – 20 Jan · 2 participants · 1 responded", response.body
+    assert_select "a[href=?]", event_path(@event), "Open"
+    assert_select "a[href=?]", new_group_event_path(@group), "New event"
+  end
+
+  test "the group page shows the plan of a finalized event" do
+    activity = @event.activities.create!(title: "Bowling", published: true)
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+
+    get group_path(@group)
+
+    assert_match "Fri 15 Jan · 19:00 · Bowling · 0 available", response.body
+  end
+
+  test "the organizer creates, renames and deletes a group" do
+    post groups_path, params: { group: { name: "Uni friends" } }
+    group = @organizer.groups.find_by!(name: "Uni friends")
+    assert_redirected_to group_path(group)
+
+    patch group_path(group), params: { group: { name: "Uni crew" } }
+    assert_equal "Uni crew", group.reload.name
+
+    delete group_path(@group) # has an event: deleted with it
+    assert_redirected_to groups_path
+    assert_not Event.exists?(@event.id)
+  end
+
+  test "another organizer's group is not found" do
+    other_group = create_organizer(email: "other@example.com").groups.create!(name: "Theirs")
+
+    get group_path(other_group)
+    assert_response :not_found
+
+    delete group_path(other_group)
+    assert Group.exists?(other_group.id)
+  end
 end
