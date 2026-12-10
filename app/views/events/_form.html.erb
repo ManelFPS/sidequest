@@ -1,11 +1,12 @@
 <%# Shared by events/new and events/edit. %>
 <%= simple_form_for(@event.persisted? ? @event : [@group, @event]) do |f| %>
-  <%= f.input :name, label: "Event name" %>
+  <%= f.input :name, label: "Event name", placeholder: "e.g. Dinner, a hike, game night" %>
 
   <%= f.input :description,
               label: "Description (optional)",
               as: :text,
               required: false,
+              placeholder: "What's the idea? A vague one is fine.",
               input_html: { rows: 3 } %>
 
   <div class="row g-3">

@@ -93,6 +93,7 @@ $sidekick-lime: #c4f25a;
   color: #0b1120;
   font-weight: 700;
   font-size: .85rem;
+  object-fit: cover; // the avatar is a photo or GIF: fill the circle without stretching
 }
 
 .sidebar-user-name {

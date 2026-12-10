@@ -20,6 +20,18 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Weekend trip", response.body
     assert_select "h5", "Climbing crew"
     assert_select "a[href=?]", new_group_event_path(empty_group), "New event →"
+    assert_select ".sidebar-user-name", "Organizer" # the user's name, not their email
+  end
+
+  test "the sidebar avatar changes on a refresh but not on Turbo visits" do
+    avatars = 5.times.map do
+      get groups_path
+      css_select("img#sidebar-avatar").first["src"]
+    end
+    assert avatars.each_cons(2).none? { |a, b| a == b }, "same avatar twice in a row: #{avatars}"
+
+    get groups_path, headers: { "X-Turbo-Request-Id" => "1" }
+    assert_equal avatars.last, css_select("img#sidebar-avatar").first["src"]
   end
 
   test "the group page lists events with their progress and links to a new event" do
