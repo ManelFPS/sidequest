@@ -1,6 +1,11 @@
 require "test_helper"
+# turbo-rails only adds this helper once Action Cable has loaded, which isn't
+# guaranteed in every parallel test worker: include it ourselves.
+require "turbo/broadcastable/test_helper"
 
 class ActivityTest < ActiveSupport::TestCase
+  include Turbo::Broadcastable::TestHelper
+
   test "a new activity refreshes the SideKick chat's activities card" do
     event = create_event
     chat = AiChat.create!(event: event)
