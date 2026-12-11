@@ -26,5 +26,14 @@ class Activity < ApplicationRecord
                          target: "activities",
                          partial: "activities/activity_column",
                          locals: { activity: self }
+
+    # The SideKick chat page listens to the chat's stream, not the event's:
+    # refresh its "Activities" card too, so ideas SideKick adds show up straight away.
+    return unless event.ai_chat
+
+    broadcast_replace_to event.ai_chat,
+                         target: "sidekick_activities",
+                         partial: "ai_chats/activities_card",
+                         locals: { event: event }
   end
 end

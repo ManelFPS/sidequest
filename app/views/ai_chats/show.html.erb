@@ -148,22 +148,6 @@
       <% end %>
     </div>
 
-    <div class="sidekick__card">
-      <h3>Activities <span class="sidekick__count"><%= @event.activities.size %></span></h3>
-      <% if @event.activities.any? %>
-        <ul class="sidekick__activities">
-          <% @event.activities.all.each do |activity| %>
-            <li>
-              <span><%= activity.title %></span>
-              <span class="sidekick__muted">
-                <%= activity.price ? number_to_currency(activity.price, unit: "€", format: "%n\u00A0%u", strip_insignificant_zeros: true) : "" %>
-              </span>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="sidekick__muted">No activities yet. Ask Sidekick for ideas!</p>
-      <% end %>
-    </div>
+    <%= render "ai_chats/activities_card", event: @event %>
   </aside>
 </div>
