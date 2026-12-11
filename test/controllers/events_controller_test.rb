@@ -134,4 +134,20 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :not_found
   end
+
+  test "success messages close by themselves, warnings stay" do
+    sign_in @organizer
+
+    patch event_path(@event), params: { event: { name: "Renamed" } }
+    follow_redirect!
+    assert_select ".alert[data-controller=auto-dismiss]", text: /Event updated successfully/
+
+    activity = @event.activities.create!(title: "Bowling", published: true)
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    get edit_event_path(@event)
+    follow_redirect!
+    assert_select ".alert", text: /already been finalized/
+    assert_select ".alert[data-controller=auto-dismiss]", count: 0
+  end
 end
