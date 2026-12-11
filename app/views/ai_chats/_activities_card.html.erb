@@ -1,0 +1,18 @@
+<%# Also re-rendered live by Activity#broadcast_to_event_page when SideKick (or the organizer) adds an activity. %>
+<div class="sidekick__card" id="sidekick_activities">
+  <h3>Activities <span class="sidekick__count"><%= event.activities.size %></span></h3>
+  <% if event.activities.any? %>
+    <ul class="sidekick__activities">
+      <% event.activities.each do |activity| %>
+        <li>
+          <span><%= activity.title %></span>
+          <span class="sidekick__muted">
+            <%= activity.price ? number_to_currency(activity.price, unit: "€", format: "%n\u00A0%u", strip_insignificant_zeros: true) : "" %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="sidekick__muted">No activities yet. Ask Sidekick for ideas!</p>
+  <% end %>
+</div>
