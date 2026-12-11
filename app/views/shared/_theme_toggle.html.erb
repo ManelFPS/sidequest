@@ -1,0 +1,19 @@
+<%# The light/dark switch (styles: components/_theme.scss, logic: theme_controller.js).
+    Locals: css_class (optional, extra classes such as "theme-toggle--corner") %>
+<button type="button"
+        class="theme-toggle <%= local_assigns[:css_class] %>"
+        role="switch"
+        aria-checked="<%= chosen_theme != "light" %>"
+        aria-label="Dark theme"
+        title="Switch light and dark theme"
+        data-controller="theme"
+        data-action="theme#toggle">
+  <span class="theme-toggle__star" aria-hidden="true"></span>
+  <span class="theme-toggle__star" aria-hidden="true"></span>
+  <span class="theme-toggle__star" aria-hidden="true"></span>
+  <span class="theme-toggle__cloud" aria-hidden="true"></span>
+  <span class="theme-toggle__knob" aria-hidden="true">
+    <span class="theme-toggle__crater"></span>
+    <span class="theme-toggle__crater"></span>
+  </span>
+</button>

@@ -18,3 +18,18 @@ $sq-orange: #f2a46f;
 $sq-blue: #8fa3f5;
 $sq-gold: #dcc57f;
 $sq-red: #f07178;      // not in the prototype; used for errors and "Delete"
+
+// Light theme (<html data-bs-theme="light">): the same palette by day.
+// Accents keep their hue but darken where they are used as text, so they
+// stay readable on white. Lime buttons stay $sq-lime in both themes.
+$sq-light-base: #f5f7f2;
+$sq-light-surface: #ffffff;
+$sq-light-raised: #eef1e8;
+$sq-light-border: #dde3d4;
+$sq-light-text: #0b1220;
+$sq-light-muted: #5b6678;
+$sq-light-lime-text: #3f7a0c;  // links, active states, text-primary
+$sq-light-teal: #1c7466;
+$sq-light-orange: #9a4a12;
+$sq-light-blue: #3f53c4;
+$sq-light-red: #c42f3a;

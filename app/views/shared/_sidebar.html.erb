@@ -33,6 +33,11 @@
     <% end %>
   </nav>
 
+  <div class="sidebar-theme">
+    <span>Dark mode</span>
+    <%= render "shared/theme_toggle" %>
+  </div>
+
   <%# Accounts made before sign-up asked for a name may not have one. %>
   <% display_name = current_user.name.presence || current_user.email.split("@").first.capitalize %>
   <div class="sidebar-user">

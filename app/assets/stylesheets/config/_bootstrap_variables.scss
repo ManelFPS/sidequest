@@ -1,6 +1,7 @@
 // Bootstrap variables, set to the SideQuest prototype theme.
-// The layout turns on Bootstrap's dark mode (<html data-bs-theme="dark">),
-// so the "-dark" variables below are the ones that show on screen.
+// The layout sets <html data-bs-theme="dark"> or "light" (the user's pick, see
+// components/_theme.scss): the "-dark" variables below are dark mode, the
+// plain ones light mode.
 // Full list of variables: https://getbootstrap.com/docs/5.3/customize/sass/
 
 // Fonts
@@ -29,16 +30,26 @@ $border-color-dark: $sq-border;
 $link-color-dark: $sq-lime;
 $link-hover-color-dark: lighten($sq-lime, 10%);
 
-// Components
-$card-bg: $sq-surface;
-$card-border-color: $sq-border;
-$card-cap-bg: $sq-raised;
-$input-bg: $sq-raised;
-$input-border-color: $sq-border;
+// Light mode: page, text, borders
+$body-bg: $sq-light-base;
+$body-color: $sq-light-text;
+$body-secondary-color: $sq-light-muted;
+$body-secondary-bg: $sq-light-surface;
+$body-tertiary-bg: $sq-light-raised;
+$border-color: $sq-light-border;
+$link-color: $sq-light-lime-text;
+$link-hover-color: darken($sq-light-lime-text, 8%);
+
+// Components: CSS variables, so they follow the theme (set in components/_theme.scss)
+$card-bg: var(--sq-surface);
+$card-border-color: var(--sq-border);
+$card-cap-bg: var(--sq-raised);
+$input-bg: var(--sq-raised);
+$input-border-color: var(--sq-border);
 $input-placeholder-color: rgba($sq-muted, .55); // clearly a hint, not typed text
-$list-group-bg: $sq-raised;
-$list-group-border-color: $sq-border;
-$progress-bg: $sq-border;
+$list-group-bg: var(--sq-raised);
+$list-group-border-color: var(--sq-border);
+$progress-bg: var(--sq-border);
 
 // Rounded corners: 12px buttons and inputs, 18px cards (as in the prototype)
 $border-radius-sm: .5rem;

@@ -1,0 +1,281 @@
+// Light and dark theme.
+// <html data-bs-theme="dark|light"> picks the theme (layout + theme_controller.js).
+// Dark is the Figma prototype as it is; this file adds what light mode needs:
+// the --sq-* colours that cards and inputs use, and light versions of the few
+// rules elsewhere that hard-code a dark colour. Dark rules stay untouched.
+
+:root,
+[data-bs-theme="dark"] {
+  --sq-base: #{$sq-base};
+  --sq-surface: #{$sq-surface};
+  --sq-raised: #{$sq-raised};
+  --sq-border: #{$sq-border};
+}
+
+[data-bs-theme="light"] {
+  --sq-base: #{$sq-light-base};
+  --sq-surface: #{$sq-light-surface};
+  --sq-raised: #{$sq-light-raised};
+  --sq-border: #{$sq-light-border};
+}
+
+// The switch: background and text glide to the new colours.
+body {
+  transition: background-color .3s ease, color .3s ease;
+}
+
+// ---------------------------------------------------------------------------
+// The 3D toggle (shared/_theme_toggle): a sun on a sky by day, a moon with
+// craters on a starry night track in dark mode.
+
+.theme-toggle {
+  position: relative;
+  flex: none;
+  width: 68px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #8fc8f5, #d4ecff);
+  box-shadow: inset 0 2px 5px rgba(11, 18, 32, .28),
+              inset 0 -1px 0 rgba(255, 255, 255, .6),
+              0 0 0 1px #c9d6c0;
+  transition: background .35s ease, box-shadow .35s ease, transform .1s ease;
+
+  &:active { transform: scale(.96); }
+
+  &:focus-visible {
+    outline: 2px solid $sq-lime;
+    outline-offset: 3px;
+  }
+}
+
+.theme-toggle__star,
+.theme-toggle__cloud,
+.theme-toggle__crater {
+  position: absolute;
+  transition: opacity .35s ease;
+}
+
+.theme-toggle__star {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+
+  &:nth-child(1) { left: 12px; top: 9px; width: 3px; height: 3px; }
+  &:nth-child(2) { left: 20px; top: 20px; }
+  &:nth-child(3) { left: 27px; top: 11px; }
+}
+
+.theme-toggle__cloud {
+  right: 9px;
+  top: 13px;
+  width: 18px;
+  height: 8px;
+  border-radius: 99px;
+  background: #fff;
+  opacity: .9;
+}
+
+.theme-toggle__knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8d6, #f8cf4a 50%, #e39a1c);
+  box-shadow: 0 3px 6px rgba(11, 18, 32, .35),
+              0 1px 1px rgba(11, 18, 32, .25),
+              inset 0 -2px 3px rgba(11, 18, 32, .18),
+              inset 0 1px 1px rgba(255, 255, 255, .7);
+  transition: left .4s cubic-bezier(.5, 1.6, .4, 1), background .35s ease;
+}
+
+.theme-toggle__crater {
+  border-radius: 50%;
+  background: rgba(110, 124, 146, .45);
+  box-shadow: inset 0 1px 1px rgba(11, 18, 32, .25);
+  opacity: 0;
+
+  &:nth-child(1) { left: 7px; top: 8px; width: 7px; height: 7px; }
+  &:nth-child(2) { left: 16px; top: 16px; width: 5px; height: 5px; }
+}
+
+[data-bs-theme="dark"] {
+  .theme-toggle {
+    background: linear-gradient(180deg, #070d19, #1c2b47);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .7),
+                inset 0 -1px 0 rgba(255, 255, 255, .08),
+                0 0 0 1px $sq-border;
+  }
+
+  .theme-toggle__star,
+  .theme-toggle__crater { opacity: 1; }
+  .theme-toggle__cloud { opacity: 0; }
+
+  .theme-toggle__knob {
+    left: 36px;
+    background: radial-gradient(circle at 35% 30%, #fff, #dfe5ee 50%, #9aa6b8);
+  }
+}
+
+// Pages without the sidebar (landing, sign-in, guest pages): top-right corner.
+.theme-toggle--corner {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: $zindex-sticky;
+}
+
+// In the sidebar, a labelled row above the user card.
+.sidebar-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: auto .25rem .75rem; // margin-top auto: sits with the user card at the bottom
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+
+  + .sidebar-user { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .theme-toggle,
+  .theme-toggle__knob,
+  .theme-toggle__star,
+  .theme-toggle__cloud,
+  .theme-toggle__crater { transition: none; }
+}
+
+// ---------------------------------------------------------------------------
+// Light mode: rules elsewhere that hard-code a dark-mode colour.
+
+[data-bs-theme="light"] {
+  // Accent colours used as text: deeper shades, readable on white.
+  .text-primary { color: $sq-light-lime-text !important; }
+  .text-danger { color: $sq-light-red !important; }
+  .link-secondary { color: $sq-light-muted !important; }
+  .link-danger { color: $sq-light-red !important; }
+  .link-light { color: var(--bs-body-color) !important; }
+  .border-primary { border-color: darken($sq-lime, 25%) !important; }
+
+  .btn-outline-primary {
+    --bs-btn-color: #{$sq-light-lime-text};
+    --bs-btn-border-color: #{darken($sq-lime, 25%)};
+    --bs-btn-hover-color: #{$sq-base};
+  }
+
+  .btn-outline-secondary {
+    --bs-btn-color: #{$sq-light-muted};
+    --bs-btn-border-color: #{$sq-light-border};
+    --bs-btn-hover-color: #{$sq-light-text};
+    --bs-btn-hover-bg: #{$sq-light-raised};
+    --bs-btn-hover-border-color: #{$sq-light-border};
+  }
+
+  .btn-outline-warning { --bs-btn-color: #{$sq-light-orange}; }
+  .btn-outline-danger { --bs-btn-color: #{$sq-light-red}; }
+
+  // Sidebar
+  .sidebar-link {
+    &:hover { background: rgba($sq-light-text, .05); }
+
+    &.active {
+      background: #e6f7cc;
+      color: darken($sq-light-lime-text, 6%);
+    }
+  }
+
+  // Landing page and the sign-in / sign-up cards
+  .landing-page {
+    .landing-check { background: $sq-light-lime-text; }
+    .landing-panel { background: $sq-light-raised; border-color: $sq-light-border; }
+    .landing-card { box-shadow: 0 1px 2px rgba($sq-light-text, .06), 0 8px 24px rgba($sq-light-text, .06); }
+    .form-label { color: $sq-light-muted; }
+
+    .form-control:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 1000px $sq-light-raised inset;
+      -webkit-text-fill-color: $sq-light-text;
+      caret-color: $sq-light-text;
+
+      &:focus {
+        -webkit-box-shadow: 0 0 0 1000px $sq-light-raised inset, $input-focus-box-shadow;
+      }
+    }
+  }
+
+  // SideKick chat: its own colour variables, plus accent used as text.
+  .sidekick {
+    --sk-accent-soft: #e6f7cc;
+    --sk-bg: #{$sq-light-base};
+    --sk-surface: #{$sq-light-surface};
+    --sk-surface-2: #{$sq-light-raised};
+    --sk-border: #{$sq-light-border};
+    --sk-text: #{$sq-light-text};
+    --sk-muted: #{$sq-light-muted};
+  }
+
+  .sidekick__logo,
+  .chat-message__avatar,
+  .sidekick__empty-logo,
+  .sidekick__badge,
+  .chat-message__bubble a,
+  .chat-message__copy:hover { color: $sq-light-lime-text; }
+
+  .chat-message__bubble strong { color: $sq-light-text; }
+  .chat-retry__btn { color: $sq-base; }
+  .sidekick__error { color: $sq-light-red; }
+
+  // Flatpickr calendar
+  .flatpickr-calendar {
+    background: $sq-light-surface;
+    box-shadow: 0 0 0 1px $sq-light-border, 0 8px 24px rgba($sq-light-text, .08);
+  }
+
+  .flatpickr-calendar.arrowTop:after { border-bottom-color: $sq-light-surface; }
+  .flatpickr-calendar.arrowBottom:after { border-top-color: $sq-light-surface; }
+
+  .flatpickr-months .flatpickr-month,
+  .flatpickr-months .flatpickr-prev-month,
+  .flatpickr-months .flatpickr-next-month,
+  .flatpickr-day,
+  .flatpickr-time input,
+  .flatpickr-time .flatpickr-time-separator,
+  .flatpickr-time .flatpickr-am-pm {
+    color: $sq-light-text;
+    fill: $sq-light-text;
+  }
+
+  .flatpickr-months .flatpickr-prev-month:hover svg,
+  .flatpickr-months .flatpickr-next-month:hover svg { fill: $sq-light-lime-text; }
+
+  span.flatpickr-weekday { color: $sq-light-muted; }
+
+  .flatpickr-day:hover,
+  .flatpickr-day:focus,
+  .flatpickr-time input:hover,
+  .flatpickr-time input:focus,
+  .flatpickr-time .flatpickr-am-pm:hover,
+  .flatpickr-time .flatpickr-am-pm:focus {
+    background: $sq-light-raised;
+    border-color: $sq-light-border;
+  }
+
+  .flatpickr-day.today { border-color: $sq-light-muted; }
+
+  .flatpickr-day.selected,
+  .flatpickr-day.selected:hover,
+  .flatpickr-day.selected:focus { color: $sq-base; }
+
+  .flatpickr-day.flatpickr-disabled,
+  .flatpickr-day.flatpickr-disabled:hover,
+  .flatpickr-day.prevMonthDay,
+  .flatpickr-day.nextMonthDay { color: rgba($sq-light-text, .3); }
+}
