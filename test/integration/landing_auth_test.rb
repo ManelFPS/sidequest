@@ -10,6 +10,8 @@ class LandingAuthTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
+    assert_select ".landing-page .sq-logo img.sq-logo-dark[alt=SideQuest]"
+    assert_select ".landing-page .sq-logo img.sq-logo-light[alt=SideQuest]"
     assert_select "h2", "Welcome back"
     assert_select "form[action=?] input[type=email]", user_session_path
   end

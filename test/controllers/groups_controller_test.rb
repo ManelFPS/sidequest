@@ -24,6 +24,9 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     # Phones: the ☰ button opens the sidebar as a slide-in menu.
     assert_select "button[data-bs-toggle=offcanvas][data-bs-target='#app-sidebar']"
     assert_select "aside#app-sidebar.offcanvas-lg"
+    # The logo in the phone top bar and the sidebar, one copy per theme each.
+    assert_select ".app-topbar .sq-logo img[alt=SideQuest]", 2
+    assert_select "aside#app-sidebar .sq-logo img[alt=SideQuest]", 2
   end
 
   test "the sidebar avatar changes on a refresh but not on Turbo visits" do
