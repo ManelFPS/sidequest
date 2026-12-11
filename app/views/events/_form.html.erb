@@ -11,11 +11,12 @@
 
   <div class="row g-3">
     <div class="col-sm-6">
-      <%= f.input :earliest_date, as: :date, html5: true %>
+      <%# Our themed flatpickr calendar instead of the browser's own date popup. %>
+      <%= f.input :earliest_date, as: :string, input_html: { data: { controller: "datepicker" } } %>
     </div>
 
     <div class="col-sm-6">
-      <%= f.input :latest_date, as: :date, html5: true %>
+      <%= f.input :latest_date, as: :string, input_html: { data: { controller: "datepicker" } } %>
     </div>
   </div>
 
