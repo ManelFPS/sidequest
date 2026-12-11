@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<%# Bootstrap dark mode: colours come from config/_bootstrap_variables.scss %>
-<html data-bs-theme="dark">
+<%# Bootstrap light/dark mode: colours come from config/_bootstrap_variables.scss
+    and components/_theme.scss; the user switches with shared/_theme_toggle. %>
+<html data-bs-theme="<%= chosen_theme || "dark" %>">
   <head>
     <title><%= content_for(:title) || "Sidequest" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Sidequest">
     <meta name="mobile-web-app-capable" content="yes">
+    <% unless chosen_theme %>
+      <%# No pick yet: follow the device's light/dark setting, before the page paints. %>
+      <%= javascript_tag nonce: true do %>
+        if (window.matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.setAttribute("data-bs-theme", "light")
+      <% end %>
+    <% end %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -34,6 +41,7 @@
         </main>
       </div>
     <% else %>
+      <%= render "shared/theme_toggle", css_class: "theme-toggle--corner" %>
       <%# The landing page shows flashes inside its card instead. %>
       <%= render "shared/flashes" unless content_for?(:flashes_in_page) %>
       <%= yield %>
