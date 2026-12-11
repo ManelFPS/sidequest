@@ -1,6 +1,7 @@
 class EventsController < ApplicationController
   before_action :set_group, only: %i[new create]
-  before_action :set_event, only: %i[show edit update finalize]
+  # destroy is left out of ensure_event_open on purpose: finalized events can be deleted too.
+  before_action :set_event, only: %i[show edit update finalize destroy]
   before_action :ensure_event_open, only: %i[edit update finalize]
 
   def new
@@ -45,6 +46,14 @@ class EventsController < ApplicationController
       @event.status = @event.status_in_database
       render :show, status: :unprocessable_entity
     end
+  end
+
+  # Everything in the event (participants, activities, polls, votes, SideKick chat) goes with it.
+  def destroy
+    group = @event.group
+    @event.destroy!
+
+    redirect_to group_path(group), notice: "Event deleted.", status: :see_other
   end
 
   private

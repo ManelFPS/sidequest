@@ -41,6 +41,8 @@
 
     <%# Voting is closed: only show results if there were polls. %>
     <%= render "events/polls_panel", event: @event if @event.polls.any? %>
+
+    <%= render "events/delete_button", event: @event %>
   <% else %>
     <%# Planning dashboard: who's in and ideas/polls on the left, next actions on the right. %>
     <div class="row g-4">

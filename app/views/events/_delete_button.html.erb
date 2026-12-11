@@ -1,0 +1,5 @@
+<%# Used on the edit page and on the finalized event page (which has no edit page). %>
+<%= button_to "Delete event", event_path(event),
+              method: :delete,
+              class: "btn btn-link link-danger text-decoration-none px-0",
+              form: { data: { turbo_confirm: "Delete this event and everything in it? This can't be undone." } } %>
