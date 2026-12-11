@@ -23,7 +23,12 @@
         what they like and what they can spend. No more endless group chats.
       </p>
 
-      <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+      <%# Tablets and up: the animated quest map. Phones keep the feature list. %>
+      <div class="d-none d-md-block">
+        <%= render "pages/quest_map" %>
+      </div>
+
+      <ul class="list-unstyled d-flex flex-column gap-3 mb-0 d-md-none">
         <% ["Friends answer from a personal link, no account needed",
             "SideKick suggests ideas that fit the whole group",
             "Everyone ranks the options, you make it final"].each do |feature| %>
