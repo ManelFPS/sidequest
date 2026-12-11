@@ -71,6 +71,17 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to event_path(group.events.find_by!(name: "New Year dinner"))
   end
 
+  test "the edit page uses our datepicker for the planning window" do
+    sign_in @organizer
+
+    get edit_event_path(@event)
+    assert_response :success
+    assert_select "input[name='event[earliest_date]'][data-controller=datepicker][value=?]",
+                  @event.earliest_date.iso8601
+    assert_select "input[name='event[latest_date]'][data-controller=datepicker][value=?]",
+                  @event.latest_date.iso8601
+  end
+
   test "another organizer cannot see the event" do
     sign_in create_organizer(email: "other@example.com")
 
