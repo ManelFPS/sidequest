@@ -6,11 +6,13 @@
 
   <div class="row">
     <div class="col-lg-7">
-      <section class="card">
+      <section class="card mb-4">
         <div class="card-body p-4">
           <%= render "form" %>
         </div>
       </section>
+
+      <%= render "events/delete_button", event: @event %>
     </div>
   </div>
 </div>

@@ -110,4 +110,28 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
     assert_select "form[action=?]", regenerate_access_event_participant_path(@event, @participant)
   end
+
+  test "the organizer deletes a finalized event and everything in it" do
+    activity = @event.activities.create!(title: "Bowling", published: true)
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    sign_in @organizer
+
+    get event_path(@event)
+    assert_select "form[action=?] input[name=_method][value=delete]", event_path(@event)
+
+    assert_difference -> { Event.count } => -1, -> { Participant.count } => -1, -> { Activity.count } => -1 do
+      delete event_path(@event)
+    end
+    assert_redirected_to group_path(@event.group)
+  end
+
+  test "another organizer cannot delete the event" do
+    sign_in create_organizer(email: "other@example.com")
+
+    assert_no_difference -> { Event.count } do
+      delete event_path(@event)
+    end
+    assert_response :not_found
+  end
 end

@@ -10,7 +10,7 @@ Rails.application.routes.draw do
     resources :events, only: %i[new create]
   end
 
-  resources :events, only: %i[show edit update] do
+  resources :events, only: %i[show edit update destroy] do
     member do
       patch :finalize
     end
