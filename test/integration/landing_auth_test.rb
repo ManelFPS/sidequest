@@ -12,6 +12,9 @@ class LandingAuthTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".landing-page .sq-logo img.sq-logo-dark[alt=SideQuest]"
     assert_select ".landing-page .sq-logo img.sq-logo-light[alt=SideQuest]"
+    # Tab icon: fingerprinted asset URL, so a new image can't be hidden by the browser's cache.
+    assert_select "link[rel=icon][href^='/assets/icon-'][href$='.png']"
+    assert_select "link[rel=apple-touch-icon][href^='/assets/icon-']"
     assert_select "h2", "Welcome back"
     assert_select "form[action=?] input[type=email]", user_session_path
   end
