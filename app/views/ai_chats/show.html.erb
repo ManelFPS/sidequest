@@ -120,7 +120,14 @@
         </dd>
 
         <dt>Scheduled</dt>
-        <dd><%= @event.scheduled_at ? @event.scheduled_at.strftime("%d %b %Y, %H:%M") : "Not yet" %></dd>
+        <dd>  <% if @event.scheduled_at %>
+                <time data-controller="local-time" datetime="<%= @event.scheduled_at.utc.iso8601 %>">
+                  <%= @event.scheduled_at.utc.strftime("%d %b %Y, %H:%M") %>
+                </time>
+              <% else %>
+                Not yet
+              <% end %>
+        </dd>
 
         <dt>Activity</dt>
         <dd>

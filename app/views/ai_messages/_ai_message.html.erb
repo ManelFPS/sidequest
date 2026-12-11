@@ -16,7 +16,10 @@
     </div>
 
     <div class="chat-message__meta">
-      <time datetime="<%= ai_message.created_at.iso8601 %>"><%= ai_message.created_at.strftime("%H:%M") %></time>
+      <time data-controller="local-time"
+            datetime="<%= ai_message.created_at.utc.iso8601 %>">
+        <%= ai_message.created_at.utc.strftime("%H:%M") %>
+      </time>
       <% if ai_message.role == "assistant" %>
         <button type="button" class="chat-message__copy" data-action="chat#copy">Copy</button>
       <% end %>
