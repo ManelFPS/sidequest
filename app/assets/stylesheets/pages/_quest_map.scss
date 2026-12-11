@@ -1,0 +1,168 @@
+// Landing page quest map (pages/_quest_map.html.erb): the idea → availability →
+// vote → plan journey, drawn once on load.
+// Timeline (s): trail 0.3–2.1 · stops pop as the line reaches them ·
+// friends meet 1.5–2.5 · the goal glows at 2.5.
+// Colours come from Bootstrap's variables, so it follows the page theme.
+
+.quest-map {
+  --draw: 1.8s;
+  --start: .3s;
+  position: relative;
+  margin: .5rem 0 0;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 560 / 300;
+  container-type: inline-size;
+}
+
+.quest-map-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.quest-map-path {
+  fill: none;
+  stroke: var(--bs-border-color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}
+
+.quest-map-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: quest-draw var(--draw) linear var(--start) forwards;
+}
+
+.quest-stop {
+  // when the trail reaches each stop, as a share of the drawing time
+  --at: calc(var(--start) + var(--draw) * var(--reach, 0));
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  &:nth-of-type(2) { --reach: .31; }
+  &:nth-of-type(3) { --reach: .58; }
+  &:nth-of-type(4) { --reach: 1; }
+}
+
+.quest-stop-dot {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bs-secondary-bg);
+  border: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  opacity: 0;
+  transform: scale(.4);
+  animation: quest-pop .45s cubic-bezier(.34, 1.56, .64, 1) var(--at) forwards;
+}
+
+.quest-stop-label {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+  opacity: 0;
+  animation: quest-fade .4s ease-out calc(var(--at) + .1s) forwards;
+}
+
+.quest-stop-below .quest-stop-label { top: 24px; left: 0; transform: translateX(-50%); }
+.quest-stop-right .quest-stop-label { top: 0; left: 26px; transform: translateY(-50%); }
+.quest-stop-below-start .quest-stop-label { top: 24px; left: -17px; }
+.quest-stop-left .quest-stop-label { top: 0; right: 26px; transform: translateY(-50%); }
+
+.quest-stop-goal {
+  .quest-stop-dot {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    background: $sq-lime;
+    border-color: $sq-lime;
+    color: $sq-base;
+    animation: quest-pop .45s cubic-bezier(.34, 1.56, .64, 1) var(--at) forwards,
+               quest-glow 1.2s ease-out calc(var(--at) + .5s) 1;
+  }
+
+  .quest-stop-label {
+    top: 30px;
+    color: var(--bs-body-color);
+    font-weight: 600;
+    font-size: 15px;
+  }
+}
+
+// The friends gather just above the plan.
+.quest-friends {
+  position: absolute;
+  left: 83.9%;
+  top: 80%;
+  display: flex;
+  transform: translate(-50%, -64px);
+}
+
+.quest-friend {
+  width: 30px;
+  height: 30px;
+  margin-left: -7px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: $sq-base;
+  box-shadow: 0 0 0 2px var(--bs-body-bg);
+  opacity: 0;
+  transform: translate(calc(var(--fx) * 1cqw), calc(var(--fy) * 1cqw));
+  animation: quest-gather 2.2s cubic-bezier(.65, 0, .35, 1) calc(var(--start) + var(--i) * .07s) forwards;
+
+  &:first-child { margin-left: 0; }
+}
+
+.quest-friend-lime { background: $sq-lime; }
+.quest-friend-teal { background: $sq-teal; }
+.quest-friend-orange { background: $sq-orange; }
+.quest-friend-blue { background: $sq-blue; }
+.quest-friend-gold { background: $sq-gold; }
+
+@keyframes quest-draw { to { stroke-dashoffset: 0; } }
+@keyframes quest-pop { to { opacity: 1; transform: scale(1); } }
+@keyframes quest-fade { to { opacity: 1; } }
+
+@keyframes quest-glow {
+  0% { box-shadow: 0 0 0 0 rgba($sq-lime, .55); }
+  100% { box-shadow: 0 0 0 22px rgba($sq-lime, 0); }
+}
+
+@keyframes quest-gather {
+  15%, 45% { opacity: 1; transform: translate(calc(var(--fx) * 1cqw), calc(var(--fy) * 1cqw)); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-map * { animation: none !important; }
+  .quest-map-reveal { stroke-dashoffset: 0; }
+  .quest-stop-dot,
+  .quest-stop-label,
+  .quest-friend { opacity: 1; transform: none; }
+  .quest-stop-below .quest-stop-label { transform: translateX(-50%); }
+  .quest-stop-right .quest-stop-label,
+  .quest-stop-left .quest-stop-label { transform: translateY(-50%); }
+}
