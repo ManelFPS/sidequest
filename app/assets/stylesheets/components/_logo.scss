@@ -1,0 +1,18 @@
+// The logo (shared/_logo): show the copy that fits the current theme.
+// display: none also hides the other copy from screen readers, so "SideQuest" is read once.
+
+.sq-logo {
+  display: inline-flex;
+
+  img {
+    height: var(--logo-height, 2rem);
+    width: auto;
+  }
+}
+
+.sq-logo-light { display: none; }
+
+[data-bs-theme="light"] {
+  .sq-logo-dark { display: none; }
+  .sq-logo-light { display: inline; }
+}

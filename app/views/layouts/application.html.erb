@@ -3,10 +3,10 @@
     and components/_theme.scss; the user switches with shared/_theme_toggle. %>
 <html data-bs-theme="<%= chosen_theme || "dark" %>">
   <head>
-    <title><%= content_for(:title) || "Sidequest" %></title>
+    <title><%= content_for(:title) || "SideQuest" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Sidequest">
+    <meta name="application-name" content="SideQuest">
     <meta name="mobile-web-app-capable" content="yes">
     <% unless chosen_theme %>
       <%# No pick yet: follow the device's light/dark setting, before the page paints. %>
@@ -23,7 +23,6 @@
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>

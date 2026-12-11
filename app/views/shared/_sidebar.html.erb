@@ -4,7 +4,7 @@
   <button class="btn btn-link link-light text-decoration-none px-2 fs-4 lh-1" type="button"
           data-bs-toggle="offcanvas" data-bs-target="#app-sidebar" aria-controls="app-sidebar"
           aria-label="Open menu">☰</button>
-  <span class="sidebar-logo">SIDEQUEST</span>
+  <%= render "shared/logo", height: "1.75rem" %>
 </header>
 
 <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-label="Menu">
@@ -14,7 +14,7 @@
   </div>
 
   <div class="sidebar-brand">
-    <div class="sidebar-logo">SIDEQUEST</div>
+    <%= render "shared/logo", height: "2.5rem", css_class: "mb-2" %>
     <div class="sidebar-tagline">Plan less. Meet more.</div>
   </div>
 
