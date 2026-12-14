@@ -90,7 +90,7 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a guest sees the final plan and who's coming once the event is finalized" do
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     post guest_invitation_path(token: @participant.token)

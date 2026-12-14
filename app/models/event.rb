@@ -85,11 +85,9 @@ class Event < ApplicationRecord
   def valid_selected_activity
     return if selected_activity_id.blank?
 
-    if selected_activity.nil? || selected_activity.event_id != id
-      errors.add(:selected_activity_id, "must belong to this event")
-    elsif !selected_activity.published?
-      errors.add(:selected_activity_id, "must be published")
-    end
+    return unless selected_activity.nil? || selected_activity.event_id != id
+
+    errors.add(:selected_activity_id, "must belong to this event")
   end
 
   def scheduled_date_within_range

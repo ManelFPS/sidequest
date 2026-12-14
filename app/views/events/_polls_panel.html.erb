@@ -11,7 +11,7 @@
 
       <% unless event.final_plan? %>
         <div class="d-flex gap-2">
-          <% if event.activities.published.count >= 2 %>
+          <% if event.activities.count >= 2 %>
             <%= link_to "New activity poll", new_event_poll_path(event, kind: "activities"),
                         class: "btn btn-sm btn-outline-secondary" %>
           <% end %>
@@ -84,7 +84,7 @@
       </div>
     <% else %>
       <div class="bg-body-tertiary border rounded-3 text-center text-body-secondary small py-4">
-        No polls yet. Publish at least two activities to poll them, or poll a few dates.
+        No polls yet. Add at least two activity ideas to poll them, or poll a few dates.
       </div>
     <% end %>
   </div>

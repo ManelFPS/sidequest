@@ -8,18 +8,16 @@ class PollOptionTest < ActiveSupport::TestCase
     @dates_poll = @event.polls.build(question: "When?", kind: :dates)
   end
 
-  test "an activities poll accepts a published activity from its own event" do
-    bowling = @event.activities.create!(title: "Bowling", published: true)
+  test "an activities poll accepts an activity from its own event" do
+    bowling = @event.activities.create!(title: "Bowling")
 
     assert @activities_poll.poll_options.build(activity: bowling).valid?
   end
 
-  test "an activities poll rejects unpublished activities and activities from other events" do
-    draft = @event.activities.create!(title: "Karaoke")
+  test "an activities poll rejects activities from other events" do
     other_event = create_event(user: create_organizer(email: "other@example.com"))
-    elsewhere = other_event.activities.create!(title: "Hike", published: true)
+    elsewhere = other_event.activities.create!(title: "Hike")
 
-    assert_not @activities_poll.poll_options.build(activity: draft).valid?
     assert_not @activities_poll.poll_options.build(activity: elsewhere).valid?
   end
 

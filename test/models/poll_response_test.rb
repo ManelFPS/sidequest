@@ -3,8 +3,8 @@ require "test_helper"
 class PollResponseTest < ActiveSupport::TestCase
   setup do
     @event = create_event
-    @bowling = @event.activities.create!(title: "Bowling", published: true)
-    @karaoke = @event.activities.create!(title: "Karaoke", published: true)
+    @bowling = @event.activities.create!(title: "Bowling")
+    @karaoke = @event.activities.create!(title: "Karaoke")
     @poll = @event.polls.build(question: "Which activity?", kind: :activities)
     @bowling_option = @poll.poll_options.build(activity: @bowling)
     @karaoke_option = @poll.poll_options.build(activity: @karaoke)

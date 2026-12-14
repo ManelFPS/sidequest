@@ -1,4 +1,4 @@
-<%# Publish, delete, add participant… redirect back here: update only what changed
+<%# Delete, add participant… redirect back here: update only what changed
     and keep the scroll position instead of jumping to the top. %>
 <% content_for :head do %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>

@@ -64,7 +64,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
   test "the sidebar hides SideKick on a finalized event" do
     AiChat.create!(event: @event)
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     sign_in @organizer
@@ -110,7 +110,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a finalized event shows the plan instead of the participants panel" do
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     sign_in @organizer
@@ -132,7 +132,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the organizer deletes a finalized event and everything in it" do
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     sign_in @organizer
@@ -162,7 +162,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".alert[data-controller=auto-dismiss]", text: /Event updated successfully/
 
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     get edit_event_path(@event)

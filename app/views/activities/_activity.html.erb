@@ -20,28 +20,8 @@
     <p class="small text-body-secondary mb-2"><%= activity.reasoning %></p>
   <% end %>
 
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-auto pt-2">
-    <% if activity.published? %>
-      <span class="badge text-bg-primary">Published</span>
-    <% else %>
-      <span class="badge border text-body-secondary">Not published</span>
-    <% end %>
-
+  <div class="d-flex justify-content-end mt-auto pt-2">
     <div class="d-flex align-items-center gap-1">
-      <% if activity.published? %>
-        <%= button_to unpublish_event_activity_path(activity.event, activity),
-                      method: :patch, class: "btn btn-sm btn-link link-secondary text-decoration-none",
-                      title: "Unpublish", aria: { label: "Unpublish #{activity.title}" } do %>
-          <%= render "shared/icons/eye_off" %>
-        <% end %>
-      <% else %>
-        <%= button_to publish_event_activity_path(activity.event, activity),
-                      method: :patch, class: "btn btn-sm btn-primary",
-                      title: "Publish", aria: { label: "Publish #{activity.title}" } do %>
-          <%= render "shared/icons/eye" %>
-        <% end %>
-      <% end %>
-
       <%= link_to edit_event_activity_path(activity.event, activity),
                   class: "btn btn-sm btn-link link-secondary text-decoration-none",
                   title: "Edit", aria: { label: "Edit #{activity.title}" } do %>

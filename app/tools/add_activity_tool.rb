@@ -28,13 +28,12 @@ class AddActivityTool < RubyLLM::Tool
       location: location,
       price: price,
       reasoning: reasoning,
-      source: :ai,
-      published: false # the organizer decides what guests see
+      source: :ai
     )
 
     { success: true,
-      message: "Added '#{activity.title}' to the activity ideas. It is not published yet: " \
-               "the organizer can publish it from the event dashboard." }
+      message: "Added '#{activity.title}' to the activity ideas. " \
+               "The organizer decides whether to put it in a poll." }
   rescue ActiveRecord::RecordInvalid => e
     { error: e.message }
   end

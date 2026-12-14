@@ -1,7 +1,7 @@
 require "test_helper"
 
 class ActivitiesControllerTest < ActionDispatch::IntegrationTest
-  test "the organizer adds an activity, which starts unpublished" do
+  test "the organizer adds an activity" do
     event = create_event
     sign_in event.organizer
 
@@ -13,23 +13,30 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to event_path(event)
-    karaoke = event.activities.find_by!(title: "Karaoke")
-    refute karaoke.published?
-    assert karaoke.manual?
+    assert event.activities.find_by!(title: "Karaoke").manual?
   end
-  test "an activity that's in a poll can't be unpublished" do
-    event = create_event
-    bowling = event.activities.create!(title: "Bowling", published: true)
-    karaoke = event.activities.create!(title: "Karaoke", published: true)
-    poll = event.polls.build(question: "Which?", kind: :activities)
-    poll.poll_options.build(activity: bowling)
-    poll.poll_options.build(activity: karaoke)
-    poll.save!
-    sign_in event.organizer
 
-    patch unpublish_event_activity_path(event, bowling)
+  # No publish step: a new idea can go straight into a poll and become the plan.
+  test "a new activity can be polled and chosen as the final plan right away" do
+    travel_to Date.new(2027, 1, 1)
+    event = create_event
+    sign_in event.organizer
+    post event_activities_path(event), params: { activity: { title: "Bowling" } }
+    post event_activities_path(event), params: { activity: { title: "Karaoke" } }
+    bowling, karaoke = event.activities.order(:title).to_a
+
+    assert_difference -> { event.polls.count }, 1 do
+      post event_polls_path(event), params: { poll: {
+        question: "Which activity?", kind: "activities", activity_ids: [bowling.id, karaoke.id]
+      } }
+    end
+
+    patch finalize_event_path(event), params: { event: {
+      selected_activity_id: bowling.id, scheduled_at: "2027-01-15T19:00"
+    } }
 
     assert_redirected_to event_path(event)
-    assert bowling.reload.published?
+    assert event.reload.finalized?
+    assert_equal bowling, event.selected_activity
   end
 end

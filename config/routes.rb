@@ -15,12 +15,7 @@ Rails.application.routes.draw do
       patch :finalize
     end
 
-    resources :activities, only: %i[new create edit update destroy] do
-      member do
-        patch :publish
-        patch :unpublish
-      end
-    end
+    resources :activities, only: %i[new create edit update destroy]
 
     resources :polls, only: %i[new create destroy]
 

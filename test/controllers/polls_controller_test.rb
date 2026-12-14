@@ -4,8 +4,8 @@ class PollsControllerTest < ActionDispatch::IntegrationTest
   setup do
     travel_to Date.new(2027, 1, 1)
     @event = create_event
-    @bowling = @event.activities.create!(title: "Bowling", published: true)
-    @karaoke = @event.activities.create!(title: "Karaoke", published: true)
+    @bowling = @event.activities.create!(title: "Bowling")
+    @karaoke = @event.activities.create!(title: "Karaoke")
     sign_in @event.organizer
   end
 
