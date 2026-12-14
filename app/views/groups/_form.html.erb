@@ -5,22 +5,22 @@
               placeholder: "e.g. Climbing crew",
               hint: "Only you see it. Friends are invited per event." %>
 
-  <fieldset class="mb-4" data-controller="group-picture">
+  <fieldset class="mb-4" data-controller="picture-picker">
     <legend class="form-label fs-6">Picture</legend>
 
     <%= group_image_tag(@group, class: "group-picture group-picture--banner mb-3",
-                                data: { group_picture_target: "preview" }) %>
+                                data: { picture_picker_target: "preview" }) %>
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
       <div>
         <%= f.file_field :photo_upload, accept: GroupPhoto::UPLOAD_TYPES.join(","), class: "btn-check",
                                  aria: { describedby: "group_photo_hint" },
-                                 data: { group_picture_target: "file", action: "group-picture#choosePhoto" } %>
+                                 data: { picture_picker_target: "file", action: "picture-picker#choosePhoto" } %>
         <label for="group_photo_upload" class="btn btn-outline-primary">
           <%= render "shared/icons/upload" %> Upload photo
         </label>
       </div>
-      <span class="small text-truncate" data-group-picture-target="fileName"></span>
+      <span class="small text-truncate" data-picture-picker-target="fileName"></span>
       <span id="group_photo_hint" class="small text-body-secondary">JPG, PNG or WebP, up to 5 MB</span>
     </div>
     <% if @group.errors[:photo_upload].any? %>
@@ -34,7 +34,7 @@
           <%# None is checked while the group has its own photo. %>
           <%= f.radio_button :picture, picture, class: "btn-check",
                              checked: !@group.show_photo? && @group.picture == picture,
-                             data: { group_picture_target: "picture", action: "group-picture#choosePicture",
+                             data: { picture_picker_target: "picture", action: "picture-picker#choosePicture",
                                      url: image_path("groups/#{picture}.svg") } %>
           <label for="group_picture_<%= picture %>" class="group-picture-option">
             <%= image_tag "groups/#{picture}.svg", alt: "", class: "group-picture" %>

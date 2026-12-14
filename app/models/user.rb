@@ -9,4 +9,7 @@ class User < ApplicationRecord
   has_many :groups, dependent: :destroy
   has_many :events, through: :groups
   has_many :participants
+
+  # Their own profile photo, shown instead of an avatar (AvatarsHelper).
+  has_one :photo, -> { without_data }, class_name: "UserPhoto", dependent: :delete
 end
