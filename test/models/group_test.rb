@@ -28,7 +28,7 @@ class GroupTest < ActiveSupport::TestCase
 
   private
 
-  # Participant with availability and a vote, published activities in a poll,
+  # Participant with availability and a vote, activities in a poll,
   # an AI chat, and a final plan pointing at one of the activities.
   def create_finalized_event_with_everything
     event = create_event
@@ -37,7 +37,7 @@ class GroupTest < ActiveSupport::TestCase
 
     poll = event.polls.build(question: "Which activity?", kind: :activities)
     options = %w[Bowling Karaoke].map do |title|
-      poll.poll_options.build(activity: event.activities.create!(title: title, published: true))
+      poll.poll_options.build(activity: event.activities.create!(title: title))
     end
     poll.save!
     poll.poll_responses.create!(participant: participant,

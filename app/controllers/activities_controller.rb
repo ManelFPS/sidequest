@@ -1,7 +1,7 @@
 class ActivitiesController < ApplicationController
   before_action :set_event
   before_action :ensure_event_open
-  before_action :set_activity, only: %i[edit update destroy publish unpublish]
+  before_action :set_activity, only: %i[edit update destroy]
 
   def new
     @activity = @event.activities.build
@@ -35,26 +35,6 @@ class ActivitiesController < ApplicationController
       redirect_to_event notice: "Activity deleted successfully."
     else
       redirect_to_event alert: "The activity could not be deleted."
-    end
-  end
-
-  def publish
-    if @activity.update(published: true)
-      redirect_to_event notice: "Activity published successfully."
-    else
-      redirect_to_event alert: "The activity could not be published."
-    end
-  end
-
-  def unpublish
-    if @event.selected_activity_id == @activity.id
-      redirect_to_event alert: "You cannot unpublish the selected activity."
-    elsif @activity.poll_options.exists?
-      redirect_to_event alert: "This activity is in a poll. Delete the poll first."
-    elsif @activity.update(published: false)
-      redirect_to_event notice: "Activity unpublished successfully."
-    else
-      redirect_to_event alert: "The activity could not be unpublished."
     end
   end
 

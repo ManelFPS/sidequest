@@ -88,8 +88,8 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the organizer joins their own event once, then votes like a guest" do
-    bowling = @event.activities.create!(title: "Bowling", published: true)
-    karaoke = @event.activities.create!(title: "Karaoke", published: true)
+    bowling = @event.activities.create!(title: "Bowling")
+    karaoke = @event.activities.create!(title: "Karaoke")
     poll = @event.polls.build(question: "Which activity?", kind: :activities)
     bowling_option = poll.poll_options.build(activity: bowling)
     poll.poll_options.build(activity: karaoke)

@@ -4,7 +4,7 @@
   <div class="card-body p-4">
     <h5 class="card-title">Make it final</h5>
 
-    <% if @event.activities.published.any? %>
+    <% if @event.activities.any? %>
       <%= simple_form_for @event,
                           url: finalize_event_path(@event),
                           method: :patch do |f| %>
@@ -12,7 +12,7 @@
 
         <%= f.input :selected_activity_id,
                     label: "Activity",
-                    collection: @event.activities.published.order(:title),
+                    collection: @event.activities.order(:title),
                     label_method: :title,
                     value_method: :id,
                     include_blank: "Select an activity",
@@ -25,7 +25,7 @@
                     required: true %>
 
         <p class="small text-body-secondary">
-          Only published activities, on a day inside the planning window.
+          Any of the activity ideas, on a day inside the planning window.
           Not everyone has to have answered.
         </p>
 
@@ -35,7 +35,7 @@
       <% end %>
     <% else %>
       <p class="small text-body-secondary mb-0">
-        Publish at least one activity before finalizing the event.
+        Add at least one activity idea before finalizing the event.
       </p>
     <% end %>
   </div>

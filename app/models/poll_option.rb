@@ -22,8 +22,6 @@ class PollOption < ApplicationRecord
       errors.add(:activity, "must be chosen")
     elsif activity.event_id != poll.event_id
       errors.add(:activity, "must belong to this event")
-    elsif !activity.published?
-      errors.add(:activity, "must be published")
     end
   end
 

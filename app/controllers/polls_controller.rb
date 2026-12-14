@@ -32,7 +32,7 @@ class PollsController < ApplicationController
   def build_options
     if @poll.activities?
       ids = Array(params.dig(:poll, :activity_ids)).compact_blank
-      @event.activities.published.where(id: ids).order(:title).each do |activity|
+      @event.activities.where(id: ids).order(:title).each do |activity|
         @poll.poll_options.build(activity: activity)
       end
     elsif @poll.dates?

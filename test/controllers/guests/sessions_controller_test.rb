@@ -92,7 +92,7 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
   private
 
   def finalize_event
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
   end
