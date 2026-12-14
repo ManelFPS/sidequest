@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_133403) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_150001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,12 +67,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_133403) do
     t.index ["selected_activity_id"], name: "index_events_on_selected_activity_id"
   end
 
+  create_table "group_photos", force: :cascade do |t|
+    t.bigint "group_id", null: false
+    t.binary "data", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id"], name: "index_group_photos_on_group_id", unique: true
+  end
+
   create_table "groups", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "name", null: false
     t.text "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "picture", default: "friends", null: false
     t.index ["user_id"], name: "index_groups_on_user_id"
   end
 
@@ -158,6 +167,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_133403) do
   add_foreign_key "availabilities", "participants"
   add_foreign_key "events", "activities", column: "selected_activity_id"
   add_foreign_key "events", "groups"
+  add_foreign_key "group_photos", "groups"
   add_foreign_key "groups", "users"
   add_foreign_key "participants", "events"
   add_foreign_key "participants", "users"
