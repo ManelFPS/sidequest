@@ -15,6 +15,8 @@ class Activity < ApplicationRecord
             allow_nil: true
 
   after_create_commit :broadcast_to_event_page
+  after_destroy_commit :broadcast_removal
+  after_update_commit :broadcast_activities_card
 
   private
 
@@ -24,12 +26,17 @@ class Activity < ApplicationRecord
                          target: "activities",
                          partial: "activities/activity_column",
                          locals: { activity: self }
+    broadcast_activities_card
+  end
 
-    # The SideKick chat page listens to the chat's stream, not the event's:
-    # refresh its "Activities" card too, so ideas SideKick adds show up straight away.
-    return unless event.ai_chat
+  def broadcast_removal
+    broadcast_remove_to event, target: "column_activity_#{id}"   # card on the event page
+    broadcast_activities_card                                    # side panel in the chat
+  end
 
-    broadcast_replace_to event.ai_chat,
+  # Re-renders the whole "Activities" card in the chat's side panel (list + count)
+  def broadcast_activities_card
+    broadcast_replace_to event,
                          target: "sidekick_activities",
                          partial: "ai_chats/activities_card",
                          locals: { event: event }
