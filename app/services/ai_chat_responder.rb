@@ -4,7 +4,7 @@ class AiChatResponder
   # Messages that ask for activities → force the suggestion cards
   ACTIVITY_REQUEST = /activit|recommend|suggest|idea|fit|what (can|could|should) we do|aktivit|vorschl|empfehl/i
   # Messages that ask to add something → let the AI use the add tool instead
-  ADD_REQUEST = /\badd\b|hinzuf/i
+  ADD_REQUEST = /\badd\b|\bremove\b|\bdelete\b|hinzuf|entfern|lösch/i
 
   attr_reader :suggestions
 
@@ -22,7 +22,7 @@ class AiChatResponder
     llm = RubyLLM.chat(model: MODEL)
                  .with_instructions(system_prompt)
                  .with_temperature(0.9)
-                 .with_tools(AddActivityTool.new(@event), suggest_tool)
+                 .with_tools(AddActivityTool.new(@event), suggest_tool, RemoveActivityTool.new(@event))
 
     # Guarantee 1: force the card tool when the user asks for activities
     llm = llm.with_tool_options(choice: :suggest_activity) if wants_activity_cards?(user_message.content)
@@ -73,6 +73,14 @@ class AiChatResponder
       Always give a realistic price per person in euros.
       Use a price of 0 only if the activity is really free.
 
+      REMOVING ACTIVITIES
+      You have a tool that removes an activity from the event.
+      If the user clearly names an activity to remove (e.g. "remove the bowling"),
+      remove it and briefly confirm.
+      If the request is vague (e.g. "remove the expensive ones"), first list which
+      activities you would remove and ask for confirmation before removing anything.
+      Only confirm removals the tool reported as successful.
+
       EVENT
       Name: #{@event.name}
       Description: #{@event.description.presence || 'none'}
@@ -86,12 +94,15 @@ class AiChatResponder
 
       GROUP BUDGET
       #{budget_summary}
-      The minimum budget is the maximum price per person for any activity,
-      so that everyone in the group can afford it.
-      Only suggest activities within the minimum budget. The tool will refuse
-      to add anything more expensive. If the user asks for pricier ideas,
-      you may describe them, but explain that they can't be added because
-      not everyone could afford them.
+      The minimum budget is an UPPER LIMIT per person, not a target price.
+      Never set a price just because it equals the limit.
+      Give each activity its own realistic price for what it actually costs
+      (e.g. a park picnic ~5 €, a museum often 0–10 €, bowling ~10–15 €).
+      Aim for a mix: some free or cheap ideas, some mid-range, and only
+      occasionally something close to the limit.
+      Never suggest or add an activity that costs more than the limit.
+      If the user asks for pricier ideas, you may describe them, but explain
+      that they can't be added because not everyone could afford them.
       Never tell the group whose budget is the lowest.
 
       CURRENT ACTIVITIES (live from the database, #{@event.activities.count} in total)
@@ -129,8 +140,12 @@ class AiChatResponder
       When the user asks for MORE, NEW or OTHER recommendations, only suggest
       activities that are not in the activity list and not in the earlier
       suggestion cards above.
+      Prices: the minimum budget is a maximum, not a target. Use realistic,
+      varied prices – when recommending several activities, include at least
+      one free or cheap option, and don't give them all the same price.
       Only suggest new activities within the group's minimum budget.
       If the user asks to add an activity directly, use the add tool.
+      If the user asks to remove or delete an activity, use the remove tool.
 
       [User message]
       #{user_message.content}
@@ -168,8 +183,8 @@ class AiChatResponder
     budgets = @event.participants.map(&:budget).compact
     return "No budgets entered yet." if budgets.empty?
 
-    "Minimum budget: #{budgets.min.to_f} €. " \
-      "Highest budget: #{budgets.max.to_f} €. " \
+    "Price limit per person: #{budgets.min.to_f} € (the lowest budget in the group). " \
+      "Budgets range from #{budgets.min.to_f} € to #{budgets.max.to_f} €. " \
       "#{budgets.size} of #{@event.participants.size} participants entered a budget."
   end
 

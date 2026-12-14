@@ -3,7 +3,7 @@
   <h3>Activities <span class="sidekick__count"><%= event.activities.size %></span></h3>
   <% if event.activities.any? %>
     <ul class="sidekick__activities">
-      <% event.activities.each do |activity| %>
+      <% event.activities.order(:created_at).each do |activity| %>
         <li>
           <span><%= activity.title %></span>
           <span class="sidekick__muted">
