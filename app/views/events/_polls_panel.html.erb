@@ -39,10 +39,13 @@
               </div>
 
               <% unless event.final_plan? %>
-                <%= button_to "Delete", event_poll_path(event, poll),
+                <%= button_to event_poll_path(event, poll),
                               method: :delete,
                               class: "btn btn-sm btn-link link-danger text-decoration-none",
-                              form: { data: { turbo_confirm: "Delete this poll and all its votes?" } } %>
+                              title: "Delete", aria: { label: "Delete poll: #{poll.question}" },
+                              form: { data: { turbo_confirm: "Delete this poll and all its votes?" } } do %>
+                  <%= render "shared/icons/trash" %>
+                <% end %>
               <% end %>
             </div>
 

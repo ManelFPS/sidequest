@@ -29,20 +29,32 @@
 
     <div class="d-flex align-items-center gap-1">
       <% if activity.published? %>
-        <%= button_to "Unpublish", unpublish_event_activity_path(activity.event, activity),
-                      method: :patch, class: "btn btn-sm btn-link link-secondary text-decoration-none" %>
+        <%= button_to unpublish_event_activity_path(activity.event, activity),
+                      method: :patch, class: "btn btn-sm btn-link link-secondary text-decoration-none",
+                      title: "Unpublish", aria: { label: "Unpublish #{activity.title}" } do %>
+          <%= render "shared/icons/eye_off" %>
+        <% end %>
       <% else %>
-        <%= button_to "Publish", publish_event_activity_path(activity.event, activity),
-                      method: :patch, class: "btn btn-sm btn-primary" %>
+        <%= button_to publish_event_activity_path(activity.event, activity),
+                      method: :patch, class: "btn btn-sm btn-primary",
+                      title: "Publish", aria: { label: "Publish #{activity.title}" } do %>
+          <%= render "shared/icons/eye" %>
+        <% end %>
       <% end %>
 
-      <%= link_to "Edit", edit_event_activity_path(activity.event, activity),
-                  class: "btn btn-sm btn-link link-secondary text-decoration-none" %>
+      <%= link_to edit_event_activity_path(activity.event, activity),
+                  class: "btn btn-sm btn-link link-secondary text-decoration-none",
+                  title: "Edit", aria: { label: "Edit #{activity.title}" } do %>
+        <%= render "shared/icons/pencil" %>
+      <% end %>
 
-      <%= button_to "Delete", event_activity_path(activity.event, activity),
+      <%= button_to event_activity_path(activity.event, activity),
                     method: :delete,
                     class: "btn btn-sm btn-link link-danger text-decoration-none",
-                    form: { data: { turbo_confirm: "Delete this activity?" } } %>
+                    title: "Delete", aria: { label: "Delete #{activity.title}" },
+                    form: { data: { turbo_confirm: "Delete this activity?" } } do %>
+        <%= render "shared/icons/trash" %>
+      <% end %>
     </div>
   </div>
 </div>

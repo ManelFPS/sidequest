@@ -18,6 +18,25 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_match "0 of 1 responded", response.body
     assert_match "Sam", response.body
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
+    assert_select "[data-controller=clipboard] button[data-action=?]", "clipboard#copy"
+  end
+
+  test "the organizer can send an invite link by WhatsApp or email" do
+    @event.update_columns(name: "Fish & Chips")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    link = guest_invitation_url(token: @participant.token)
+    message = "Hi Sam, you're invited to Fish & Chips! Share your dates and preferences here:"
+
+    whatsapp = URI(css_select("a[href^='https://wa.me/']").first["href"])
+    assert_equal "#{message}\n#{link}", URI.decode_www_form(whatsapp.query).to_h["text"]
+
+    email = css_select("a[href^='mailto:']").first["href"]
+    fields = URI.decode_www_form(email.delete_prefix("mailto:?")).to_h
+    assert_equal "Invitation: Fish & Chips", fields["subject"]
+    assert_equal "#{message}\r\n#{link}", fields["body"]
   end
 
   test "the dashboard shows SideKick and the best days in the planning window" do
@@ -108,6 +127,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", "Who's coming"
     assert_match "Didn&#39;t respond (1)", response.body
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
+    assert_select "[data-controller=clipboard] button[data-action=?]", "clipboard#copy"
     assert_select "form[action=?]", regenerate_access_event_participant_path(@event, @participant)
   end
 

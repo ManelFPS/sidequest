@@ -11,7 +11,7 @@ class ParticipantsController < ApplicationController
 
     if @participant.save
       redirect_to @event,
-                  notice: "#{@participant.name} added. Invite link: #{guest_invitation_url(token: @participant.token)}"
+                  notice: "#{@participant.name} added. Copy their invite link below."
     else
       redirect_to @event, alert: @participant.errors.full_messages.to_sentence
     end
@@ -36,7 +36,7 @@ class ParticipantsController < ApplicationController
   def regenerate_access
     @participant.regenerate_access!
     redirect_to @event,
-                notice: "New invite link for #{@participant.name}: #{guest_invitation_url(token: @participant.token)}"
+                notice: "New invite link for #{@participant.name} is ready. Copy it below."
   end
 
   def revoke_access
