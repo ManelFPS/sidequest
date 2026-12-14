@@ -1,24 +1,52 @@
 class Activity < ApplicationRecord
-  # Each category has a label (for the form) and a drawing (ActivitiesHelper#activity_image_tag).
+  # Each category has a label (for the form), a drawing (ActivitiesHelper#activity_image_tag)
+  # and a hint telling SideKick what belongs in it (Activity.category_guide).
   # Most drawings are shared with the group pictures; "other" is the fallback.
   CATEGORIES = {
-    "outdoors" => { label: "Outdoors & nature", picture: "groups/mountains.svg" },
-    "beach" => { label: "Beach & water", picture: "groups/beach.svg" },
-    "food" => { label: "Food & dinner", picture: "groups/dinner.svg" },
-    "drinks" => { label: "Drinks & café", picture: "activities/drinks.svg" },
-    "culture" => { label: "Museum & culture", picture: "activities/culture.svg" },
-    "cinema" => { label: "Cinema & theatre", picture: "activities/cinema.svg" },
-    "music" => { label: "Music & concerts", picture: "groups/music.svg" },
-    "games" => { label: "Games", picture: "groups/games.svg" },
-    "sports" => { label: "Sports", picture: "groups/sports.svg" },
-    "workshop" => { label: "Workshop & class", picture: "activities/workshop.svg" },
-    "city" => { label: "City & sightseeing", picture: "groups/city.svg" },
-    "party" => { label: "Party", picture: "groups/birthday.svg" },
-    "camping" => { label: "Camping", picture: "groups/campfire.svg" },
-    "winter" => { label: "Snow & winter", picture: "groups/winter.svg" },
-    "trip" => { label: "Day trip", picture: "groups/travel.svg" },
-    "other" => { label: "Other", picture: "groups/friends.svg" }
+    "outdoors" => { label: "Outdoors & nature", picture: "groups/mountains.svg",
+                    hint: "hiking, picnics, parks, gardens, nature walks, cycling" },
+    "beach" => { label: "Beach & water", picture: "groups/beach.svg",
+                 hint: "beach days, swimming, surfing, kayaking, boat trips" },
+    "food" => { label: "Food & dinner", picture: "groups/dinner.svg",
+                hint: "restaurants, dinners, brunch, food markets, food tours" },
+    "drinks" => { label: "Drinks & café", picture: "activities/drinks.svg",
+                  hint: "bars, pubs, wine or beer tasting, cafés, rooftop drinks" },
+    "culture" => { label: "Museum & culture", picture: "activities/culture.svg",
+                   hint: "museums, galleries, exhibitions, monuments, historic sites" },
+    "cinema" => { label: "Cinema & theatre", picture: "activities/cinema.svg",
+                  hint: "films, theatre, stand-up comedy, shows" },
+    "music" => { label: "Music & concerts", picture: "groups/music.svg",
+                 hint: "concerts, karaoke, live music, festivals, DJ sets" },
+    "games" => { label: "Games", picture: "groups/games.svg",
+                 hint: "board games, trivia or quiz nights, escape rooms, bowling, arcades, video games" },
+    "sports" => { label: "Sports", picture: "groups/sports.svg",
+                  hint: "football, padel, climbing, running, gym classes, watching a match" },
+    "workshop" => { label: "Workshop & class", picture: "activities/workshop.svg",
+                    hint: "cooking classes, pottery, painting, crafts, any hands-on class" },
+    "city" => { label: "City & sightseeing", picture: "groups/city.svg",
+                hint: "city walks, sightseeing, guided tours, shopping, viewpoints" },
+    "party" => { label: "Party", picture: "groups/birthday.svg",
+                 hint: "birthdays, house parties, nightclubs, dancing" },
+    "camping" => { label: "Camping", picture: "groups/campfire.svg",
+                   hint: "camping, campfires, overnight trips in nature" },
+    "winter" => { label: "Snow & winter", picture: "groups/winter.svg",
+                  hint: "skiing, snowboarding, ice skating, snow trips" },
+    "trip" => { label: "Day trip", picture: "groups/travel.svg",
+                hint: "day trips or weekends to another town, road trips" },
+    "other" => { label: "Other", picture: "groups/friends.svg",
+                 hint: "anything that fits none of the above" }
   }.freeze
+
+  # For SideKick's tools: one line per category, e.g. "music: concerts, karaoke, …".
+  def self.category_guide
+    CATEGORIES.map { |key, category| "#{key}: #{category[:hint]}" }.join("\n")
+  end
+
+  # SideKick's tools take free text: anything that isn't one of our categories becomes "other".
+  def self.category_for(value)
+    key = value.to_s.strip.downcase
+    CATEGORIES.key?(key) ? key : "other"
+  end
 
   belongs_to :event
 

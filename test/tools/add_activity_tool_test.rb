@@ -6,9 +6,9 @@ class AddActivityToolTest < ActiveSupport::TestCase
     @tool = AddActivityTool.new(@event)
   end
 
-  def add(title: "Bowling")
+  def add(title: "Bowling", category: "games")
     @tool.execute(title: title, description: "Ten-pin bowling", location: "City centre",
-                  price: 12, reasoning: "Fits the budget")
+                  price: 12, reasoning: "Fits the budget", category: category)
   end
 
   test "adds an AI activity" do
@@ -17,6 +17,13 @@ class AddActivityToolTest < ActiveSupport::TestCase
     end
 
     assert @event.activities.last.ai?
+    assert_equal "games", @event.activities.last.category
+  end
+
+  test "an unknown category becomes other" do
+    add(category: "Spaceflight")
+
+    assert_equal "other", @event.activities.last.category
   end
 
   test "refuses on a finalized event" do

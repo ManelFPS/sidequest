@@ -8,12 +8,15 @@ class AddActivityTool < RubyLLM::Tool
   parameter :location,    description: "Where the activity takes place (venue and/or city)"
   parameter :price,       type: :number, description: "Estimated price per person in euros"
   parameter :reasoning,   description: "Why this activity fits the group's preferences, budgets and availabilities"
+  parameter :category,    description: "Kind of activity (picks its picture): exactly one key from this list, " \
+                                       "the one that best matches what the group will actually do:\n" \
+                                       "#{Activity.category_guide}"
 
   def initialize(event)
     @event = event
   end
 
-  def execute(title:, description:, location:, price:, reasoning:)
+  def execute(title:, description:, location:, price:, reasoning:, category: nil)
     # Finalized events are locked in the controllers only, and this tool runs in a job.
     if @event.final_plan?
       return { error: "This event is finalized; no new activities can be added." }
@@ -40,6 +43,7 @@ class AddActivityTool < RubyLLM::Tool
       location: location,
       price: price,
       reasoning: reasoning,
+      category: Activity.category_for(category),
       source: :ai
     )
 
