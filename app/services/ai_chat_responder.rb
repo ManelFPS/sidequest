@@ -223,6 +223,7 @@ class AiChatResponder
           "location" => activity.location,
           "price" => activity.price.to_f,
           "reasoning" => nil,
+          "category" => activity.category,
           "added" => true
         }
       elsif (earlier = previous_suggestions.find { |s| s["title"].to_s.downcase == key })
