@@ -1,5 +1,9 @@
 <%= turbo_stream_from @ai_chat %>
 
+<div class="sidekick-page">
+  <%= link_to "← #{@event.name}", event_path(@event),
+              class: "link-secondary text-decoration-none small" %>
+
 <div class="sidekick" data-controller="chat">
 
   <!-- ============ CHAT COLUMN ============ -->
@@ -9,7 +13,7 @@
       <div class="sidekick__logo">✦</div>
       <div class="sidekick__heading">
         <h1>SideKick</h1>
-        <p><span class="sidekick__online"></span>Your personal AI companion for every quest · <%= @event.name %></p>
+        <p><span class="sidekick__online"></span>Your personal AI companion for every quest</p>
       </div>
     </header>
 
@@ -157,4 +161,5 @@
 
     <%= render "ai_chats/activities_card", event: @event %>
   </aside>
+</div>
 </div>

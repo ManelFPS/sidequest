@@ -22,6 +22,7 @@ class AiChatsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select "#chat_errors"
+    assert_select "a[href='#{event_path(@event)}']", text: "← #{@event.name}"
   end
 
   test "the add button on a suggestion card adds the activity once" do
