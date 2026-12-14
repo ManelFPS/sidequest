@@ -25,102 +25,62 @@ body {
 }
 
 // ---------------------------------------------------------------------------
-// The 3D toggle (shared/_theme_toggle): a sun on a sky by day, a moon with
-// craters on a starry night track in dark mode.
+// The toggle (shared/_theme_toggle): a sun and a moon side by side in a pill,
+// with a highlight that slides to the one in use.
 
 .theme-toggle {
   position: relative;
   flex: none;
-  width: 68px;
-  height: 36px;
-  padding: 0;
-  border: 0;
+  display: inline-grid;
+  grid-template-columns: repeat(2, 32px);
+  padding: 3px;
+  border: 1px solid var(--sq-border);
   border-radius: 999px;
+  background: var(--sq-raised);
+  color: var(--bs-secondary-color);
   cursor: pointer;
-  background: linear-gradient(180deg, #8fc8f5, #d4ecff);
-  box-shadow: inset 0 2px 5px rgba(11, 18, 32, .28),
-              inset 0 -1px 0 rgba(255, 255, 255, .6),
-              0 0 0 1px #c9d6c0;
-  transition: background .35s ease, box-shadow .35s ease, transform .1s ease;
+  transition: background-color .25s ease, border-color .25s ease;
 
-  &:active { transform: scale(.96); }
+  &:hover { border-color: var(--bs-secondary-color); }
 
   &:focus-visible {
-    outline: 2px solid $sq-lime;
-    outline-offset: 3px;
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
+  }
+
+  // The highlight: on the moon (right) in dark mode, on the sun in light mode.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 32px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--sq-border);
+    transform: translateX(100%);
+    transition: transform .25s ease, background-color .25s ease;
   }
 }
 
-.theme-toggle__star,
-.theme-toggle__cloud,
-.theme-toggle__crater {
-  position: absolute;
-  transition: opacity .35s ease;
-}
-
-.theme-toggle__star {
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: #fff;
-  opacity: 0;
-
-  &:nth-child(1) { left: 12px; top: 9px; width: 3px; height: 3px; }
-  &:nth-child(2) { left: 20px; top: 20px; }
-  &:nth-child(3) { left: 27px; top: 11px; }
-}
-
-.theme-toggle__cloud {
-  right: 9px;
-  top: 13px;
-  width: 18px;
-  height: 8px;
-  border-radius: 99px;
-  background: #fff;
-  opacity: .9;
-}
-
-.theme-toggle__knob {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 28px;
+.theme-toggle__icon {
+  position: relative; // above the highlight
+  display: grid;
+  place-items: center;
   height: 28px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff8d6, #f8cf4a 50%, #e39a1c);
-  box-shadow: 0 3px 6px rgba(11, 18, 32, .35),
-              0 1px 1px rgba(11, 18, 32, .25),
-              inset 0 -2px 3px rgba(11, 18, 32, .18),
-              inset 0 1px 1px rgba(255, 255, 255, .7);
-  transition: left .4s cubic-bezier(.5, 1.6, .4, 1), background .35s ease;
+  transition: color .25s ease;
 }
 
-.theme-toggle__crater {
-  border-radius: 50%;
-  background: rgba(110, 124, 146, .45);
-  box-shadow: inset 0 1px 1px rgba(11, 18, 32, .25);
-  opacity: 0;
+[data-bs-theme="dark"] .theme-toggle__icon--moon { color: $sq-lime; }
 
-  &:nth-child(1) { left: 7px; top: 8px; width: 7px; height: 7px; }
-  &:nth-child(2) { left: 16px; top: 16px; width: 5px; height: 5px; }
-}
-
-[data-bs-theme="dark"] {
-  .theme-toggle {
-    background: linear-gradient(180deg, #070d19, #1c2b47);
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .7),
-                inset 0 -1px 0 rgba(255, 255, 255, .08),
-                0 0 0 1px $sq-border;
+[data-bs-theme="light"] {
+  .theme-toggle::before {
+    background: $sq-light-surface;
+    box-shadow: 0 1px 3px rgba($sq-light-text, .2);
+    transform: none;
   }
 
-  .theme-toggle__star,
-  .theme-toggle__crater { opacity: 1; }
-  .theme-toggle__cloud { opacity: 0; }
-
-  .theme-toggle__knob {
-    left: 36px;
-    background: radial-gradient(circle at 35% 30%, #fff, #dfe5ee 50%, #9aa6b8);
-  }
+  .theme-toggle__icon--sun { color: $sq-light-orange; }
 }
 
 // Pages without the sidebar (landing, sign-in, guest pages): top-right corner.
@@ -148,10 +108,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   body,
   .theme-toggle,
-  .theme-toggle__knob,
-  .theme-toggle__star,
-  .theme-toggle__cloud,
-  .theme-toggle__crater { transition: none; }
+  .theme-toggle::before,
+  .theme-toggle__icon { transition: none; }
 }
 
 // ---------------------------------------------------------------------------
