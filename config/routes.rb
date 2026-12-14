@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   # Developer 1 — Groups and organizer dashboard
   resources :groups, only: %i[index show new create edit update destroy] do
     resources :events, only: %i[new create]
+    resource :photo, only: :show, controller: "group_photos"
   end
 
   resources :events, only: %i[show edit update destroy] do
@@ -34,6 +35,7 @@ Rails.application.routes.draw do
 
     resource :ai_chat, only: %i[show create] do
       post :retry_reply
+      post :add_suggestion
       resources :ai_messages, only: :create
     end
   end

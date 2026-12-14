@@ -26,6 +26,42 @@ class AiChatsController < ApplicationController
     redirect_to event_ai_chat_path(@event)
   end
 
+  def add_suggestion
+    @ai_chat = @event.ai_chat
+    message = @ai_chat.ai_messages.find(params[:message_id])
+    index = params[:index].to_i
+    suggestion = message.suggestions[index]
+    return head :unprocessable_entity if suggestion.nil?
+
+    already_exists = @event.activities.where("LOWER(title) = ?", suggestion["title"].downcase).exists?
+
+    unless suggestion["added"] || already_exists
+      @event.activities.create!(
+        title: suggestion["title"],
+        description: suggestion["description"],
+        location: suggestion["location"],
+        price: suggestion["price"],
+        reasoning: suggestion["reasoning"],
+        source: :ai,
+        published: true
+      )
+    end
+
+    # Mark this card as added (new array, so Rails saves the change)
+    updated = message.suggestions.map.with_index do |s, i|
+      i == index ? s.merge("added" => true) : s
+    end
+    message.update!(suggestions: updated)
+
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(message, partial: "ai_messages/ai_message",
+                                                           locals: { ai_message: message })
+      end
+      format.html { redirect_to event_ai_chat_path(@event) }
+    end
+  end
+
   def create
     @ai_chat = AiChat.find_or_create_by!(event: @event)
 

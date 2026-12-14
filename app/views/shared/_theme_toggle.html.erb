@@ -8,12 +8,6 @@
         title="Switch light and dark theme"
         data-controller="theme"
         data-action="theme#toggle">
-  <span class="theme-toggle__star" aria-hidden="true"></span>
-  <span class="theme-toggle__star" aria-hidden="true"></span>
-  <span class="theme-toggle__star" aria-hidden="true"></span>
-  <span class="theme-toggle__cloud" aria-hidden="true"></span>
-  <span class="theme-toggle__knob" aria-hidden="true">
-    <span class="theme-toggle__crater"></span>
-    <span class="theme-toggle__crater"></span>
-  </span>
+  <span class="theme-toggle__icon theme-toggle__icon--sun"><%= render "shared/icons/sun" %></span>
+  <span class="theme-toggle__icon theme-toggle__icon--moon"><%= render "shared/icons/moon" %></span>
 </button>
