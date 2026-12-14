@@ -41,6 +41,43 @@ class EventTest < ActiveSupport::TestCase
     assert_equal({ Date.new(2027, 1, 15) => 2, Date.new(2027, 1, 12) => 1 }, event.free_counts)
   end
 
+  test "reopening clears only the RSVP replies and reopens voting with every vote kept" do
+    travel_to Date.new(2027, 1, 1)
+    event = create_event
+    ana = event.participants.create!(name: "Ana")
+    bowling = event.activities.create!(title: "Bowling")
+    karaoke = event.activities.create!(title: "Karaoke")
+    poll = event.polls.build(question: "Which?", kind: :activities)
+    options = [bowling, karaoke].map { |activity| poll.poll_options.build(activity: activity) }
+    poll.save!
+    poll.poll_responses.create!(participant: ana, poll_choices_attributes: [{ poll_option_id: options.first.id, rank: 1 }])
+    event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    ana.update!(rsvp: :going)
+
+    event.reopen!
+
+    assert event.reload.collecting?
+    assert_nil ana.reload.rsvp
+    assert_equal bowling, event.selected_activity
+    assert_equal Time.zone.local(2027, 1, 15, 19), event.scheduled_at
+    assert_equal 1, poll.poll_responses.count
+    assert poll.reload.open?
+  end
+
+  test "finalizing refuses a time in the past, but a finalized event stays savable once its day has passed" do
+    travel_to Time.zone.local(2027, 1, 12, 18)
+    event = create_event
+    bowling = event.activities.create!(title: "Bowling")
+
+    refute event.update(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 12, 10))
+    assert_includes event.errors[:scheduled_at], "can't be in the past"
+
+    assert event.update(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 12, 20))
+
+    travel_to Time.zone.local(2027, 1, 20)
+    assert event.update(name: "Bowling night")
+  end
+
   private
 
   # Skips the final-plan validations, like the controller tests do.

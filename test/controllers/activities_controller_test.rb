@@ -39,4 +39,18 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     assert event.reload.finalized?
     assert_equal bowling, event.selected_activity
   end
+
+  test "after undoing finalize, the kept plan activity can still be deleted" do
+    travel_to Date.new(2027, 1, 1)
+    event = create_event
+    bowling = event.activities.create!(title: "Bowling")
+    event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    event.reopen!
+    sign_in event.organizer
+
+    assert_difference -> { event.activities.count }, -1 do
+      delete event_activity_path(event, bowling)
+    end
+    assert_nil event.reload.selected_activity_id
+  end
 end

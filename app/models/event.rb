@@ -35,9 +35,21 @@ class Event < ApplicationRecord
   validate :valid_date_range
   validate :valid_selected_activity, if: :final_plan?
   validate :scheduled_date_within_range, if: :final_plan?
+  # Only when finalizing: once the day has passed, the event must still be savable.
+  validate :scheduled_at_not_in_the_past, if: -> { finalized? && will_save_change_to_status? }
 
   def final_plan?
     finalized? || completed?
+  end
+
+  # Undo "finalize" (organizer only, EventsController#reopen). Only the RSVP replies are
+  # cleared, since they answered a plan that may change. The chosen activity and time stay
+  # (so "Make it final" is prefilled), and polls reopen with every vote untouched.
+  def reopen!
+    transaction do
+      participants.update_all(rsvp: nil) # skips the "only once the plan is final" rule on purpose
+      update!(status: :collecting)
+    end
   end
 
   # Days participants (and date polls) can choose: the planning window, never in the past.
@@ -87,5 +99,11 @@ class Event < ApplicationRecord
     return if scheduled_at.to_date.between?(earliest_date, latest_date)
 
     errors.add(:scheduled_at, "must be within the planning period")
+  end
+
+  def scheduled_at_not_in_the_past
+    return if scheduled_at.blank? || scheduled_at >= Time.current
+
+    errors.add(:scheduled_at, "can't be in the past")
   end
 end

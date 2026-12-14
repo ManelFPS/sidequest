@@ -1,7 +1,7 @@
 class EventsController < ApplicationController
   before_action :set_group, only: %i[new create]
-  # destroy is left out of ensure_event_open on purpose: finalized events can be deleted too.
-  before_action :set_event, only: %i[show edit update finalize destroy]
+  # destroy and reopen are left out of ensure_event_open on purpose: they're for finalized events too.
+  before_action :set_event, only: %i[show edit update finalize reopen destroy]
   before_action :ensure_event_open, only: %i[edit update finalize]
 
   def new
@@ -46,6 +46,18 @@ class EventsController < ApplicationController
       @event.status = @event.status_in_database
       render :show, status: :unprocessable_entity
     end
+  end
+
+  # Undo "finalize": back to open, RSVP replies cleared, everything else kept (Event#reopen!).
+  def reopen
+    unless @event.finalized?
+      return redirect_to event_path(@event), alert: "Only a finalized event can be reopened.", status: :see_other
+    end
+
+    @event.reopen!
+    redirect_to event_path(@event), status: :see_other,
+                notice: "The event is open again. Voting has reopened and guests' replies were cleared. " \
+                        "Your last choice is filled in under Make it final."
   end
 
   # Everything in the event (participants, activities, polls, votes, SideKick chat) goes with it.
