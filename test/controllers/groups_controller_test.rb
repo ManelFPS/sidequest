@@ -60,7 +60,7 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
 
     get group_path(@group)
 
-    assert_match "Fri 15 Jan · 19:00 · Bowling · 0 available", response.body
+    assert_match "Fri 15 Jan · 19:00 · Bowling · 0 going", response.body
   end
 
   test "the organizer creates, renames and deletes a group" do

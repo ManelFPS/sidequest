@@ -66,6 +66,23 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "span.fw-medium", text: /free/, count: 0
   end
 
+  test "who's coming shows replies, and a hint for people who haven't replied but are free" do
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 15))
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    @event.participants.create!(name: "Ana").update!(rsvp: :going)
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_match "Going (1)", response.body
+    assert_match "No reply yet (1)", response.body
+    assert_select "span", text: "(free that day)", count: 1
+    # The organizer didn't join in, so there's no "My reply" button.
+    assert_select "form[action=?]", join_event_participants_path(@event), count: 0
+  end
+
   test "the dashboard has one New poll button" do
     sign_in @organizer
 
@@ -148,7 +165,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", text: "Polls", count: 0 # no polls, voting closed: no empty panel
     assert_select "h5", text: "Participants", count: 0
     assert_select "h5", "Who's coming"
-    assert_match "Didn&#39;t respond (1)", response.body
+    assert_match "No reply yet (1)", response.body
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
     assert_select "[data-controller=clipboard] button[data-action=?]", "clipboard#copy"
     assert_select "form[action=?]", regenerate_access_event_participant_path(@event, @participant)

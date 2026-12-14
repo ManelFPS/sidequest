@@ -70,4 +70,20 @@ class ParticipantTest < ActiveSupport::TestCase
 
     refute participant.valid?
   end
+
+  test "an RSVP is only accepted once the plan is final, and can be changed" do
+    participant = @event.participants.create!(name: "Sam")
+
+    refute participant.update(rsvp: :going)
+    assert_includes participant.errors[:rsvp], "can only be given once the plan is final"
+
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    participant.reload
+
+    assert participant.update(rsvp: :going)
+    assert participant.update(rsvp: :not_going)
+    assert participant.rsvp_not_going?
+  end
 end
