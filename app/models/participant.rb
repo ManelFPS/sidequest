@@ -15,6 +15,11 @@ class Participant < ApplicationRecord
   validates :user_id, uniqueness: { scope: :event_id }, allow_nil: true
   validates :budget, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validate :availability_dates_are_unique
+  validate :rsvp_only_once_the_plan_is_final, if: :rsvp_changed?
+
+  # The reply to the final plan; nil = no reply yet. Anyone can reply (whatever dates
+  # they gave) and change it any time while the event is finalized.
+  enum :rsvp, { going: 0, maybe: 1, not_going: 2 }, prefix: true, validate: { allow_nil: true }
 
   scope :active, -> { where(access_revoked_at: nil) }
   scope :submitted, -> { where.not(submitted_at: nil) }
@@ -25,6 +30,11 @@ class Participant < ApplicationRecord
 
   def submitted?
     submitted_at.present?
+  end
+
+  # Uses the loaded availabilities, so preload them when calling this for many participants.
+  def free_on?(date)
+    availabilities.any? { |availability| availability.available_on == date }
   end
 
   # The availability calendar sends the picked days as one string: "2027-01-11, 2027-01-15".
@@ -63,6 +73,10 @@ class Participant < ApplicationRecord
     Date.iso8601(text)
   rescue Date::Error
     nil
+  end
+
+  def rsvp_only_once_the_plan_is_final
+    errors.add(:rsvp, "can only be given once the plan is final") unless event&.finalized?
   end
 
   # The uniqueness validation on Availability can't see other unsaved rows

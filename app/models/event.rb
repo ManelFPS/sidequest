@@ -35,9 +35,21 @@ class Event < ApplicationRecord
   validate :valid_date_range
   validate :valid_selected_activity, if: :final_plan?
   validate :scheduled_date_within_range, if: :final_plan?
+  # Only when finalizing: once the day has passed, the event must still be savable.
+  validate :scheduled_at_not_in_the_past, if: -> { finalized? && will_save_change_to_status? }
 
   def final_plan?
     finalized? || completed?
+  end
+
+  # Undo "finalize" (organizer only, EventsController#reopen). Only the RSVP replies are
+  # cleared, since they answered a plan that may change. The chosen activity and time stay
+  # (so "Make it final" is prefilled), and polls reopen with every vote untouched.
+  def reopen!
+    transaction do
+      participants.update_all(rsvp: nil) # skips the "only once the plan is final" rule on purpose
+      update!(status: :collecting)
+    end
   end
 
   # Days participants (and date polls) can choose: the planning window, never in the past.
@@ -51,23 +63,14 @@ class Event < ApplicationRecord
     availabilities.merge(Participant.active).group(:available_on).count
   end
 
-  # Who can make the scheduled date, based on the dates participants gave.
-  # There is no RSVP yet, so this is "said they're free that day", not "confirmed".
-  # Returns { available: [...], unavailable: [...], no_response: [...] }.
+  # Who's coming, from the participants' replies to the final plan (RSVP).
+  # Returns { going: [...], maybe: [...], not_going: [...], no_reply: [...] }, names A–Z.
+  # Availabilities are preloaded for the "free that day" hint (Participant#free_on?).
   def attendance
-    date = scheduled_at&.to_date
-    groups = { available: [], unavailable: [], no_response: [] }
+    groups = { going: [], maybe: [], not_going: [], no_reply: [] }
 
     participants.active.includes(:availabilities).order(:name).each do |participant|
-      dates = participant.availabilities.map(&:available_on)
-
-      if dates.include?(date)
-        groups[:available] << participant
-      elsif participant.submitted? || dates.any?
-        groups[:unavailable] << participant
-      else
-        groups[:no_response] << participant
-      end
+      groups[participant.rsvp&.to_sym || :no_reply] << participant
     end
 
     groups
@@ -85,11 +88,9 @@ class Event < ApplicationRecord
   def valid_selected_activity
     return if selected_activity_id.blank?
 
-    if selected_activity.nil? || selected_activity.event_id != id
-      errors.add(:selected_activity_id, "must belong to this event")
-    elsif !selected_activity.published?
-      errors.add(:selected_activity_id, "must be published")
-    end
+    return unless selected_activity.nil? || selected_activity.event_id != id
+
+    errors.add(:selected_activity_id, "must belong to this event")
   end
 
   def scheduled_date_within_range
@@ -98,5 +99,11 @@ class Event < ApplicationRecord
     return if scheduled_at.to_date.between?(earliest_date, latest_date)
 
     errors.add(:scheduled_at, "must be within the planning period")
+  end
+
+  def scheduled_at_not_in_the_past
+    return if scheduled_at.blank? || scheduled_at >= Time.current
+
+    errors.add(:scheduled_at, "can't be in the past")
   end
 end

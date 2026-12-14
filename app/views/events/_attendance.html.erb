@@ -1,17 +1,20 @@
-<%# Who's coming to a finalized event, based on availability on the scheduled date.
+<%# Who's coming to a finalized event: the participants' replies (RSVP).
+    People who haven't replied but said they're free that day get a hint.
     Shown to the organizer (events/show) and to guests (guests/participants/show,
     guests/sessions/show). Names only: budgets and preferences stay private. Locals: event %>
 <% attendance = event.attendance %>
+<% plan_day = event.scheduled_at&.to_date %>
 <% groups = [
-     [:available, "Available", "text-bg-primary"],
-     [:unavailable, "Not available", "border text-body-secondary"],
-     [:no_response, "Didn't respond", "border text-body-secondary"]
+     [:going, "Going", "text-bg-primary"],
+     [:maybe, "Maybe", "border text-body-secondary"],
+     [:not_going, "Can't make it", "border text-body-secondary"],
+     [:no_reply, "No reply yet", "border text-body-secondary"]
    ] %>
 
 <section class="card mb-4">
   <div class="card-body p-4">
     <h5 class="card-title">Who's coming</h5>
-    <p class="text-body-secondary small">Based on the dates everyone said they're free.</p>
+    <p class="text-body-secondary small">Replies to the final plan.</p>
 
     <% if attendance.values.all?(&:empty?) %>
       <p class="text-body-secondary mb-0">No participants yet.</p>
@@ -21,7 +24,15 @@
 
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
           <span class="badge <%= badge %>"><%= label %> (<%= attendance[key].size %>)</span>
-          <span class="fw-medium"><%= attendance[key].map(&:name).to_sentence %></span>
+          <span class="fw-medium">
+            <%= safe_join(attendance[key].map do |participant|
+                  if key == :no_reply && participant.free_on?(plan_day)
+                    safe_join([participant.name, " ", tag.span("(free that day)", class: "text-body-secondary fw-normal")])
+                  else
+                    participant.name
+                  end
+                end, ", ") %>
+          </span>
         </div>
       <% end %>
     <% end %>

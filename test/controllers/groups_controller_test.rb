@@ -54,13 +54,13 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the group page shows the plan of a finalized event" do
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
 
     get group_path(@group)
 
-    assert_match "Fri 15 Jan · 19:00 · Bowling · 0 available", response.body
+    assert_match "Fri 15 Jan · 19:00 · Bowling · 0 going", response.body
   end
 
   test "the organizer creates, renames and deletes a group" do

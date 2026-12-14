@@ -90,7 +90,7 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a guest sees the final plan and who's coming once the event is finalized" do
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     post guest_invitation_path(token: @participant.token)
@@ -102,5 +102,63 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", "Who's coming"
     assert_select "a", text: "Edit My Response", count: 0
     assert_select "h3", "Your response"
+  end
+
+  test "a guest replies to the final plan and can change their reply" do
+    finalize_event
+    post guest_invitation_path(token: @participant.token)
+
+    get guests_event_participant_path(@event)
+    assert_select "h5", "Are you coming?"
+
+    patch rsvp_guests_event_participant_path(@event), params: { rsvp: "going" }
+    assert_redirected_to guests_event_participant_path(@event)
+    follow_redirect!
+    assert_match "Thanks! You&#39;re going.", response.body
+    assert_match "Going (1)", response.body
+    assert @participant.reload.rsvp_going?
+
+    patch rsvp_guests_event_participant_path(@event), params: { rsvp: "not_going" }
+    assert @participant.reload.rsvp_not_going?
+  end
+
+  test "a guest who wasn't free that day can still reply going" do
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 12))
+    finalize_event
+    post guest_invitation_path(token: @participant.token)
+
+    patch rsvp_guests_event_participant_path(@event), params: { rsvp: "going" }
+
+    assert @participant.reload.rsvp_going?
+  end
+
+  test "replies are refused before the plan is final, and odd values are ignored" do
+    post guest_invitation_path(token: @participant.token)
+
+    patch rsvp_guests_event_participant_path(@event), params: { rsvp: "going" }
+    assert_redirected_to guests_event_participant_path(@event)
+    assert_equal "You can reply once the plan is final.", flash[:alert]
+
+    finalize_event
+    patch rsvp_guests_event_participant_path(@event), params: { rsvp: "definitely" }
+    assert_equal "Your reply couldn't be saved. Please try again.", flash[:alert]
+    assert_nil @participant.reload.rsvp
+  end
+
+  test "replying needs the guest's own session" do
+    finalize_event
+
+    patch rsvp_guests_event_participant_path(@event), params: { rsvp: "going" }
+
+    assert_redirected_to root_path
+    assert_nil @participant.reload.rsvp
+  end
+
+  private
+
+  def finalize_event
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
   end
 end

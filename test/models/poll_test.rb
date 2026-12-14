@@ -5,7 +5,7 @@ class PollTest < ActiveSupport::TestCase
     event = create_event
     poll = event.polls.build(question: "Which activity?", kind: :activities)
     bowling, karaoke, hike = %w[Bowling Karaoke Hike].map do |title|
-      poll.poll_options.build(activity: event.activities.create!(title: title, published: true))
+      poll.poll_options.build(activity: event.activities.create!(title: title))
     end
     poll.save!
 
@@ -24,7 +24,7 @@ class PollTest < ActiveSupport::TestCase
   test "a new poll needs at least two options" do
     event = create_event
     poll = event.polls.build(question: "Which activity?", kind: :activities)
-    poll.poll_options.build(activity: event.activities.create!(title: "Bowling", published: true))
+    poll.poll_options.build(activity: event.activities.create!(title: "Bowling"))
 
     assert_not poll.save
     assert_includes poll.errors[:base], "Add at least two options"

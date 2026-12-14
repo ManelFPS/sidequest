@@ -4,8 +4,8 @@ class Guests::PollResponsesControllerTest < ActionDispatch::IntegrationTest
   setup do
     travel_to Date.new(2027, 1, 1)
     @event = create_event
-    @bowling = @event.activities.create!(title: "Bowling", published: true)
-    @karaoke = @event.activities.create!(title: "Karaoke", published: true)
+    @bowling = @event.activities.create!(title: "Bowling")
+    @karaoke = @event.activities.create!(title: "Karaoke")
     @poll = @event.polls.build(question: "Which activity?", kind: :activities)
     @bowling_option = @poll.poll_options.build(activity: @bowling)
     @karaoke_option = @poll.poll_options.build(activity: @karaoke)
@@ -76,8 +76,8 @@ class Guests::PollResponsesControllerTest < ActionDispatch::IntegrationTest
 
   test "a guest can't open a poll from another event" do
     other_event = create_event(user: create_organizer(email: "other@example.com"))
-    hike = other_event.activities.create!(title: "Hike", published: true)
-    swim = other_event.activities.create!(title: "Swim", published: true)
+    hike = other_event.activities.create!(title: "Hike")
+    swim = other_event.activities.create!(title: "Swim")
     other_poll = other_event.polls.build(question: "Which?", kind: :activities)
     other_poll.poll_options.build(activity: hike)
     other_poll.poll_options.build(activity: swim)

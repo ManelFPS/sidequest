@@ -18,14 +18,15 @@
             <% if participant.access_revoked? %>
               <span class="badge border text-body-secondary flex-grow-1 text-start">Link revoked</span>
             <% else %>
-              <input type="text" readonly class="form-control form-control-sm"
-                     value="<%= guest_invitation_url(token: participant.token) %>"
-                     onclick="this.select()" aria-label="Invite link for <%= participant.name %>">
+              <%= render "participants/invite_link", participant: participant %>
             <% end %>
 
-            <%= button_to "New link", regenerate_access_event_participant_path(event, participant),
+            <%= button_to regenerate_access_event_participant_path(event, participant),
                           method: :patch, class: "btn btn-sm btn-link link-secondary text-decoration-none text-nowrap",
-                          form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } %>
+                          title: "New link", aria: { label: "New link for #{participant.name}" },
+                          form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } do %>
+              <%= render "shared/icons/refresh" %>
+            <% end %>
           </div>
         <% end %>
       </div>

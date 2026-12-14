@@ -1,0 +1,5 @@
+<%# The question of one poll on the new poll page. Locals: scope, poll %>
+<div class="mb-3">
+  <%= label_tag "#{scope}_question", "Question", class: "form-label" %>
+  <%= text_field_tag "#{scope}[question]", poll.question, id: "#{scope}_question", class: "form-control" %>
+</div>

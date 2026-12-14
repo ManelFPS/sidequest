@@ -67,7 +67,11 @@
         <%= ai_message.created_at.utc.strftime("%H:%M") %>
       </time>
       <% if ai_message.role == "assistant" %>
-        <button type="button" class="chat-message__copy" data-action="chat#copy">Copy</button>
+        <button type="button" class="chat-message__copy" data-action="chat#copy"
+                title="Copy" aria-label="Copy message">
+          <span data-copy-icon="idle"><%= render "shared/icons/copy" %></span>
+          <span data-copy-icon="done" hidden><%= render "shared/icons/check" %></span>
+        </button>
       <% end %>
     </div>
   </div>

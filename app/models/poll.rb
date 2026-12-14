@@ -4,7 +4,7 @@ class Poll < ApplicationRecord
   has_many :poll_options, dependent: :destroy
   has_many :poll_responses, dependent: :destroy
 
-  # What participants vote on: published activities, or dates/times.
+  # What participants vote on: the event's activity ideas, or dates/times.
   enum :kind, {
     activities: 0,
     dates: 1

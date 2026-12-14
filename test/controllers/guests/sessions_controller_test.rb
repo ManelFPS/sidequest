@@ -76,6 +76,8 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Bowling", response.body
     assert_select "h5", "Who's coming"
+    assert_select "form[action=?] button", guest_invitation_path(token: @participant.token),
+                  text: "Reply: are you coming?"
     assert_nil session[:guest_participant_token]
   end
 
@@ -92,7 +94,7 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
   private
 
   def finalize_event
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
   end

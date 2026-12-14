@@ -2,6 +2,8 @@
 <div class="container py-4">
   <%= link_to "← My groups", groups_path, class: "link-secondary text-decoration-none small" %>
 
+  <%= group_image_tag @group, class: "group-picture group-picture--banner mt-3" %>
+
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-2 mb-4">
     <div>
       <h1 class="mb-1"><%= @group.name %></h1>
@@ -10,7 +12,10 @@
       </p>
     </div>
     <div class="d-flex gap-2">
-      <%= link_to "Edit group", edit_group_path(@group), class: "btn btn-outline-secondary" %>
+      <%= link_to edit_group_path(@group), class: "btn btn-outline-secondary",
+                  title: "Edit group", aria: { label: "Edit group" } do %>
+        <%= render "shared/icons/pencil" %>
+      <% end %>
       <%= link_to "New event", new_group_event_path(@group), class: "btn btn-primary" %>
     </div>
   </div>

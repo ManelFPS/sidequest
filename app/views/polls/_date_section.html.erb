@@ -1,0 +1,38 @@
+<%# Date poll options: tap days on the calendar, then give each picked day a time.
+    Sends scope[days] = "yyyy-mm-dd, yyyy-mm-dd" and scope[times][yyyy-mm-dd] = "19:00".
+    Locals: scope, poll, days (Dates), times ({ Date => "HH:MM" }) %>
+<% window = @event.selectable_dates %>
+
+<% if window.none? %>
+  <p class="small text-body-secondary mb-0">The planning window is over, so there are no days left to poll.</p>
+<% else %>
+  <%= render "polls/question_field", scope: scope, poll: poll %>
+
+  <div data-controller="poll-times" data-poll-times-scope-value="<%= scope %>">
+    <p class="small text-body-secondary mb-2">
+      Tap the days to offer (<%= window.first.strftime("%d %b") %> – <%= window.last.strftime("%d %b %Y") %>),
+      then set a time for each.
+    </p>
+
+    <%= text_field_tag "#{scope}[days]", days.map(&:iso8601).join(", "),
+                       id: "#{scope}_days", class: "form-control",
+                       aria: { label: "Days" },
+                       data: {
+                         controller: "datepicker",
+                         datepicker_multiple_value: true,
+                         datepicker_min_value: window.first.iso8601,
+                         datepicker_max_value: window.last.iso8601,
+                         action: "change->poll-times#sync"
+                       } %>
+
+    <div class="d-flex flex-column gap-2 mt-3" data-poll-times-target="list">
+      <% days.each do |day| %>
+        <%= render "polls/time_row", scope: scope, day: day, time: times[day] %>
+      <% end %>
+    </div>
+
+    <template data-poll-times-target="template">
+      <%= render "polls/time_row", scope: scope, day: nil, time: nil %>
+    </template>
+  </div>
+<% end %>

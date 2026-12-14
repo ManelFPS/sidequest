@@ -8,19 +8,16 @@ Rails.application.routes.draw do
   # Developer 1 — Groups and organizer dashboard
   resources :groups, only: %i[index show new create edit update destroy] do
     resources :events, only: %i[new create]
+    resource :photo, only: :show, controller: "group_photos"
   end
 
   resources :events, only: %i[show edit update destroy] do
     member do
       patch :finalize
+      patch :reopen # undo finalize (organizer only)
     end
 
-    resources :activities, only: %i[new create edit update destroy] do
-      member do
-        patch :publish
-        patch :unpublish
-      end
-    end
+    resources :activities, only: %i[new create edit update destroy]
 
     resources :polls, only: %i[new create destroy]
 
@@ -50,7 +47,9 @@ Rails.application.routes.draw do
     resource :session, only: :destroy
 
     resources :events, only: [] do
-      resource :participant, only: %i[show edit update]
+      resource :participant, only: %i[show edit update] do
+        patch :rsvp # Going / Maybe / Can't make it, once the plan is final
+      end
 
       # A guest's ballot for one poll: /guests/events/:event_id/polls/:poll_id/response
       resources :polls, only: [] do

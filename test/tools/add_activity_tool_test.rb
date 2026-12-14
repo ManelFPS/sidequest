@@ -11,14 +11,12 @@ class AddActivityToolTest < ActiveSupport::TestCase
                   price: 12, reasoning: "Fits the budget")
   end
 
-  test "adds an unpublished AI activity" do
+  test "adds an AI activity" do
     assert_difference -> { @event.activities.count }, 1 do
       assert add[:success]
     end
 
-    activity = @event.activities.last
-    assert activity.ai?
-    assert_not activity.published?
+    assert @event.activities.last.ai?
   end
 
   test "refuses on a finalized event" do

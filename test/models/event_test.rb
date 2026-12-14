@@ -1,25 +1,21 @@
 require "test_helper"
 
 class EventTest < ActiveSupport::TestCase
-  test "attendance groups participants by availability on the scheduled date" do
+  test "attendance groups active participants by their reply to the final plan" do
     travel_to Date.new(2027, 1, 1)
-    event = create_event
-    event.scheduled_at = Time.zone.local(2027, 1, 15, 19)
-
-    free = event.participants.create!(name: "Ana", submitted_at: Time.current)
-    free.availabilities.create!(available_on: Date.new(2027, 1, 15))
-    busy = event.participants.create!(name: "Ben", submitted_at: Time.current)
-    busy.availabilities.create!(available_on: Date.new(2027, 1, 12))
-    answered_no_dates = event.participants.create!(name: "Cy", submitted_at: Time.current)
-    silent = event.participants.create!(name: "Dee")
-    revoked = event.participants.create!(name: "Eve", access_revoked_at: Time.current)
-    revoked.availabilities.create!(available_on: Date.new(2027, 1, 15))
+    event = finalized_event
+    ana, ben, cy, dee = %w[Ana Ben Cy Dee].map { |name| event.participants.create!(name: name) }
+    ana.update!(rsvp: :going)
+    ben.update!(rsvp: :maybe)
+    cy.update!(rsvp: :not_going)
+    event.participants.create!(name: "Eve", access_revoked_at: Time.current).update!(rsvp: :going)
 
     attendance = event.attendance
 
-    assert_equal [free], attendance[:available]
-    assert_equal [busy, answered_no_dates], attendance[:unavailable]
-    assert_equal [silent], attendance[:no_response]
+    assert_equal [ana], attendance[:going]
+    assert_equal [ben], attendance[:maybe]
+    assert_equal [cy], attendance[:not_going]
+    assert_equal [dee], attendance[:no_reply]
   end
 
   test "selectable dates are the planning window, starting today once it has begun" do
@@ -43,5 +39,53 @@ class EventTest < ActiveSupport::TestCase
     revoked.availabilities.create!(available_on: Date.new(2027, 1, 15))
 
     assert_equal({ Date.new(2027, 1, 15) => 2, Date.new(2027, 1, 12) => 1 }, event.free_counts)
+  end
+
+  test "reopening clears only the RSVP replies and reopens voting with every vote kept" do
+    travel_to Date.new(2027, 1, 1)
+    event = create_event
+    ana = event.participants.create!(name: "Ana")
+    bowling = event.activities.create!(title: "Bowling")
+    karaoke = event.activities.create!(title: "Karaoke")
+    poll = event.polls.build(question: "Which?", kind: :activities)
+    options = [bowling, karaoke].map { |activity| poll.poll_options.build(activity: activity) }
+    poll.save!
+    poll.poll_responses.create!(participant: ana, poll_choices_attributes: [{ poll_option_id: options.first.id, rank: 1 }])
+    event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    ana.update!(rsvp: :going)
+
+    event.reopen!
+
+    assert event.reload.collecting?
+    assert_nil ana.reload.rsvp
+    assert_equal bowling, event.selected_activity
+    assert_equal Time.zone.local(2027, 1, 15, 19), event.scheduled_at
+    assert_equal 1, poll.poll_responses.count
+    assert poll.reload.open?
+  end
+
+  test "finalizing refuses a time in the past, but a finalized event stays savable once its day has passed" do
+    travel_to Time.zone.local(2027, 1, 12, 18)
+    event = create_event
+    bowling = event.activities.create!(title: "Bowling")
+
+    refute event.update(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 12, 10))
+    assert_includes event.errors[:scheduled_at], "can't be in the past"
+
+    assert event.update(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 12, 20))
+
+    travel_to Time.zone.local(2027, 1, 20)
+    assert event.update(name: "Bowling night")
+  end
+
+  private
+
+  # Skips the final-plan validations, like the controller tests do.
+  def finalized_event
+    event = create_event
+    activity = event.activities.create!(title: "Bowling")
+    event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                         scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    event
   end
 end

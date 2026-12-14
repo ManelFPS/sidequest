@@ -1,4 +1,4 @@
-<%# Publish, delete, add participant… redirect back here: update only what changed
+<%# Delete, add participant… redirect back here: update only what changed
     and keep the scroll position instead of jumping to the top. %>
 <% content_for :head do %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
@@ -21,7 +21,10 @@
     </div>
 
     <% unless @event.final_plan? %>
-      <%= link_to "Edit event", edit_event_path(@event), class: "btn btn-outline-secondary" %>
+      <%= link_to edit_event_path(@event), class: "btn btn-outline-secondary",
+                  title: "Edit event", aria: { label: "Edit event" } do %>
+        <%= render "shared/icons/pencil" %>
+      <% end %>
     <% end %>
   </div>
 
@@ -30,8 +33,20 @@
         The cards carry their own bottom margin (they're shared with the guest pages). %>
     <%= render "events/finalized_plan", event: @event %>
 
+    <% if @event.finalized? %>
+      <%= button_to "Undo finalize", reopen_event_path(@event),
+                    method: :patch,
+                    class: "btn btn-sm btn-outline-secondary mb-4",
+                    form: { data: { turbo_confirm: "Reopen this event? Voting reopens and everyone's Going / Maybe / Can't replies are cleared. You can finalize again afterwards." } } %>
+    <% end %>
+
     <div class="row g-4 align-items-start">
       <div class="col-lg-6">
+        <%# An organizer who joined in replies (RSVP) on the same guest page as everyone else. %>
+        <% if @event.finalized? && @event.participants.exists?(user: current_user) %>
+          <%= button_to "My reply: am I coming?", join_event_participants_path(@event),
+                        class: "btn btn-sm btn-outline-secondary mb-3" %>
+        <% end %>
         <%= render "events/attendance", event: @event %>
       </div>
       <div class="col-lg-6">

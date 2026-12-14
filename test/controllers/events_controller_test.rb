@@ -18,6 +18,25 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_match "0 of 1 responded", response.body
     assert_match "Sam", response.body
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
+    assert_select "[data-controller=clipboard] button[data-action=?]", "clipboard#copy"
+  end
+
+  test "the organizer can send an invite link by WhatsApp or email" do
+    @event.update_columns(name: "Fish & Chips")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    link = guest_invitation_url(token: @participant.token)
+    message = "Hi Sam, you're invited to Fish & Chips! Share your dates and preferences here:"
+
+    whatsapp = URI(css_select("a[href^='https://wa.me/']").first["href"])
+    assert_equal "#{message}\n#{link}", URI.decode_www_form(whatsapp.query).to_h["text"]
+
+    email = css_select("a[href^='mailto:']").first["href"]
+    fields = URI.decode_www_form(email.delete_prefix("mailto:?")).to_h
+    assert_equal "Invitation: Fish & Chips", fields["subject"]
+    assert_equal "#{message}\r\n#{link}", fields["body"]
   end
 
   test "the dashboard shows SideKick and the best days in the planning window" do
@@ -30,6 +49,102 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?][method=post]", event_ai_chat_path(@event)
     assert_select "h5", "Planning window"
     assert_match "1 of 1 free", response.body
+  end
+
+  test "date poll results show only the ranking, not how many are free" do
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 12))
+    poll = @event.polls.build(question: "Which day?", kind: :dates)
+    poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 12, 19))
+    poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 15, 19))
+    poll.save!
+    sign_in @organizer
+
+    get event_path(@event)
+
+    # The planning window card still shows "1 of 1 free"; the poll results don't.
+    assert_select "span.fw-medium", text: "Tue 12 Jan 2027, 19:00"
+    assert_select "span.fw-medium", text: /free/, count: 0
+  end
+
+  test "who's coming shows replies, and a hint for people who haven't replied but are free" do
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 15))
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    @event.participants.create!(name: "Ana").update!(rsvp: :going)
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_match "Going (1)", response.body
+    assert_match "No reply yet (1)", response.body
+    assert_select "span", text: "(free that day)", count: 1
+    # The organizer didn't join in, so there's no "My reply" button.
+    assert_select "form[action=?]", join_event_participants_path(@event), count: 0
+  end
+
+  test "the organizer undoes finalize, keeps the plan prefilled and can finalize again" do
+    bowling = @event.activities.create!(title: "Bowling")
+    @event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    @participant.update!(rsvp: :going)
+    sign_in @organizer
+
+    get event_path(@event)
+    assert_select "form[action=?] button", reopen_event_path(@event), text: "Undo finalize"
+
+    patch reopen_event_path(@event)
+    assert_redirected_to event_path(@event)
+    assert @event.reload.collecting?
+    assert_nil @participant.reload.rsvp
+
+    follow_redirect!
+    assert_select "form[action=?] button", reopen_event_path(@event), count: 0
+    assert_select "select[name='event[selected_activity_id]'] option[selected][value=?]", bowling.id.to_s
+    assert_select "input[name='event[scheduled_at]'][value='2027-01-15T19:00']"
+
+    patch finalize_event_path(@event), params: { event: {
+      selected_activity_id: bowling.id, scheduled_at: "2027-01-16T20:00"
+    } }
+    assert @event.reload.finalized?
+    assert_equal Time.zone.local(2027, 1, 16, 20), @event.scheduled_at
+  end
+
+  test "only the organizer can undo finalize, and only on a finalized event" do
+    bowling = @event.activities.create!(title: "Bowling")
+
+    sign_in @organizer
+    patch reopen_event_path(@event)
+    assert_equal "Only a finalized event can be reopened.", flash[:alert]
+
+    @event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    sign_in create_organizer(email: "other@example.com")
+    patch reopen_event_path(@event)
+    assert_response :not_found
+
+    sign_out :user
+    patch reopen_event_path(@event)
+    assert_redirected_to new_user_session_path
+    assert @event.reload.finalized?
+  end
+
+  test "the finalize date field can't go before now or past the planning window" do
+    travel_to Time.zone.local(2027, 1, 12, 18, 30)
+    @event.activities.create!(title: "Bowling")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "input[name='event[scheduled_at]'][data-controller='datepicker']" \
+                  "[data-datepicker-time-value='true']" \
+                  "[data-datepicker-min-value='2027-01-12T18:30'][data-datepicker-max-value='2027-01-20T23:59']"
+  end
+
+  test "the dashboard has one New poll button" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "a[href=?]", new_event_poll_path(@event), text: "New poll", count: 1
   end
 
   test "the sidebar links to SideKick only once the chat exists" do
@@ -45,7 +160,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
   test "the sidebar hides SideKick on a finalized event" do
     AiChat.create!(event: @event)
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     sign_in @organizer
@@ -91,7 +206,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a finalized event shows the plan instead of the participants panel" do
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     sign_in @organizer
@@ -106,13 +221,14 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", text: "Polls", count: 0 # no polls, voting closed: no empty panel
     assert_select "h5", text: "Participants", count: 0
     assert_select "h5", "Who's coming"
-    assert_match "Didn&#39;t respond (1)", response.body
+    assert_match "No reply yet (1)", response.body
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
+    assert_select "[data-controller=clipboard] button[data-action=?]", "clipboard#copy"
     assert_select "form[action=?]", regenerate_access_event_participant_path(@event, @participant)
   end
 
   test "the organizer deletes a finalized event and everything in it" do
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     sign_in @organizer
@@ -142,7 +258,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".alert[data-controller=auto-dismiss]", text: /Event updated successfully/
 
-    activity = @event.activities.create!(title: "Bowling", published: true)
+    activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     get edit_event_path(@event)
