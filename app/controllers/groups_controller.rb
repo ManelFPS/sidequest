@@ -2,7 +2,7 @@ class GroupsController < ApplicationController
   before_action :set_group, only: %i[show edit update destroy]
 
   def index
-    @groups = current_user.groups.includes(:events).order(:name)
+    @groups = current_user.groups.includes(:events, :photo).order(:name)
   end
 
   def show
@@ -48,6 +48,9 @@ class GroupsController < ApplicationController
   end
 
   def group_params
-    params.require(:group).permit(:name)
+    attributes = params.require(:group).permit(:name, :picture, :photo_upload)
+    # Choosing a ready-made picture removes the uploaded photo.
+    attributes[:remove_photo] = attributes[:picture].present? && attributes[:photo_upload].blank?
+    attributes
   end
 end
