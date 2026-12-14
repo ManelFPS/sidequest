@@ -23,7 +23,7 @@
 
     <% if @event&.persisted? %>
       <div class="sidebar-section">This event</div>
-      <%= sidebar_link "Dashboard", event_path(@event), icon: "calendar" %>
+      <%= sidebar_link "Overview", event_path(@event), icon: "calendar" %>
       <%# A link is a GET, which must not create the chat: until it exists, the
           "Ask SideKick" button on the dashboard (a POST) is the way in.
           Finalized events have no chat page. %>
@@ -45,9 +45,11 @@
     <%= image_tag sidebar_avatar, alt: "", class: "sidebar-avatar",
                   id: "sidebar-avatar", data: { turbo_permanent: true } %>
     <div class="min-w-0">
-      <div class="sidebar-user-name text-truncate"><%= display_name %></div>
+      <div class="sidebar-user-name text-truncate">
+        <%= link_to display_name, edit_user_registration_path, class: "link-light text-decoration-none" %>
+      </div>
       <div class="sidebar-user-meta">
-        Organizer ·
+        <%= link_to "Profile", edit_user_registration_path %> ·
         <%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete } %>
       </div>
     </div>

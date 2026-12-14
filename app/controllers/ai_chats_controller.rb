@@ -42,8 +42,7 @@ class AiChatsController < ApplicationController
         location: suggestion["location"],
         price: suggestion["price"],
         reasoning: suggestion["reasoning"],
-        source: :ai,
-        published: true
+        source: :ai
       )
     end
 

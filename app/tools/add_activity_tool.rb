@@ -14,6 +14,11 @@ class AddActivityTool < RubyLLM::Tool
   end
 
   def execute(title:, description:, location:, price:, reasoning:)
+    # Finalized events are locked in the controllers only, and this tool runs in a job.
+    if @event.final_plan?
+      return { error: "This event is finalized; no new activities can be added." }
+    end
+
     # 1. No duplicates
     if @event.activities.where("LOWER(title) = ?", title.downcase).exists?
       return { error: "An activity called '#{title}' already exists for this event." }
@@ -35,8 +40,7 @@ class AddActivityTool < RubyLLM::Tool
       location: location,
       price: price,
       reasoning: reasoning,
-      source: :ai,
-      published: true
+      source: :ai
     )
 
     { success: true, message: "Added '#{activity.title}' (#{activity.price.to_f} € p.p.) to the event." }
