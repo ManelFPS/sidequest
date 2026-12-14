@@ -1,0 +1,16 @@
+// Activity category drawings (ActivitiesHelper#activity_image_tag): idea cards and the final plan.
+.activity-picture {
+  display: block;
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  border-radius: $border-radius;
+}
+
+// Top of the final plan card; Bootstrap's .card-img-top rounds the top corners.
+.activity-picture-banner {
+  display: block;
+  width: 100%;
+  height: clamp(120px, 22vw, 200px);
+  object-fit: cover;
+}

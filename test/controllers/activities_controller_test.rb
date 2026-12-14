@@ -7,13 +7,19 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
 
     get new_event_activity_path(event)
     assert_response :success
+    assert_select "select[name='activity[category]'] option[value=music]", text: "Music & concerts"
 
     assert_difference -> { event.activities.count }, 1 do
-      post event_activities_path(event), params: { activity: { title: "Karaoke", price: "0" } }
+      post event_activities_path(event), params: { activity: { title: "Karaoke", price: "0", category: "music" } }
     end
 
     assert_redirected_to event_path(event)
-    assert event.activities.find_by!(title: "Karaoke").manual?
+    karaoke = event.activities.find_by!(title: "Karaoke")
+    assert karaoke.manual?
+    assert_equal "music", karaoke.category
+
+    follow_redirect!
+    assert_select "img.activity-picture[src*='music']"
   end
 
   # No publish step: a new idea can go straight into a poll and become the plan.

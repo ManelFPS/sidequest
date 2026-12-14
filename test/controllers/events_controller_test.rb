@@ -76,6 +76,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get event_path(@event)
 
+    # The plan card shows the activity's picture ("other" = the friends drawing).
+    assert_select "img.activity-picture-banner[src*='friends']"
     assert_match "Going (1)", response.body
     assert_match "No reply yet (1)", response.body
     assert_select "span", text: "(free that day)", count: 1

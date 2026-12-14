@@ -2,6 +2,12 @@
 <%= simple_form_for [@event, @activity] do |f| %>
   <%= f.input :title, label: "Activity name", placeholder: "e.g. Bowling, a picnic, an escape room" %>
 
+  <%= f.input :category,
+              label: "Kind of activity",
+              collection: activity_category_options,
+              include_blank: false,
+              hint: "Picks the picture on the activity card." %>
+
   <%= f.input :description,
               label: "Description (optional)",
               as: :text,

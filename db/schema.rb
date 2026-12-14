@@ -24,6 +24,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_160000) do
     t.integer "source", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "category", default: "other", null: false
     t.index ["event_id"], name: "index_activities_on_event_id"
   end
 
