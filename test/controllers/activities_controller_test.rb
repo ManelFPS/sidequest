@@ -26,8 +26,8 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     bowling, karaoke = event.activities.order(:title).to_a
 
     assert_difference -> { event.polls.count }, 1 do
-      post event_polls_path(event), params: { poll: {
-        question: "Which activity?", kind: "activities", activity_ids: [bowling.id, karaoke.id]
+      post event_polls_path(event), params: { activity_poll: {
+        question: "Which activity?", activity_ids: [bowling.id, karaoke.id]
       } }
     end
 
