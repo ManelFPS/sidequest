@@ -154,6 +154,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get event_path(@event)
     assert_select "aside.sidebar a[href=?]", event_path(@event), text: /Overview/
+    assert_select "aside.sidebar .sidebar-section-title", text: @event.name
     assert_select "aside.sidebar a[href=?]", event_ai_chat_path(@event), count: 0
 
     AiChat.create!(event: @event)
