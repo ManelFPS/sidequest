@@ -125,9 +125,16 @@ export default class extends Controller {
     const button = event.currentTarget
     const bubble = button.closest(".chat-message").querySelector(".chat-message__bubble")
     navigator.clipboard.writeText(bubble.innerText.trim()).then(() => {
-      button.textContent = "Copied ✓"
-      setTimeout(() => { button.textContent = "Copy" }, 1500)
+      this.showCopied(button, true)
+      setTimeout(() => this.showCopied(button, false), 1500)
     })
+  }
+
+  // Swaps the copy icon for a check while the message counts as just copied.
+  showCopied(button, copied) {
+    button.querySelector("[data-copy-icon=idle]").hidden = copied
+    button.querySelector("[data-copy-icon=done]").hidden = !copied
+    button.setAttribute("aria-label", copied ? "Message copied" : "Copy message")
   }
 
   scrollToBottom(smooth = true) {

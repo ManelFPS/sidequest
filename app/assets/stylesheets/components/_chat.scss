@@ -175,6 +175,7 @@
   opacity: 0;
   transition: opacity .15s;
   &:hover { color: var(--sk-accent); }
+  svg { display: block; width: 14px; height: 14px; }
 }
 .chat-message:hover .chat-message__copy { opacity: 1; }
 
