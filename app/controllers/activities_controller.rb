@@ -62,7 +62,8 @@ class ActivitiesController < ApplicationController
       :title,
       :description,
       :location,
-      :price
+      :price,
+      :category
     )
   end
 
