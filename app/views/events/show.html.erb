@@ -33,6 +33,13 @@
         The cards carry their own bottom margin (they're shared with the guest pages). %>
     <%= render "events/finalized_plan", event: @event %>
 
+    <% if @event.finalized? %>
+      <%= button_to "Undo finalize", reopen_event_path(@event),
+                    method: :patch,
+                    class: "btn btn-sm btn-outline-secondary mb-4",
+                    form: { data: { turbo_confirm: "Reopen this event? Voting reopens and everyone's Going / Maybe / Can't replies are cleared. You can finalize again afterwards." } } %>
+    <% end %>
+
     <div class="row g-4 align-items-start">
       <div class="col-lg-6">
         <%# An organizer who joined in replies (RSVP) on the same guest page as everyone else. %>

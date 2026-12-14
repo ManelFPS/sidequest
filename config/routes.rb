@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   resources :events, only: %i[show edit update destroy] do
     member do
       patch :finalize
+      patch :reopen # undo finalize (organizer only)
     end
 
     resources :activities, only: %i[new create edit update destroy]

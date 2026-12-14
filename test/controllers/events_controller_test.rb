@@ -83,6 +83,59 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", join_event_participants_path(@event), count: 0
   end
 
+  test "the organizer undoes finalize, keeps the plan prefilled and can finalize again" do
+    bowling = @event.activities.create!(title: "Bowling")
+    @event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    @participant.update!(rsvp: :going)
+    sign_in @organizer
+
+    get event_path(@event)
+    assert_select "form[action=?] button", reopen_event_path(@event), text: "Undo finalize"
+
+    patch reopen_event_path(@event)
+    assert_redirected_to event_path(@event)
+    assert @event.reload.collecting?
+    assert_nil @participant.reload.rsvp
+
+    follow_redirect!
+    assert_select "form[action=?] button", reopen_event_path(@event), count: 0
+    assert_select "select[name='event[selected_activity_id]'] option[selected][value=?]", bowling.id.to_s
+
+    patch finalize_event_path(@event), params: { event: {
+      selected_activity_id: bowling.id, scheduled_at: "2027-01-16T20:00"
+    } }
+    assert @event.reload.finalized?
+    assert_equal Time.zone.local(2027, 1, 16, 20), @event.scheduled_at
+  end
+
+  test "only the organizer can undo finalize, and only on a finalized event" do
+    bowling = @event.activities.create!(title: "Bowling")
+
+    sign_in @organizer
+    patch reopen_event_path(@event)
+    assert_equal "Only a finalized event can be reopened.", flash[:alert]
+
+    @event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    sign_in create_organizer(email: "other@example.com")
+    patch reopen_event_path(@event)
+    assert_response :not_found
+
+    sign_out :user
+    patch reopen_event_path(@event)
+    assert_redirected_to new_user_session_path
+    assert @event.reload.finalized?
+  end
+
+  test "the finalize date field can't go before now or past the planning window" do
+    travel_to Time.zone.local(2027, 1, 12, 18, 30)
+    @event.activities.create!(title: "Bowling")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "input[name='event[scheduled_at]'][min='2027-01-12T18:30:00'][max='2027-01-20T23:59:00']"
+  end
+
   test "the dashboard has one New poll button" do
     sign_in @organizer
 
