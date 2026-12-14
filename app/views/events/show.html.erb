@@ -21,7 +21,10 @@
     </div>
 
     <% unless @event.final_plan? %>
-      <%= link_to "Edit event", edit_event_path(@event), class: "btn btn-outline-secondary" %>
+      <%= link_to edit_event_path(@event), class: "btn btn-outline-secondary",
+                  title: "Edit event", aria: { label: "Edit event" } do %>
+        <%= render "shared/icons/pencil" %>
+      <% end %>
     <% end %>
   </div>
 
