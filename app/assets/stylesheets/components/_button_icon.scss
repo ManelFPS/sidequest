@@ -1,0 +1,5 @@
+// Line icons (shared/icons) inside buttons: lift them to the middle of the text line.
+.btn > svg,
+.btn > span > svg {
+  vertical-align: -.125em;
+}
