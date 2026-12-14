@@ -18,9 +18,25 @@
     </div>
   </div>
 
+  <section class="card mb-4">
+    <div class="card-body p-4">
+      <h5 class="card-title mb-3">Upcoming events</h5>
+
+      <% if @upcoming_events.any? %>
+        <div class="d-flex flex-column gap-3">
+          <% @upcoming_events.each do |event| %>
+            <%= render "groups/event_row", event: event %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-body-secondary mb-0">No upcoming events yet.</p>
+      <% end %>
+    </div>
+  </section>
+
   <section class="card">
     <div class="card-body p-4">
-      <h5 class="card-title mb-3">Events</h5>
+      <h5 class="card-title mb-3">All events</h5>
 
       <% if @events.any? %>
         <div class="d-flex flex-column gap-3">
