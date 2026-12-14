@@ -51,6 +51,21 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_match "1 of 1 free", response.body
   end
 
+  test "date poll results show only the ranking, not how many are free" do
+    @participant.availabilities.create!(available_on: Date.new(2027, 1, 12))
+    poll = @event.polls.build(question: "Which day?", kind: :dates)
+    poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 12, 19))
+    poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 15, 19))
+    poll.save!
+    sign_in @organizer
+
+    get event_path(@event)
+
+    # The planning window card still shows "1 of 1 free"; the poll results don't.
+    assert_select "span.fw-medium", text: "Tue 12 Jan 2027, 19:00"
+    assert_select "span.fw-medium", text: /free/, count: 0
+  end
+
   test "the sidebar links to SideKick only once the chat exists" do
     sign_in @organizer
 
