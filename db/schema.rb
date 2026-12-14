@@ -40,6 +40,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_150001) do
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "suggestions", default: [], null: false
     t.index ["ai_chat_id"], name: "index_ai_messages_on_ai_chat_id"
   end
 

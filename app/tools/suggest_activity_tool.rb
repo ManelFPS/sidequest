@@ -1,0 +1,70 @@
+class SuggestActivityTool < RubyLLM::Tool
+  description "Shows ONE activity to the user as a card. " \
+              "Use it for EVERY activity you mention: new ideas, earlier suggestions " \
+              "and activities already in the event. New ones get an 'Add' button, " \
+              "activities already in the event are shown as added. " \
+              "This does NOT add anything – the user decides with the button."
+
+  parameter :title,       description: "Short, concrete name of ONE activity, ideally with the venue, " \
+                                       "e.g. 'Bowling at Strike Lanes'. For activities already in the event, " \
+                                       "use exactly their title from the list."
+  parameter :description, description: "One or two sentences describing the activity"
+  parameter :location,    description: "Where the activity takes place (venue and/or city)"
+  parameter :price,       type: :number, description: "Estimated price per person in euros"
+  parameter :reasoning,   description: "Why this activity fits the group's preferences, budgets and availabilities"
+
+  attr_reader :suggestions
+
+  def initialize(event)
+    @event = event
+    @suggestions = []
+  end
+
+  def execute(title:, description:, location:, price:, reasoning:)
+    key = title.downcase
+
+    # No duplicate cards within one answer
+    if @suggestions.any? { |s| s["title"].downcase == key }
+      return { error: "'#{title}' is already shown as a card in this answer." }
+    end
+
+    # Already in the event → show it as "added", using the real data
+    existing = @event.activities.find_by("LOWER(title) = ?", key)
+    if existing
+      @suggestions << card(
+        existing.title,
+        existing.description.presence || description,
+        existing.location.presence || location,
+        existing.price || price,
+        reasoning,
+        added: true
+      )
+      return { success: true, message: "Shown '#{existing.title}' as a card. It is already in the event." }
+    end
+
+    # New activities must fit the group's minimum budget
+    min_budget = @event.participants.map(&:budget).compact.min
+    if min_budget && price.to_f > min_budget
+      return {
+        error: "'#{title}' costs #{price.to_f} € per person, which is above the group's " \
+               "minimum budget of #{min_budget.to_f} €. Suggest a cheaper option instead."
+      }
+    end
+
+    @suggestions << card(title, description, location, price, reasoning, added: false)
+    { success: true, message: "Shown '#{title}' to the user as a card with an Add button." }
+  end
+
+  private
+
+  def card(title, description, location, price, reasoning, added:)
+    {
+      "title" => title,
+      "description" => description,
+      "location" => location,
+      "price" => price.to_f,
+      "reasoning" => reasoning,
+      "added" => added
+    }
+  end
+end

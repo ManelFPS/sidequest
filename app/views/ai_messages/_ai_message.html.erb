@@ -7,14 +7,60 @@
   <% end %>
 
   <div class="chat-message__content">
-    <div class="chat-message__bubble">
-      <% if ai_message.role == "assistant" %>
+    <div class="chat-message__bubble <%= 'chat-message__bubble--cards' if ai_message.suggestions.present? %>">
+      <% if ai_message.suggestions.present? %>
+        <%# Cards only – the text would just repeat them %>
+        <div class="chat-suggestions">
+          <% ai_message.suggestions.each_with_index do |suggestion, index| %>
+            <div class="chat-suggestion">
+              <div class="chat-suggestion__info">
+                <%= link_to activity_maps_url(suggestion["title"], suggestion["location"]),
+                            target: "_blank", rel: "noopener",
+                            class: "chat-suggestion__title",
+                            title: "Show on Google Maps" do %>
+                  <%= suggestion["title"] %> <span class="chat-suggestion__arrow">↗</span>
+                <% end %>
+                <span>
+                  <% if suggestion["location"].present? %>📍 <%= suggestion["location"] %> · <% end %>
+                  <%= number_to_currency(suggestion["price"], unit: "€", format: "%n\u00A0%u", strip_insignificant_zeros: true) %> p.p.
+                </span>
+                <% if suggestion["description"].present? %>
+                  <p><%= suggestion["description"] %></p>
+                <% end %>
+                <% if suggestion["reasoning"].present? %>
+                  <small>💡 <%= suggestion["reasoning"] %></small>
+                <% end %>
+              </div>
+
+              <% if suggestion["added"] %>
+                <span class="chat-suggestion__icon chat-suggestion__icon--added"
+                      title="Added to activities" aria-label="Added to activities">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                </span>
+              <% else %>
+                <%= button_to add_suggestion_event_ai_chat_path(ai_message.ai_chat.event_id),
+                              params: { message_id: ai_message.id, index: index },
+                              class: "chat-suggestion__icon chat-suggestion__icon--add",
+                              title: "Add to activities",
+                              aria: { label: "Add #{suggestion['title']} to activities" } do %>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14"/><path d="M5 12h14"/>
+                  </svg>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% elsif ai_message.role == "assistant" %>
         <%= render_markdown(ai_message.content) %>
       <% else %>
         <%= simple_format(ai_message.content) %>
       <% end %>
     </div>
-
     <div class="chat-message__meta">
       <time data-controller="local-time"
             datetime="<%= ai_message.created_at.utc.iso8601 %>">
