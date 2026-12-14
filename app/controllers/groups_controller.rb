@@ -3,14 +3,16 @@ class GroupsController < ApplicationController
 
   def index
     @groups = current_user.groups.includes(:events, :photo).order(:name)
+
+    @upcoming_events = current_user.events
+                                   .where("latest_date >= ? OR scheduled_at >= ?", Date.current, Time.current)
+                                   .includes(:group, :participants, :polls, :selected_activity)
+                                   .order(:earliest_date)
   end
 
   def show
     # Loaded up front so each event row doesn't run its own queries.
     @events = @group.events.includes(:participants, :polls, :selected_activity).order(created_at: :desc)
-    @upcoming_events = @events
-                       .where("latest_date >= ? OR scheduled_at >= ?", Date.current, Time.current)
-                       .order(:earliest_date)
   end
 
   def new
