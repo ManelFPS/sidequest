@@ -3,6 +3,7 @@
 <% activity = event.selected_activity %>
 
 <section class="card border-primary mb-4">
+  <%= activity_image_tag activity.category, class: "card-img-top activity-picture-banner" %>
   <div class="card-body p-4">
     <p class="small fw-bold text-primary mb-2">IT'S A PLAN</p>
     <h2 class="mb-2"><%= activity.title %></h2>

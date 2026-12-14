@@ -26,4 +26,11 @@ class ActivityTest < ActiveSupport::TestCase
 
     assert_nothing_raised { event.activities.create!(title: "Bowling") }
   end
+
+  test "the category defaults to other and must be one we have a picture for" do
+    event = create_event
+
+    assert_equal "other", event.activities.create!(title: "Bowling").category
+    assert_not event.activities.new(title: "Bowling", category: "spaceflight").valid?
+  end
 end
