@@ -6,4 +6,10 @@ module ActivitiesHelper
 
     "#{number_to_currency(activity.price, unit: '€', strip_insignificant_zeros: true)} per person"
   end
+
+  # Opens a Google Maps search for the activity – always leads to real results
+  def activity_maps_url(title, location)
+    query = [title, location].compact_blank.join(", ")
+    "https://www.google.com/maps/search/?api=1&query=#{CGI.escape(query)}"
+  end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_105224) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120753) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -41,6 +41,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_105224) do
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "suggestions", default: [], null: false
     t.index ["ai_chat_id"], name: "index_ai_messages_on_ai_chat_id"
   end
 
