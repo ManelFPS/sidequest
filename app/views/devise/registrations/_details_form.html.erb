@@ -1,0 +1,11 @@
+<%# Profile page: name and email. Locals: user %>
+<%= simple_form_for user, as: :user, url: user_registration_path, namespace: "details", html: { method: :put } do |f| %>
+  <%= f.input :name, input_html: { autocomplete: "name" } %>
+  <%= f.input :email, input_html: { autocomplete: "email" } %>
+  <%= f.input :current_password,
+              required: false,
+              hint: "Only needed to change your email",
+              input_html: { autocomplete: "current-password" } %>
+
+  <%= f.button :submit, "Save details", class: "btn btn-primary" %>
+<% end %>

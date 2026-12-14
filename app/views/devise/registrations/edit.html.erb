@@ -1,36 +1,40 @@
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
+<%# The profile page (RegistrationsController). Two forms for the same user: the one that
+    was sent shows its errors, the other one keeps the saved values. %>
+<% password_sent = params[:user]&.key?(:password) %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= f.error_notification %>
+<div class="container py-4">
+  <%= link_to "← My groups", groups_path, class: "link-secondary text-decoration-none small" %>
 
-  <div class="form-inputs">
-    <%= f.input :name, required: true, input_html: { autocomplete: "name" } %>
-    <%= f.input :email, required: true, autofocus: true %>
+  <h1 class="mt-2 mb-4">Your profile</h1>
 
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
-    <% end %>
+  <div class="row">
+    <div class="col-lg-7">
+      <section class="card mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5 card-title mb-3">Your details</h2>
+          <%= render "devise/registrations/details_form", user: password_sent ? current_user : resource %>
+        </div>
+      </section>
 
-    <%= f.input :password,
-                hint: "leave it blank if you don't want to change it",
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :current_password,
-                hint: "we need your current password to confirm your changes",
-                required: true,
-                input_html: { autocomplete: "current-password" } %>
+      <section class="card mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5 card-title mb-3">Password</h2>
+          <%= render "devise/registrations/password_form", user: password_sent ? resource : current_user %>
+        </div>
+      </section>
+
+      <section class="card mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5 card-title mb-1">Delete account</h2>
+          <p class="text-body-secondary mb-2">This also deletes all your groups and events. It can't be undone.</p>
+          <%= button_to user_registration_path,
+                        method: :delete,
+                        class: "btn btn-link link-danger text-decoration-none px-0",
+                        form: { data: { turbo_confirm: "Delete your account with all your groups and events? This can't be undone." } } do %>
+            <%= render "shared/icons/trash" %> Delete my account
+          <% end %>
+        </div>
+      </section>
+    </div>
   </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Update" %>
-  </div>
-<% end %>
-
-<h3>Cancel my account</h3>
-
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
-
-<%= link_to "Back", :back %>
+</div>
