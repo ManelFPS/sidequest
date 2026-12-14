@@ -22,7 +22,7 @@ module ApplicationHelper
 
   def show_sidebar?
     user_signed_in? &&
-      !devise_controller? &&
+      (!devise_controller? || controller_name == "registrations") && # the profile page
       !(controller_name == "pages" && action_name == "home")
   end
 end
