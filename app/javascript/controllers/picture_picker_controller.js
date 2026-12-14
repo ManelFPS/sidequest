@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Group form: shows the chosen picture or photo before saving (groups/_form).
+// Shows the chosen picture or photo before saving: the group form (groups/_form)
+// and the profile photo (avatars/_form).
 // Either a ready-made picture is checked or a photo is used, never both.
 export default class extends Controller {
   static targets = ["preview", "picture", "file", "fileName"]

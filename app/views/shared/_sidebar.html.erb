@@ -42,8 +42,8 @@
   <% display_name = current_user.name.presence || current_user.email.split("@").first.capitalize %>
   <div class="sidebar-user">
     <%# Permanent: Turbo keeps this element between pages, so GIFs don't restart. %>
-    <%= image_tag sidebar_avatar, alt: "", class: "sidebar-avatar",
-                  id: "sidebar-avatar", data: { turbo_permanent: true } %>
+    <%= image_tag avatar_source, alt: "", class: "sidebar-avatar",
+                  id: avatar_dom_id, data: { turbo_permanent: true } %>
     <div class="min-w-0">
       <div class="sidebar-user-name text-truncate">
         <%= link_to display_name, edit_user_registration_path, class: "link-light text-decoration-none" %>
