@@ -10,6 +10,7 @@ class AiReplyJobTest < ActiveJob::TestCase
   test "saves the AI reply as an assistant message" do
     fake_responder = Minitest::Mock.new
     fake_responder.expect(:reply_to, "Try bowling!", [@message])
+    fake_responder.expect(:suggestions, [])
 
     AiChatResponder.stub(:new, fake_responder) do
       AiReplyJob.perform_now(@message)
