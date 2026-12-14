@@ -1,0 +1,32 @@
+// Profile page: each avatar is the label of a visually hidden radio button (avatars/_form).
+.avatar-option {
+  display: block;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &:hover { border-color: var(--sq-border); }
+  .btn-check:checked + & { border-color: var(--bs-link-color); }
+
+  .btn-check:focus-visible + & {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
+  }
+}
+
+.avatar-option__image {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--sq-raised);
+  color: var(--bs-link-color);
+}
+
+.avatar-option__image--large {
+  width: 88px;
+  height: 88px;
+}

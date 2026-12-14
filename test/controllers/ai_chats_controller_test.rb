@@ -28,8 +28,11 @@ class AiChatsControllerTest < ActionDispatch::IntegrationTest
   test "the add button on a suggestion card adds the activity once" do
     chat = AiChat.create!(event: @event)
     card = { "title" => "Picnic in the park", "description" => "Bring snacks", "location" => "Lisbon",
-             "price" => 5.0, "reasoning" => "Cheap and outdoors", "added" => false }
+             "price" => 5.0, "reasoning" => "Cheap and outdoors", "category" => "outdoors", "added" => false }
     message = chat.ai_messages.create!(role: "assistant", content: "Here's an idea:", suggestions: [card])
+
+    get event_ai_chat_path(@event)
+    assert_select "img.chat-suggestion__picture[src*='mountains']"
 
     assert_difference -> { @event.activities.count }, 1 do
       post add_suggestion_event_ai_chat_path(@event), params: { message_id: message.id, index: 0 }
@@ -37,6 +40,7 @@ class AiChatsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert @event.activities.last.ai?
+    assert_equal "outdoors", @event.activities.last.category
     assert message.reload.suggestions.first["added"]
   end
 end

@@ -42,6 +42,7 @@ class AiChatsController < ApplicationController
         location: suggestion["location"],
         price: suggestion["price"],
         reasoning: suggestion["reasoning"],
+        category: Activity.category_for(suggestion["category"]),
         source: :ai
       )
     end

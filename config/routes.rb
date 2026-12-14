@@ -5,6 +5,9 @@ Rails.application.routes.draw do
 
   root "pages#home"
 
+  # The signed-in user's profile photo (the form is on the profile page)
+  resource :avatar, only: %i[show update]
+
   # Developer 1 — Groups and organizer dashboard
   resources :groups, only: %i[index show new create edit update destroy] do
     resources :events, only: %i[new create]

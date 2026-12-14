@@ -1,0 +1,48 @@
+<%# Profile page: upload a photo, pick an avatar or keep the random one (AvatarsController). %>
+<% has_photo = current_user.photo.present? %>
+
+<%= form_with url: avatar_path, method: :patch, multipart: true, data: { controller: "picture-picker" } do |f| %>
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <%= image_tag avatar_source, alt: "Your current profile photo", class: "avatar-option__image avatar-option__image--large",
+                                 data: { picture_picker_target: "preview" } %>
+    <div>
+      <%= f.file_field :photo, accept: UserPhoto::UPLOAD_TYPES.join(","), class: "btn-check",
+                               aria: { describedby: "photo_hint" },
+                               data: { picture_picker_target: "file", action: "picture-picker#choosePhoto" } %>
+      <label for="photo" class="btn btn-outline-primary"><%= render "shared/icons/upload" %> Upload photo</label>
+      <div id="photo_hint" class="small text-body-secondary mt-1">JPG, PNG or WebP, up to 5 MB</div>
+      <div class="small text-break" data-picture-picker-target="fileName"></div>
+    </div>
+  </div>
+
+  <fieldset class="mb-3">
+    <legend class="small text-body-secondary fw-normal mb-2">Or choose an avatar:</legend>
+    <div class="d-flex flex-wrap gap-2">
+      <%# None is checked while the user has their own photo. %>
+      <div>
+        <%= f.radio_button :avatar, "", id: "avatar_random", class: "btn-check",
+                           checked: !has_photo && current_user.avatar.nil?,
+                           data: { picture_picker_target: "picture", action: "picture-picker#choosePicture",
+                                   url: image_path(sidebar_avatar) } %>
+        <label for="avatar_random" class="avatar-option" title="Surprise me: a new one on every refresh">
+          <span class="avatar-option__image"><%= render "shared/icons/sparkle" %></span>
+          <span class="visually-hidden">Surprise me: a new one on every refresh</span>
+        </label>
+      </div>
+      <% ApplicationHelper::AVATAR_IMAGES.each.with_index(1) do |avatar, number| %>
+        <div>
+          <%= f.radio_button :avatar, avatar, id: "avatar_#{number}", class: "btn-check",
+                             checked: !has_photo && current_user.avatar == avatar,
+                             data: { picture_picker_target: "picture", action: "picture-picker#choosePicture",
+                                     url: image_path(avatar) } %>
+          <label for="avatar_<%= number %>" class="avatar-option">
+            <%= image_tag avatar, alt: "Avatar #{number}", class: "avatar-option__image", loading: "lazy" %>
+          </label>
+        </div>
+      <% end %>
+    </div>
+    <p class="small text-body-secondary mt-2 mb-0">✦ Surprise me shows a new avatar on every refresh.</p>
+  </fieldset>
+
+  <%= f.submit "Save photo", class: "btn btn-primary" %>
+<% end %>

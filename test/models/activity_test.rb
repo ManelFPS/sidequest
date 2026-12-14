@@ -33,4 +33,14 @@ class ActivityTest < ActiveSupport::TestCase
     assert_equal "other", event.activities.create!(title: "Bowling").category
     assert_not event.activities.new(title: "Bowling", category: "spaceflight").valid?
   end
+
+  test "every category has a label, a hint for SideKick and a drawing that exists" do
+    Activity::CATEGORIES.each do |key, category|
+      assert category[:label].present?, key
+      assert category[:hint].present?, key
+      assert Rails.root.join("app/assets/images", category[:picture]).exist?, key
+    end
+
+    assert_includes Activity.category_guide, "music: concerts, karaoke"
+  end
 end
