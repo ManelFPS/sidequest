@@ -66,6 +66,14 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "span.fw-medium", text: /free/, count: 0
   end
 
+  test "the dashboard has one New poll button" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "a[href=?]", new_event_poll_path(@event), text: "New poll", count: 1
+  end
+
   test "the sidebar links to SideKick only once the chat exists" do
     sign_in @organizer
 

@@ -2,84 +2,40 @@
   <%= link_to "← #{@event.name}", event_path(@event),
               class: "link-secondary text-decoration-none small" %>
 
-  <h1 class="mt-2 mb-1"><%= @poll.dates? ? "New date poll" : "New activity poll" %></h1>
+  <h1 class="mt-2 mb-1">New poll</h1>
   <p class="text-body-secondary mb-4">
-    <% if @poll.dates? %>
-      Suggest two to four dates and times between
-      <%= @event.selectable_dates.first.strftime("%d %B") %> and <%= @event.selectable_dates.last.strftime("%d %B %Y") %>.
-      Pick from the days most people are free.
-    <% else %>
-      Choose two or more activity ideas for participants to rank.
-    <% end %>
+    Poll your activity ideas, your possible dates, or both at once. Leave a section empty to skip it.
   </p>
 
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <section class="card">
-        <div class="card-body p-4">
-          <%= simple_form_for [@event, @poll] do |f| %>
-            <%# Option errors live on each option, so collect them with the poll's own errors. %>
-            <% messages = (@poll.errors.full_messages - @poll.errors.full_messages_for(:poll_options)) +
-                          @poll.poll_options.flat_map { |option| option.errors.full_messages } %>
-            <% if messages.any? %>
-              <div class="alert alert-danger">
-                <ul class="mb-0">
-                  <% messages.uniq.each do |message| %>
-                    <li><%= message %></li>
-                  <% end %>
-                </ul>
-              </div>
-            <% end %>
+  <%= form_with url: event_polls_path(@event), method: :post do %>
+    <div class="row g-4">
+      <div class="col-lg-7 d-flex flex-column gap-4">
+        <section class="card">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-1">Activities</h5>
+            <p class="small text-body-secondary mb-3">Tick two or more activity ideas for participants to rank.</p>
+            <%= render "polls/errors", poll: @activity_poll %>
+            <%= render "polls/activity_section", poll: @activity_poll %>
+          </div>
+        </section>
 
-            <%= f.input :kind, as: :hidden %>
-            <%= f.input :question %>
+        <section class="card">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-1">Dates</h5>
+            <p class="small text-body-secondary mb-3">Offer two or more days and times. Pick from the days most people are free.</p>
+            <%= render "polls/errors", poll: @date_poll %>
+            <%= render "polls/date_section", scope: "date_poll", poll: @date_poll,
+                                             days: @date_days, times: @date_times %>
+          </div>
+        </section>
 
-            <label class="form-label">Options</label>
-
-            <% if @poll.dates? %>
-              <% window = @event.selectable_dates %>
-              <% values = @poll.poll_options.map { |option| option.starts_at&.strftime("%Y-%m-%dT%H:%M") } %>
-              <% 4.times do |index| %>
-                <div class="mb-2">
-                  <%= datetime_local_field_tag "poll[starts_at][]", values[index],
-                                               id: "poll_starts_at_#{index}",
-                                               class: "form-control",
-                                               min: "#{window.first}T00:00",
-                                               max: "#{window.last}T23:59",
-                                               aria: { label: "Option #{index + 1}" } %>
-                </div>
-              <% end %>
-              <p class="small text-body-secondary">Leave the fields you don't need empty.</p>
-            <% else %>
-              <% selected_ids = @poll.poll_options.map(&:activity_id) %>
-              <div class="d-flex flex-column gap-2 mb-3">
-                <% @event.activities.order(:title).each do |activity| %>
-                  <label class="bg-body-tertiary border rounded-3 p-3 d-flex align-items-center gap-3"
-                         for="poll_activity_<%= activity.id %>">
-                    <%= check_box_tag "poll[activity_ids][]", activity.id, selected_ids.include?(activity.id),
-                                      id: "poll_activity_#{activity.id}", class: "form-check-input m-0" %>
-                    <span>
-                      <span class="d-block fw-semibold"><%= activity.title %></span>
-                      <span class="d-block small text-body-secondary">
-                        <%= [activity_price(activity), activity.location.presence].compact.join(" · ") %>
-                      </span>
-                    </span>
-                  </label>
-                <% end %>
-              </div>
-            <% end %>
-
-            <div class="d-flex align-items-center gap-2 mt-3">
-              <%= f.submit "Create poll", class: "btn btn-primary" %>
-              <%= link_to "Cancel", event_path(@event), class: "btn btn-link link-secondary text-decoration-none" %>
-            </div>
-          <% end %>
+        <div class="d-flex align-items-center gap-2">
+          <%= submit_tag "Create poll", class: "btn btn-primary" %>
+          <%= link_to "Cancel", event_path(@event), class: "btn btn-link link-secondary text-decoration-none" %>
         </div>
-      </section>
-    </div>
+      </div>
 
-    <div class="col-lg-5">
-      <% if @poll.dates? %>
+      <div class="col-lg-5 d-flex flex-column gap-4">
         <% window = @event.selectable_dates %>
         <% participant_count = @event.participants.active.count %>
         <% free_days = @event.free_counts.select { |date, _count| window.cover?(date) }
@@ -112,18 +68,19 @@
             <% end %>
           </div>
         </section>
-      <% else %>
+
         <section class="card">
           <div class="card-body p-4">
             <h5 class="card-title">How voting works</h5>
             <ul class="small text-body-secondary mb-0 ps-3 d-flex flex-column gap-2">
               <li>Participants open their invite link and tap the options in order, favourite first.</li>
               <li>A 1st choice gets the most points. They can also pick "None of the above".</li>
+              <li>Activity and date polls are ranked separately.</li>
               <li>Voting closes when you make the plan final.</li>
             </ul>
           </div>
         </section>
-      <% end %>
+      </div>
     </div>
-  </div>
+  <% end %>
 </div>

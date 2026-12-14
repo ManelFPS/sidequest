@@ -1,0 +1,13 @@
+<%# A poll's errors on the new poll page. Option errors live on each option,
+    so they're collected with the poll's own errors. Locals: poll %>
+<% messages = (poll.errors.full_messages - poll.errors.full_messages_for(:poll_options)) +
+              poll.poll_options.flat_map { |option| option.errors.full_messages } %>
+<% if messages.any? %>
+  <div class="alert alert-danger py-2 small">
+    <ul class="mb-0 ps-3">
+      <% messages.uniq.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

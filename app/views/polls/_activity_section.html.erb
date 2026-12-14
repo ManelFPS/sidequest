@@ -1,0 +1,26 @@
+<%# Activity poll options on the new poll page: tick two or more activity ideas.
+    Locals: poll %>
+<% activities = @event.activities.order(:title).to_a %>
+
+<% if activities.size < 2 %>
+  <p class="small text-body-secondary mb-0">Add at least two activity ideas to poll them.</p>
+<% else %>
+  <%= render "polls/question_field", scope: "activity_poll", poll: poll %>
+
+  <% selected_ids = poll.poll_options.map(&:activity_id) %>
+  <div class="d-flex flex-column gap-2">
+    <% activities.each do |activity| %>
+      <label class="bg-body-tertiary border rounded-3 p-3 d-flex align-items-center gap-3"
+             for="activity_poll_activity_<%= activity.id %>">
+        <%= check_box_tag "activity_poll[activity_ids][]", activity.id, selected_ids.include?(activity.id),
+                          id: "activity_poll_activity_#{activity.id}", class: "form-check-input m-0" %>
+        <span>
+          <span class="d-block fw-semibold"><%= activity.title %></span>
+          <span class="d-block small text-body-secondary">
+            <%= [activity_price(activity), activity.location.presence].compact.join(" · ") %>
+          </span>
+        </span>
+      </label>
+    <% end %>
+  </div>
+<% end %>
