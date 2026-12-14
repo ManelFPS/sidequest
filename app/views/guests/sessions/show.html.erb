@@ -5,12 +5,14 @@
     <p class="text-muted mb-4">Hi <strong><%= @participant.name %></strong>, the plan is final!</p>
 
     <%= render "events/finalized_plan", event: @event %>
-    <%= render "events/attendance", event: @event %>
 
-    <%= button_to "See your response",
+    <%# Replying (RSVP) needs the guest session, so this POST starts it first. %>
+    <%= button_to @event.finalized? ? "Reply: are you coming?" : "See your response",
                   guest_invitation_path(token: @participant.token),
                   method: :post,
-                  class: "btn btn-outline-primary w-100" %>
+                  class: "btn btn-primary w-100 mb-4" %>
+
+    <%= render "events/attendance", event: @event %>
   <% else %>
     <div class="card shadow-sm">
       <div class="card-body p-4">

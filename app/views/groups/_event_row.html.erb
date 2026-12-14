@@ -4,7 +4,7 @@
      if event.final_plan?
        [event.scheduled_at.strftime("%a %-d %b · %H:%M"),
         event.selected_activity&.title,
-        "#{event.attendance[:available].size} available"]
+        "#{event.attendance[:going].size} going"]
      else
        participants = event.participants.reject(&:access_revoked?)
        ["Possible dates: #{event.earliest_date.strftime("%-d %b")} – #{event.latest_date.strftime("%-d %b")}",

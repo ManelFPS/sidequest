@@ -133,6 +133,22 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to event_path(@event)
   end
 
+  test "an organizer who joined in can still open their page to reply once the event is finalized" do
+    sign_in @organizer
+    post join_event_participants_path(@event)
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+
+    get event_path(@event)
+    assert_select "form[action=?] button", join_event_participants_path(@event), text: "My reply: am I coming?"
+
+    assert_no_difference -> { Participant.count } do
+      post join_event_participants_path(@event)
+    end
+    assert_redirected_to guests_event_participant_path(@event)
+  end
+
   test "invite links can still be regenerated once the event is finalized" do
     @event.update_column(:status, Event.statuses[:finalized])
     sign_in @organizer

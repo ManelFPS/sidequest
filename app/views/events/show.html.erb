@@ -32,6 +32,11 @@
 
     <div class="row g-4 align-items-start">
       <div class="col-lg-6">
+        <%# An organizer who joined in replies (RSVP) on the same guest page as everyone else. %>
+        <% if @event.finalized? && @event.participants.exists?(user: current_user) %>
+          <%= button_to "My reply: am I coming?", join_event_participants_path(@event),
+                        class: "btn btn-sm btn-outline-secondary mb-3" %>
+        <% end %>
         <%= render "events/attendance", event: @event %>
       </div>
       <div class="col-lg-6">

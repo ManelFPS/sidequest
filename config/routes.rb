@@ -44,7 +44,9 @@ Rails.application.routes.draw do
     resource :session, only: :destroy
 
     resources :events, only: [] do
-      resource :participant, only: %i[show edit update]
+      resource :participant, only: %i[show edit update] do
+        patch :rsvp # Going / Maybe / Can't make it, once the plan is final
+      end
 
       # A guest's ballot for one poll: /guests/events/:event_id/polls/:poll_id/response
       resources :polls, only: [] do

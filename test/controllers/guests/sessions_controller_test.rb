@@ -76,6 +76,8 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Bowling", response.body
     assert_select "h5", "Who's coming"
+    assert_select "form[action=?] button", guest_invitation_path(token: @participant.token),
+                  text: "Reply: are you coming?"
     assert_nil session[:guest_participant_token]
   end
 
