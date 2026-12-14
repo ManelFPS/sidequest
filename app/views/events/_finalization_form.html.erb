@@ -18,16 +18,22 @@
                     include_blank: "Select an activity",
                     required: true %>
 
-        <%# The browser's picker can't go before now or outside the planning window
-            (the model checks the same when finalizing). %>
+        <%# Our themed calendar with a time (datepicker controller, time mode). It can't go
+            before now or outside the planning window; the model checks the same when finalizing. %>
         <% earliest_time = [@event.earliest_date.beginning_of_day, Time.current].max %>
         <%= f.input :scheduled_at,
                     label: "Date and time",
-                    as: :datetime,
-                    html5: true,
+                    as: :string,
                     required: true,
-                    input_html: { min: earliest_time.strftime("%Y-%m-%dT%H:%M"),
-                                  max: "#{@event.latest_date.iso8601}T23:59" } %>
+                    input_html: {
+                      value: @event.scheduled_at&.strftime("%Y-%m-%dT%H:%M"),
+                      data: {
+                        controller: "datepicker",
+                        datepicker_time_value: true,
+                        datepicker_min_value: earliest_time.strftime("%Y-%m-%dT%H:%M"),
+                        datepicker_max_value: "#{@event.latest_date.iso8601}T23:59"
+                      }
+                    } %>
 
         <p class="small text-body-secondary">
           Any of the activity ideas, on a day inside the planning window.

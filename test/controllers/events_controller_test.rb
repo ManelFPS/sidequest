@@ -100,6 +100,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "form[action=?] button", reopen_event_path(@event), count: 0
     assert_select "select[name='event[selected_activity_id]'] option[selected][value=?]", bowling.id.to_s
+    assert_select "input[name='event[scheduled_at]'][value='2027-01-15T19:00']"
 
     patch finalize_event_path(@event), params: { event: {
       selected_activity_id: bowling.id, scheduled_at: "2027-01-16T20:00"
@@ -133,7 +134,9 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get event_path(@event)
 
-    assert_select "input[name='event[scheduled_at]'][min='2027-01-12T18:30:00'][max='2027-01-20T23:59:00']"
+    assert_select "input[name='event[scheduled_at]'][data-controller='datepicker']" \
+                  "[data-datepicker-time-value='true']" \
+                  "[data-datepicker-min-value='2027-01-12T18:30'][data-datepicker-max-value='2027-01-20T23:59']"
   end
 
   test "the dashboard has one New poll button" do
