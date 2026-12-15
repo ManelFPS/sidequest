@@ -9,9 +9,17 @@
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
       <div>
         <h5 class="card-title mb-1">Participants</h5>
+        <% submitted_count = active_participants.submitted.count %>
+        <% total_count = active_participants.count %>
         <p class="small text-body-secondary mb-0">
-          <%= active_participants.submitted.count %> of <%= active_participants.count %> responded
+          <%= submitted_count %> of <%= total_count %> responded
         </p>
+        <% if total_count.positive? %>
+          <div class="progress mt-2" style="height: .4rem; min-width: 10rem;" role="progressbar" aria-label="Responses"
+               aria-valuenow="<%= submitted_count %>" aria-valuemin="0" aria-valuemax="<%= total_count %>">
+            <div class="progress-bar" style="width: <%= (100 * submitted_count / total_count) %>%"></div>
+          </div>
+        <% end %>
       </div>
 
       <%= button_to joined ? "My response & votes" : "Join in: add my dates & vote",
@@ -19,6 +27,7 @@
                     class: "btn btn-sm btn-outline-secondary" %>
     </div>
 
+    <%= render "events/waiting_for", event: event %>
     <%= render "participants/list", event: event %>
     <%= render "participants/new", event: event %>
   </div>

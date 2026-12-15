@@ -76,7 +76,30 @@ class Event < ApplicationRecord
     groups
   end
 
+  # Who the group is still waiting for, while the event is open: { participant => to-dos },
+  # where a to-do is :answer (no dates & preferences yet) or a Poll they haven't voted in.
+  # Active participants only, without the organizer's own participant (no nudging yourself).
+  def waiting_on
+    return {} if final_plan?
+
+    open_polls = polls.includes(:poll_responses).order(:created_at).to_a
+    others = participants.active.order(:created_at).reject { |participant| participant.user_id == group.user_id }
+
+    others.each_with_object({}) do |participant, waiting|
+      todos = todos_for(participant, open_polls)
+      waiting[participant] = todos if todos.any?
+    end
+  end
+
   private
+
+  # Uses the preloaded poll responses, so no query per participant.
+  def todos_for(participant, open_polls)
+    unvoted = open_polls.select do |poll|
+      poll.poll_responses.none? { |response| response.participant_id == participant.id }
+    end
+    participant.submitted? ? unvoted : [:answer, *unvoted]
+  end
 
   def valid_date_range
     return if earliest_date.blank? || latest_date.blank?

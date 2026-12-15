@@ -30,10 +30,10 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     link = guest_invitation_url(token: @participant.token)
     message = "Hi Sam, you're invited to Fish & Chips! Share your dates and preferences here:"
 
-    whatsapp = URI(css_select("a[href^='https://wa.me/']").first["href"])
+    whatsapp = URI(css_select("[data-controller=clipboard] a[href^='https://wa.me/']").first["href"])
     assert_equal "#{message}\n#{link}", URI.decode_www_form(whatsapp.query).to_h["text"]
 
-    email = css_select("a[href^='mailto:']").first["href"]
+    email = css_select("[data-controller=clipboard] a[href^='mailto:']").first["href"]
     fields = URI.decode_www_form(email.delete_prefix("mailto:?")).to_h
     assert_equal "Invitation: Fish & Chips", fields["subject"]
     assert_equal "#{message}\r\n#{link}", fields["body"]
@@ -211,6 +211,28 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside.sidebar a[href=?]", event_path(@event), count: 0
     assert_select "a[href=?]", event_ai_chat_path(@event), count: 0
     assert_select "header.app-topbar form[action=?]", event_ai_chat_path(@event), count: 0
+  end
+
+  test "the dashboard shows who we're waiting for, with a Nudge that holds a reminder and their link" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "#waiting-for li", count: 1, text: /Sam\s+dates & preferences/
+    reminder = "Hi Sam, a quick reminder for Weekend trip: please add your dates & preferences. " \
+               "Your personal link:\n#{guest_invitation_url(token: @participant.token)}"
+    assert_select "#waiting-for a[href=?]", "https://wa.me/?text=#{ERB::Util.url_encode(reminder)}", text: /Nudge/
+    assert_select "#waiting-for a[href^='mailto:?subject=Reminder%3A%20Weekend%20trip']"
+  end
+
+  test "once everyone has answered, the dashboard says so" do
+    @participant.update!(submitted_at: Time.current)
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "#waiting-for", count: 0
+    assert_select "p", text: /Everyone has answered and voted/
   end
 
   test "the organizer creates an event from the new event page" do

@@ -50,7 +50,10 @@ class EventTest < ActiveSupport::TestCase
     poll = event.polls.build(question: "Which?", kind: :activities)
     options = [bowling, karaoke].map { |activity| poll.poll_options.build(activity: activity) }
     poll.save!
-    poll.poll_responses.create!(participant: ana, poll_choices_attributes: [{ poll_option_id: options.first.id, rank: 1 }])
+    poll.poll_responses.create!(participant: ana,
+                                poll_choices_attributes: [{
+                                  poll_option_id: options.first.id, rank: 1
+                                }])
     event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
     ana.update!(rsvp: :going)
 
@@ -87,5 +90,22 @@ class EventTest < ActiveSupport::TestCase
     event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
     event
+  end
+
+  test "waiting_on: who hasn't answered or voted, without revoked people or the organizer" do
+    organizer = create_organizer
+    event = create_event(user: organizer)
+    poll = event.polls.build(question: "Where?", kind: :activities)
+    %w[Bowling Karaoke].each { |title| poll.poll_options.build(activity: event.activities.create!(title: title)) }
+    poll.save!
+
+    sam = event.participants.create!(name: "Sam")
+    ana = event.participants.create!(name: "Ana", submitted_at: Time.current)
+    done = event.participants.create!(name: "Bo", submitted_at: Time.current)
+    poll.poll_responses.create!(participant: done, none_of_the_above: true)
+    event.participants.create!(name: "Gone", access_revoked_at: Time.current)
+    event.participants.create!(name: "Me", user: organizer)
+
+    assert_equal({ sam => [:answer, poll], ana => [poll] }, event.waiting_on)
   end
 end
