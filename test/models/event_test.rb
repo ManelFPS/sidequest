@@ -84,8 +84,7 @@ class EventTest < ActiveSupport::TestCase
   private
 
   # Skips the final-plan validations, like the controller tests do.
-  def finalized_event
-    event = create_event
+  def finalized_event(event = create_event)
     activity = event.activities.create!(title: "Bowling")
     event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
@@ -128,5 +127,45 @@ class EventTest < ActiveSupport::TestCase
     assert_not copied.first.submitted?
     assert_empty copied.first.availabilities
     assert_equal [old], new_event.guest_list_sources.to_a
+  end
+
+  test "a finalized event is completed from the day after its plan" do
+    event = finalized_event
+
+    travel_to(Time.zone.local(2027, 1, 15, 23, 59)) { event.complete_if_past! }
+    assert event.reload.finalized?
+
+    travel_to(Time.zone.local(2027, 1, 16, 0, 1)) { event.complete_if_past! }
+    assert event.reload.completed?
+  end
+
+  test "an open event is never completed, and complete_past! only touches its scope" do
+    open_event = create_event
+    mine = finalized_event(open_event.group.events.create!(name: "Mine", earliest_date: Date.new(2027, 1, 10),
+                                                           latest_date: Date.new(2027, 1, 20)))
+    theirs = finalized_event(create_event(user: create_organizer(email: "other@example.com")))
+
+    travel_to(Time.zone.local(2027, 2, 1)) do
+      open_event.complete_if_past!
+      open_event.group.user.events.complete_past!
+    end
+
+    assert open_event.reload.collecting?
+    assert mine.reload.completed?
+    assert theirs.reload.finalized?
+  end
+
+  test "ratings: average, count and comments without names, revoked people left out" do
+    event = finalized_event
+    event.update_columns(status: Event.statuses[:completed])
+    event.participants.create!(name: "Sam").update!(rating: 5, rating_comment: "Loved it")
+    event.participants.create!(name: "Ana").update!(rating: 4)
+    gone = event.participants.create!(name: "Gone")
+    gone.update!(rating: 1, rating_comment: "Meh")
+    gone.revoke_access!
+
+    assert_equal 4.5, event.average_rating
+    assert_equal 2, event.ratings_count
+    assert_equal [[5, "Loved it"]], event.rating_comments
   end
 end

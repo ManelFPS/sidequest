@@ -59,6 +59,7 @@ Rails.application.routes.draw do
     resources :events, only: [] do
       resource :participant, only: %i[show edit update] do
         patch :rsvp # Going / Maybe / Can't make it, once the plan is final
+        patch :rate # "How was it?", once the event is completed
       end
 
       # A guest's ballot for one poll: /guests/events/:event_id/polls/:poll_id/response

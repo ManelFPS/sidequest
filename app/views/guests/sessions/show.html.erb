@@ -2,12 +2,23 @@
   <% if @event.final_plan? %>
     <%# Opening the link (GET) doesn't start a session, so the plan is shown here directly. %>
     <h2 class="mb-1"><%= @event.name %></h2>
-    <p class="text-muted mb-4">Hi <strong><%= @participant.name %></strong>, the plan is final!</p>
+    <p class="text-muted mb-4">
+      Hi <strong><%= @participant.name %></strong>,
+      <% if @event.completed? %>
+        this happened on <%= l(@event.scheduled_at.to_date, format: "%a %-d %b") %>. How was it?
+      <% else %>
+        the plan is final!
+      <% end %>
+    </p>
 
     <%= render "events/finalized_plan", event: @event, participant: @participant %>
 
     <%# Replying (RSVP) needs the guest session, so this POST starts it first. %>
-    <%= button_to @event.finalized? ? "Reply: are you coming?" : "See your response",
+    <% button_label = if @event.finalized? then "Reply: are you coming?"
+                      elsif @participant.rsvp_not_going? then "See your response"
+                      else "Rate it"
+                      end %>
+    <%= button_to button_label,
                   guest_invitation_path(token: @participant.token),
                   method: :post,
                   class: "btn btn-primary w-100 mb-4" %>

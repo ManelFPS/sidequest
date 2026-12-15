@@ -42,6 +42,33 @@ class Event < ApplicationRecord
     finalized? || completed?
   end
 
+  # A finalized event is completed from the day after its plan. There's no scheduler, so
+  # pages that show events call these first (lazy). complete_past! works on any scope,
+  # e.g. current_user.events.complete_past!
+  def self.complete_past!
+    finalized.where(scheduled_at: ...Date.current.beginning_of_day).update_all(status: statuses[:completed])
+  end
+
+  def complete_if_past!
+    return unless finalized? && scheduled_at.present? && scheduled_at < Date.current.beginning_of_day
+
+    update_columns(status: :completed)
+  end
+
+  # "How was it?" (anonymous): the average of 1–5, nil before the first rating.
+  def average_rating
+    rated_participants.average(:rating)&.round(1)
+  end
+
+  def ratings_count
+    rated_participants.count
+  end
+
+  # [[rating, comment], ...], newest first. Never names: ratings are anonymous.
+  def rating_comments
+    rated_participants.where.not(rating_comment: [nil, ""]).order(updated_at: :desc).pluck(:rating, :rating_comment)
+  end
+
   # Undo "finalize" (organizer only, EventsController#reopen). Only the RSVP replies are
   # cleared, since they answered a plan that may change. The chosen activity and time stay
   # (so "Make it final" is prefilled), and polls reopen with every vote untouched.
@@ -115,6 +142,10 @@ class Event < ApplicationRecord
   end
 
   private
+
+  def rated_participants
+    participants.active.where.not(rating: nil)
+  end
 
   # Uses the preloaded poll responses, so no query per participant.
   def todos_for(participant, open_polls)
