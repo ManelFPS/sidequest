@@ -7,6 +7,8 @@ class PollsController < ApplicationController
     dates: "When suits you best?"
   }.freeze
 
+  DEFAULT_TIME = "19:00" # for a date poll day left without a time
+
   before_action :set_event
   before_action :ensure_event_open
 
@@ -33,7 +35,7 @@ class PollsController < ApplicationController
     end
 
     all_valid = polls.map(&:valid?).all? # validate every poll, so each section shows its errors
-    @missing_times.each { |day| @date_poll.errors.add(:base, "Pick a time for #{day.strftime('%a %d %b')}") }
+    @missing_times.each { |day| @date_poll.errors.add(:base, "Pick a valid time for #{day.strftime('%a %d %b')}") }
 
     if all_valid && @missing_times.empty?
       Poll.transaction { polls.each(&:save!) }
@@ -69,7 +71,8 @@ class PollsController < ApplicationController
   end
 
   # date_poll[days] = "2027-01-12, 2027-01-15" (the calendar), date_poll[times][2027-01-12] = "19:00".
-  # Picked days without a (valid) time go into @missing_times; the form shows them again.
+  # A day left without a time gets DEFAULT_TIME. Days with an impossible time go into
+  # @missing_times; the form shows them again.
   def build_date_options
     times = params.dig(:date_poll, :times) || {}
     @date_days = picked_days(params.dig(:date_poll, :days))
@@ -79,7 +82,7 @@ class PollsController < ApplicationController
     @date_days.each do |day|
       time = times[day.iso8601].to_s
       @date_times[day] = time
-      starts_at = parse_time(day, time)
+      starts_at = parse_time(day, time.presence || DEFAULT_TIME)
 
       if starts_at
         @date_poll.poll_options.build(starts_at: starts_at)
@@ -99,7 +102,7 @@ class PollsController < ApplicationController
     nil
   end
 
-  # nil for a blank or impossible time ("25:99"), so it's reported as missing.
+  # nil for an impossible time ("25:99"), so it's reported.
   def parse_time(day, time)
     return if time.blank?
 

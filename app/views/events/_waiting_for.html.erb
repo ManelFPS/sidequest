@@ -1,0 +1,36 @@
+<%# Organizer: who the group is still waiting for (Event#waiting_on), each with Nudge buttons
+    that open WhatsApp or email with a reminder and that person's own link. Locals: event %>
+<% waiting = event.waiting_on %>
+
+<% if waiting.empty? %>
+  <% if event.participants.active.any? { |participant| participant.user_id != event.group.user_id } %>
+    <p class="small text-success mb-3">Everyone has answered and voted ✓</p>
+  <% end %>
+<% else %>
+  <div class="bg-body-tertiary border rounded-3 p-3 mb-3" id="waiting-for">
+    <div class="small fw-semibold mb-2">Still waiting for</div>
+    <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+      <% waiting.each do |participant, todos| %>
+        <% message = nudge_message(participant, todos) %>
+        <li class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="min-w-0">
+            <strong><%= participant.name %></strong>
+            <span class="small text-body-secondary"><%= waiting_todo_labels(todos) %></span>
+          </div>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Nudge <%= participant.name %>">
+            <%= link_to whatsapp_invite_url(participant, message), target: "_blank", rel: "noopener",
+                        class: "btn btn-outline-primary", title: "Nudge by WhatsApp",
+                        aria: { label: "Nudge #{participant.name} by WhatsApp" } do %>
+              <%= render "shared/icons/whatsapp" %> Nudge
+            <% end %>
+            <%= link_to email_invite_url(participant, message, subject: "Reminder: #{event.name}"),
+                        class: "btn btn-outline-primary", title: "Nudge by email",
+                        aria: { label: "Nudge #{participant.name} by email" } do %>
+              <%= render "shared/icons/mail" %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

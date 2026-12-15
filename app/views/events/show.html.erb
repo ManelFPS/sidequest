@@ -32,6 +32,7 @@
     <%# Final plan on top, who's coming and invite links side by side, then the closed polls.
         The cards carry their own bottom margin (they're shared with the guest pages). %>
     <%= render "events/finalized_plan", event: @event %>
+    <%= render "events/ratings", event: @event if @event.completed? %>
 
     <% if @event.finalized? %>
       <%= button_to "Undo finalize", reopen_event_path(@event),
@@ -42,9 +43,10 @@
 
     <div class="row g-4 align-items-start">
       <div class="col-lg-6">
-        <%# An organizer who joined in replies (RSVP) on the same guest page as everyone else. %>
-        <% if @event.finalized? && @event.participants.exists?(user: current_user) %>
-          <%= button_to "My reply: am I coming?", join_event_participants_path(@event),
+        <%# An organizer who joined in replies (RSVP), and later rates it, on the same guest page as everyone else. %>
+        <% if @event.participants.exists?(user: current_user) %>
+          <%= button_to @event.completed? ? "My rating: how was it?" : "My reply: am I coming?",
+                        join_event_participants_path(@event),
                         class: "btn btn-sm btn-outline-secondary mb-3" %>
         <% end %>
         <%= render "events/attendance", event: @event %>

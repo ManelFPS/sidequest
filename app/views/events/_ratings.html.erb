@@ -1,0 +1,26 @@
+<%# Organizer: "How was it?" on a completed event. Anonymous on purpose: scores and
+    comments only, never who gave them (guests are told so). Locals: event %>
+<% count = event.ratings_count %>
+
+<section class="card mb-4" id="ratings">
+  <div class="card-body p-4">
+    <h5 class="card-title mb-1">How was it?</h5>
+    <p class="small text-body-secondary">Anonymous ratings from the people who went.</p>
+
+    <% if count.zero? %>
+      <p class="text-body-secondary mb-0">No ratings yet.</p>
+    <% else %>
+      <p class="fs-4 mb-3">
+        <span class="text-primary">★</span> <strong><%= event.average_rating %></strong>
+        <span class="fs-6 text-body-secondary">· <%= pluralize(count, "rating") %></span>
+      </p>
+
+      <% event.rating_comments.each do |stars, comment| %>
+        <figure class="bg-body-tertiary border rounded-3 p-3 mb-2">
+          <figcaption class="small text-primary mb-1"><%= stars %> ★</figcaption>
+          <blockquote class="mb-0 text-break"><%= comment %></blockquote>
+        </figure>
+      <% end %>
+    <% end %>
+  </div>
+</section>

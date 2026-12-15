@@ -87,6 +87,47 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert Participant.exists?(@participant.id)
   end
 
+  test "the organizer copies the guest list of another event in the group" do
+    next_event = @event.group.events.create!(name: "Next trip", earliest_date: Date.new(2027, 2, 1),
+                                             latest_date: Date.new(2027, 2, 5))
+    sign_in @organizer
+
+    get event_path(next_event)
+    assert_select "form[action=?] select option", copy_event_participants_path(next_event), text: "Weekend trip"
+
+    post copy_event_participants_path(next_event), params: { from_event_id: @event.id }
+
+    assert_redirected_to event_path(next_event)
+    assert_equal ["Sam"], next_event.participants.pluck(:name)
+    follow_redirect!
+    assert_select ".alert", text: /Added Sam from Weekend trip/
+  end
+
+  test "there's nothing to copy from without another event with guests" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "form[action=?]", copy_event_participants_path(@event), count: 0
+  end
+
+  test "guests can't be copied from another group's event, or into a finalized event" do
+    other_event = create_event(user: create_organizer(email: "other@example.com"))
+    other_event.participants.create!(name: "Stranger")
+    next_event = @event.group.events.create!(name: "Next trip", earliest_date: Date.new(2027, 2, 1),
+                                             latest_date: Date.new(2027, 2, 5))
+    sign_in @organizer
+
+    post copy_event_participants_path(next_event), params: { from_event_id: other_event.id }
+    assert_response :not_found
+
+    next_event.update_column(:status, Event.statuses[:finalized])
+    sign_in @organizer # the 404 page above doesn't keep the session
+    post copy_event_participants_path(next_event), params: { from_event_id: @event.id }
+    assert_redirected_to event_path(next_event)
+    assert_empty next_event.participants
+  end
+
   test "the organizer joins their own event once, then votes like a guest" do
     bowling = @event.activities.create!(title: "Bowling")
     karaoke = @event.activities.create!(title: "Karaoke")

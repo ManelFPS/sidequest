@@ -55,6 +55,12 @@ class ProfileTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the delete button is a small one in the danger zone, with a confirmation" do
+    get edit_user_registration_path
+
+    assert_select ".danger-zone form[data-turbo-confirm] button.btn-glass-danger", text: "Delete"
+  end
+
   test "deleting the account deletes the user's groups and events, also after joining one" do
     event = create_event(user: @user)
     event.participants.create!(name: "Organizer", user: @user)

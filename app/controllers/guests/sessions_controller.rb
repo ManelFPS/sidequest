@@ -43,6 +43,7 @@ module Guests
         redirect_to root_path, alert: "This invitation link is invalid or has been revoked."
       else
         @event = @participant.event
+        @event.complete_if_past!
       end
     end
   end

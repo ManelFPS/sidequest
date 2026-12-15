@@ -5,8 +5,11 @@
   <% end %>
 
   <% if @event.final_plan? %>
-    <%= render "events/finalized_plan", event: @event %>
+    <%= render "events/finalized_plan", event: @event, participant: @participant %>
     <%= render "guests/participants/rsvp", event: @event, participant: @participant if @event.finalized? %>
+    <% if @event.completed? && !@participant.rsvp_not_going? %>
+      <%= render "guests/participants/rating", event: @event, participant: @participant %>
+    <% end %>
     <%= render "events/attendance", event: @event %>
   <% end %>
 
@@ -34,6 +37,8 @@
       <% end %>
     </div>
   </div>
+
+  <%= render "guests/activities/suggest", event: @event, participant: @participant unless @event.final_plan? %>
 
   <%= render "guests/poll_responses/list", event: @event, participant: @participant %>
 </div>

@@ -30,5 +30,8 @@
     </div>
   </div>
 
+  <%= f.input :booking_url, as: :url, label: "Booking or ticket link (optional)", required: false,
+                           placeholder: "https://…", hint: "Shown as a Book button on the final plan." %>
+
   <%= f.submit @activity.persisted? ? "Save changes" : "Add activity", class: "btn btn-primary" %>
 <% end %>
