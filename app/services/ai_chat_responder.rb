@@ -2,9 +2,13 @@ class AiChatResponder
   MODEL = "gpt-4o-mini"
   HISTORY_LIMIT = 20
   # Messages that ask for activities → force the suggestion cards
-  ACTIVITY_REQUEST = /activit|recommend|suggest|idea|fit|what (can|could|should) we do|aktivit|vorschl|empfehl/i
-  # Messages that ask to add something → let the AI use the add tool instead
+  ACTIVITY_REQUEST = /\bactivit|\brecommend|\bsuggest|\bideas?\b|\bfits?\b|what (can|could|should) we do|aktivit|vorschl|empfehl/i
+  # Messages that ask to add or remove something → let the AI use those tools instead
   ADD_REQUEST = /\badd\b|\bremove\b|\bdelete\b|hinzuf|entfern|lösch/i
+  # Messages asking which activities fit the budget → show ALL fitting activities
+  FIT_REQUEST = /\b(fit|fits|afford|affordable)\b|within (the |our )?budget|passen|leisten/i
+  # Messages asking for more/new ideas → the tool refuses repeats
+  MORE_REQUEST = /\b(more|new|other|another|different|else)\b|mehr|neue|andere/i
 
   attr_reader :suggestions
 
@@ -17,15 +21,22 @@ class AiChatResponder
   # Returns the assistant's reply as a string.
   # After calling it, #suggestions holds the activity cards.
   def reply_to(user_message)
-    suggest_tool = SuggestActivityTool.new(@event)
+    new_only = wants_new_ideas?(user_message.content)
+    suggest_tool = SuggestActivityTool.new(
+      @event,
+      already_suggested: previous_suggestions.map { |s| s["title"] },
+      new_only: new_only
+    )
 
     llm = RubyLLM.chat(model: MODEL)
                  .with_instructions(system_prompt)
                  .with_temperature(0.9)
                  .with_tools(AddActivityTool.new(@event), suggest_tool, RemoveActivityTool.new(@event))
 
-    # Guarantee 1: force the card tool when the user asks for activities
-    llm = llm.with_tool_options(choice: :suggest_activity) if wants_activity_cards?(user_message.content)
+    # Guarantee 1: make a tool call mandatory when the user asks for activities and the location is known
+    if wants_activity_cards?(user_message.content) && event_location_text != "unknown"
+      llm = llm.with_tool_options(choice: :required)
+    end
 
     # Replay only messages from BEFORE this question – exactly as they were written
     @ai_chat.ai_messages.where("id < ?", user_message.id).last(HISTORY_LIMIT).each do |msg|
@@ -36,7 +47,10 @@ class AiChatResponder
 
     # Guarantee 2: if the AI wrote a text list anyway, turn known activities into cards
     @suggestions = suggest_tool.suggestions
-    @suggestions = cards_from_text(reply) if @suggestions.empty?
+    @suggestions = cards_from_text(reply) if @suggestions.empty? && !new_only
+
+    # Guarantee 3: "which activities fit?" → always show every activity within the limit
+    @suggestions = with_all_fitting_activities(@suggestions) if asks_what_fits?(user_message.content) && !new_only
 
     clean_reply(reply)
   end
@@ -47,13 +61,14 @@ class AiChatResponder
     <<~PROMPT
       You are Sidekick, a helpful assistant for planning a group event.
       Be concise and practical. Base suggestions on the participants' preferences,
-      budgets, preferred locations and availabilities. Use short lists where helpful.
+      budgets, preferred locations and availabilities. Short lists are fine for
+      dates, budgets or preferences – but activities are always shown as cards.
       When suggesting a date, pick one inside the event's date range on which
       as many participants as possible are available.
       Answer in the user's language.
 
       RECOMMENDING AND ADDING ACTIVITIES
-      You have two tools:
+      You have three tools: suggestion, add and remove (see REMOVING ACTIVITIES below).
       1. A suggestion tool: shows ONE recommended activity as a card with an "Add" button.
          Whenever you recommend activities, call it once for EACH recommendation.
          The cards show title, location, price, description and reasoning.
@@ -65,10 +80,11 @@ class AiChatResponder
          (e.g. "add a cooking class", "add them").
       Only confirm activities a tool reported as successful.
       If a tool returns an error, explain it briefly and suggest an alternative.
-      Never suggest or add an activity that is already in the current activities list.
+      Never add an activity that is already in the current activities list.
+      If you mention an existing activity, show it with the suggestion tool too –
+      its card is automatically shown as already added.
       Each activity must be one concrete thing to do, ideally with a real venue
-      near the participants' preferred locations (e.g. "Picnic at Parque Eduardo VII"),
-      never a category or a list of options.
+      in the event's location (see LOCATION below), never a category or a list of options.
       Keep titles short and don't put examples in parentheses.
       Always give a realistic price per person in euros.
       Use a price of 0 only if the activity is really free.
@@ -89,17 +105,21 @@ class AiChatResponder
       Scheduled for: #{@event.scheduled_at ? @event.scheduled_at.strftime('%A, %d %B %Y, %H:%M') : 'not scheduled yet'}
       Selected activity: #{selected_activity_title || 'none yet'}
 
+      LOCATION
+      Where the group wants to do activities: #{event_location_text}
+      Only suggest venues in this location. If several places are listed,
+      prefer the one most participants chose, or suggest options in each.
+      If the location is "unknown", ask the user which city or area the group
+      is in before suggesting specific venues.
+
       PARTICIPANTS (#{@event.participants.count})
       #{participants_text}
 
       GROUP BUDGET
       #{budget_summary}
       The minimum budget is an UPPER LIMIT per person, not a target price.
-      Never set a price just because it equals the limit.
-      Give each activity its own realistic price for what it actually costs
-      (e.g. a park picnic ~5 €, a museum often 0–10 €, bowling ~10–15 €).
-      Aim for a mix: some free or cheap ideas, some mid-range, and only
-      occasionally something close to the limit.
+      Give each activity its own realistic price for what it actually costs.
+      #{price_guidance}
       Never suggest or add an activity that costs more than the limit.
       If the user asks for pricier ideas, you may describe them, but explain
       that they can't be added because not everyone could afford them.
@@ -108,8 +128,8 @@ class AiChatResponder
       CURRENT ACTIVITIES (live from the database, #{@event.activities.count} in total)
       The organizer can add, edit or delete activities manually at any time.
       This list is always correct. If it differs from anything said earlier
-      in the conversation, this list wins. Never mention activities that are
-      not in this list.
+      in the conversation, this list wins. Never claim an activity is part of
+      the event unless it is in this list.
       #{activities_text}
     PROMPT
   end
@@ -120,6 +140,7 @@ class AiChatResponder
     <<~MSG
       [Live event data – replaces anything said earlier in this conversation]
       Group budget: #{budget_summary}
+      Location: #{event_location_text}
 
       Activities right now (#{@event.activities.count}):
       #{activities_text}
@@ -134,16 +155,21 @@ class AiChatResponder
       Whenever you mention ANY activity – a new idea, an earlier suggestion or one
       already in the event – show it with the suggestion tool, one call per activity.
       Never write activities as text or as a list – only the tool creates the cards.
-      Write at most one short intro sentence (e.g. "The lowest budget is 15 €.
-      These activities fit it:").
+      Write at most one short intro sentence (e.g. "These activities fit
+      everyone's budget:").
       Never write lines in square brackets like "[...]" in your answer.
+      When recommending activities, show 3 different activities (unless the user
+      asks for another number) – call the suggestion tool 3 times in the same
+      response, not just once.
       When the user asks for MORE, NEW or OTHER recommendations, only suggest
       activities that are not in the activity list and not in the earlier
       suggestion cards above.
-      Prices: the minimum budget is a maximum, not a target. Use realistic,
-      varied prices – when recommending several activities, include at least
-      one free or cheap option, and don't give them all the same price.
+      Prices: #{price_guidance}
+      If the user asks about the budget, answer it first in the intro sentence
+      (e.g. "The lowest budget in the group is #{min_budget_text}. These activities fit it:").
       Only suggest new activities within the group's minimum budget.
+      "Fits the budget" means the price is AT MOST the price limit –
+      cheaper and free activities fit too.
       If the user asks to add an activity directly, use the add tool.
       If the user asks to remove or delete an activity, use the remove tool.
 
@@ -179,13 +205,55 @@ class AiChatResponder
     end.join("\n")
   end
 
-  def budget_summary
-    budgets = @event.participants.map(&:budget).compact
-    return "No budgets entered yet." if budgets.empty?
+  # Where the group wants to meet: the event's own location if it has one,
+  # otherwise the participants' preferred locations (most common first)
+  def event_location_text
+    @event_location_text ||= if @event.respond_to?(:location) && @event.location.present?
+                               @event.location
+                             else
+                               locations = @event.participants.map(&:preferred_location).compact_blank.map(&:strip)
+                               if locations.empty?
+                                 "unknown"
+                               else
+                                 locations.tally
+                                          .sort_by { |_location, count| -count }
+                                          .map { |location, count| "#{location} (preferred by #{count})" }
+                                          .join(", ")
+                               end
+                             end
+  end
 
-    "Price limit per person: #{budgets.min.to_f} € (the lowest budget in the group). " \
-      "Budgets range from #{budgets.min.to_f} € to #{budgets.max.to_f} €. " \
+  def budget_summary
+    return "No budgets entered yet." unless min_budget
+
+    budgets = @event.participants.map(&:budget).compact
+
+    "Price limit per person: #{min_budget.to_f} € (the lowest budget in the group). " \
+      "Budgets range from #{min_budget.to_f} € to #{budgets.max.to_f} €. " \
       "#{budgets.size} of #{@event.participants.size} participants entered a budget."
+  end
+
+  # Price ranges based on the group's actual limit, so suggestions use the whole budget
+  def price_guidance
+    return "No budget limit known – suggest a mix of free, cheap and mid-priced activities." unless min_budget
+
+    limit = min_budget.to_f
+    cheap = (limit * 0.25).round
+    mid = (limit * 0.6).round
+
+    "The price limit is #{limit.round} € per person. Use the whole range: " \
+      "one budget option (0–#{cheap} €), one mid-range option (#{cheap}–#{mid} €) " \
+      "and one premium option (#{mid}–#{limit.round} €). " \
+      "Don't keep all ideas cheap when the budget is high."
+  end
+
+  # Lowest budget in the group = price limit per person (nil if nobody entered one)
+  def min_budget
+    @min_budget ||= @event.participants.map(&:budget).compact.min
+  end
+
+  def min_budget_text
+    min_budget ? "#{min_budget.to_f.round} €" : "not known yet"
   end
 
   def selected_activity_title
@@ -211,7 +279,8 @@ class AiChatResponder
 
     previous_suggestions.map do |s|
       status = s["added"] ? "added" : "not added"
-      "- #{s['title']} (#{s['location']}, #{s['price']} €, #{status})"
+      price = s["price"] ? "#{s['price']} €" : "price unknown"
+      "- #{s['title']} (#{s['location']}, #{price}, #{status})"
     end.join("\n")
   end
 
@@ -224,6 +293,14 @@ class AiChatResponder
     text.match?(ACTIVITY_REQUEST) && !text.match?(ADD_REQUEST)
   end
 
+  def asks_what_fits?(text)
+    text.match?(FIT_REQUEST) && text.match?(/activit|budget|aktivit/i)
+  end
+
+  def wants_new_ideas?(text)
+    text.match?(MORE_REQUEST) && !text.match?(ADD_REQUEST)
+  end
+
   # Finds **bold** activity names in the AI's text and builds cards for the ones we know
   def cards_from_text(reply)
     titles = reply.to_s.scan(/\*\*(.+?)\*\*/).flatten.map(&:strip).uniq
@@ -232,18 +309,32 @@ class AiChatResponder
       key = title.downcase
 
       if (activity = @event.activities.find_by("LOWER(title) = ?", key))
-        {
-          "title" => activity.title,
-          "description" => activity.description,
-          "location" => activity.location,
-          "price" => activity.price.to_f,
-          "reasoning" => nil,
-          "category" => activity.category,
-          "added" => true
-        }
+        existing_activity_card(activity)
       elsif (earlier = previous_suggestions.find { |s| s["title"].to_s.downcase == key })
         earlier.merge("added" => false)
       end
     end
+  end
+
+  # Every existing activity within the price limit (cheapest first),
+  # followed by the new ideas the AI suggested
+  def with_all_fitting_activities(cards)
+    fitting = @event.activities.order(Arel.sql("price ASC NULLS LAST"))
+    fitting = fitting.where("price IS NULL OR price <= ?", min_budget) if min_budget
+
+    new_ideas = cards.reject { |c| c["added"] }
+    fitting.map { |a| existing_activity_card(a) } + new_ideas
+  end
+
+  def existing_activity_card(activity)
+    {
+      "title" => activity.title,
+      "description" => activity.description,
+      "location" => activity.location,
+      "price" => activity.price&.to_f,
+      "reasoning" => nil,
+      "category" => activity.try(:category),
+      "added" => true
+    }
   end
 end

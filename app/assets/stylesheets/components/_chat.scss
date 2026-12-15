@@ -347,6 +347,10 @@
   gap: 8px;
   margin-top: 12px;
 }
+.chat-suggestions__intro {
+  margin-bottom: 10px;
+  p { margin: 0; }
+}
 .chat-suggestion {
   display: flex;
   align-items: center;
@@ -507,6 +511,52 @@
   color: #0b1120;
   font-size: 11px;
   font-weight: 700;
+}
+/* ---------- Activities list in the side panel ---------- */
+.sidekick__activities li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sidekick__activity-title {
+  flex: 1;
+  min-width: 0;            // long titles wrap instead of pushing the icon out
+}
+.sidekick__activity-price {
+  white-space: nowrap;     // "15 €" never breaks onto two lines
+  flex-shrink: 0;
+}
+
+/* button_to wraps the button in a <form> – remove its spacing */
+.sidekick__activities form {
+  display: flex;
+  margin: 0;
+}
+/* ---------- Minus icon (always visible) ---------- */
+.sidekick__delete {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--sk-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sk-muted);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+
+  &:hover {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-accent);
+    outline-offset: 2px;
+  }
 }
 /* a different soft colour per participant, like the design */
 .sidekick__people li:nth-child(5n+2) .sidekick__initial { background: #7dd3c0; }

@@ -124,9 +124,13 @@ export default class extends Controller {
   copy(event) {
     const button = event.currentTarget
     const bubble = button.closest(".chat-message").querySelector(".chat-message__bubble")
+    const idle = button.querySelector('[data-copy-icon="idle"]')
+    const done = button.querySelector('[data-copy-icon="done"]')
+
     navigator.clipboard.writeText(bubble.innerText.trim()).then(() => {
-      this.showCopied(button, true)
-      setTimeout(() => this.showCopied(button, false), 1500)
+      idle.hidden = true
+      done.hidden = false
+      setTimeout(() => { idle.hidden = false; done.hidden = true }, 1500)
     })
   }
 
