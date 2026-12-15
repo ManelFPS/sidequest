@@ -36,6 +36,16 @@ class ActivitiesController < ApplicationController
       @activity.destroy || raise(ActiveRecord::Rollback)
     end
 
+    # Deleted from the Sidekick chat → stay in the chat, update the side panel
+    if params[:from] == "chat"
+      render turbo_stream: turbo_stream.replace(
+        "sidekick_activities",
+        partial: "ai_chats/activities_card",
+        locals: { event: @event.reload }
+      )
+      return
+    end
+
     if deleted
       redirect_to_event notice: "Activity deleted successfully."
     else

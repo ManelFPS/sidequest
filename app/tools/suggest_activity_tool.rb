@@ -12,18 +12,18 @@ class SuggestActivityTool < RubyLLM::Tool
   parameter :location,    description: "Where the activity takes place (venue and/or city)"
   parameter :price,       type: :number, description: "Estimated price per person in euros"
   parameter :reasoning,   description: "Why this activity fits the group's preferences, budgets and availabilities"
-  parameter :category,    description: "Kind of activity (picks its picture): exactly one key from this list, " \
-                                       "the one that best matches what the group will actually do:\n" \
-                                       "#{Activity.category_guide}"
 
   attr_reader :suggestions
 
-  def initialize(event)
+  # new_only: true → the user asked for MORE/NEW ideas, so repeats are refused
+  def initialize(event, already_suggested: [], new_only: false)
     @event = event
+    @already_suggested = already_suggested.map { |t| t.to_s.downcase }
+    @new_only = new_only
     @suggestions = []
   end
 
-  def execute(title:, description:, location:, price:, reasoning:, category: nil)
+  def execute(title:, description:, location:, price:, reasoning:)
     key = title.downcase
 
     # No duplicate cards within one answer
@@ -31,8 +31,17 @@ class SuggestActivityTool < RubyLLM::Tool
       return { error: "'#{title}' is already shown as a card in this answer." }
     end
 
-    # Already in the event → show it as "added", using the real data
     existing = @event.activities.find_by("LOWER(title) = ?", key)
+
+    # The user wants NEW ideas → refuse anything shown before or already in the event
+    if @new_only && (existing || @already_suggested.include?(key))
+      return {
+        error: "'#{title}' was already suggested or is already in the event. " \
+               "The user asked for NEW ideas – suggest a completely different type of activity."
+      }
+    end
+
+    # Already in the event → show it as "added", using the real data
     if existing
       @suggestions << card(
         existing.title,
@@ -40,7 +49,6 @@ class SuggestActivityTool < RubyLLM::Tool
         existing.location.presence || location,
         existing.price || price,
         reasoning,
-        category: existing.category,
         added: true
       )
       return { success: true, message: "Shown '#{existing.title}' as a card. It is already in the event." }
@@ -55,21 +63,19 @@ class SuggestActivityTool < RubyLLM::Tool
       }
     end
 
-    @suggestions << card(title, description, location, price, reasoning,
-                         category: Activity.category_for(category), added: false)
+    @suggestions << card(title, description, location, price, reasoning, added: false)
     { success: true, message: "Shown '#{title}' to the user as a card with an Add button." }
   end
 
   private
 
-  def card(title, description, location, price, reasoning, category:, added:)
+  def card(title, description, location, price, reasoning, added:)
     {
       "title" => title,
       "description" => description,
       "location" => location,
-      "price" => price.to_f,
+      "price" => price&.to_f,
       "reasoning" => reasoning,
-      "category" => category,
       "added" => added
     }
   end

@@ -69,6 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_134424) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "selected_activity_id"
+    t.string "location"
     t.index ["group_id"], name: "index_events_on_group_id"
     t.index ["selected_activity_id"], name: "index_events_on_selected_activity_id"
   end

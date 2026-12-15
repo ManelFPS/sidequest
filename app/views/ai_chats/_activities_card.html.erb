@@ -5,8 +5,23 @@
     <ul class="sidekick__activities">
       <% event.activities.order(:created_at).each do |activity| %>
         <li>
-          <span><%= activity.title %></span>
-          <span class="sidekick__muted">
+          <% unless event.final_plan? %>
+            <%= button_to event_activity_path(event, activity),
+                          method: :delete,
+                          params: { from: "chat" },
+                          class: "sidekick__delete",
+                          title: "Remove activity",
+                          aria: { label: "Remove #{activity.title}" },
+                          form: { data: { turbo_confirm: "Remove \"#{activity.title}\" from the event?" } } do %>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5" stroke-linecap="round">
+                <path d="M5 12h14"/>
+              </svg>
+            <% end %>
+          <% end %>
+
+          <span class="sidekick__activity-title"><%= activity.title %></span>
+          <span class="sidekick__muted sidekick__activity-price">
             <%= activity.price ? number_to_currency(activity.price, unit: "€", format: "%n\u00A0%u", strip_insignificant_zeros: true) : "" %>
           </span>
         </li>
