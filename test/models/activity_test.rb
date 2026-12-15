@@ -44,4 +44,16 @@ class ActivityTest < ActiveSupport::TestCase
 
     assert_includes Activity.category_guide, "music: concerts, karaoke"
   end
+
+  test "a booking link gets https:// when typed without it, and must be a web link" do
+    activity = create_event.activities.create!(title: "Bowling", booking_url: "  bowling.pt/book ")
+    assert_equal "https://bowling.pt/book", activity.booking_url
+
+    activity.update!(booking_url: "")
+    assert_nil activity.booking_url
+
+    ["javascript:alert(1)", "ftp://files.example.com/x", "https://"].each do |url|
+      assert_not activity.update(booking_url: url), url
+    end
+  end
 end

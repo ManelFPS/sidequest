@@ -64,6 +64,17 @@ class Activity < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0, less_than: 100_000 },
             allow_nil: true
 
+  # Optional booking or ticket page, pasted by the organizer (never made up by SideKick).
+  # "bowling.pt/book" gets https://; only http(s) links with a host, since guests click it too.
+  normalizes :booking_url, with: lambda { |url|
+    url = url.strip
+    next if url.blank?
+
+    url.match?(/\A[a-z][a-z0-9+.-]*:/i) ? url : "https://#{url}" # keeps any scheme, so bad ones fail below
+  }
+  validates :booking_url, length: { maximum: 500 }, allow_nil: true
+  validate :booking_url_is_a_web_link, if: -> { booking_url.present? }
+
   after_create_commit :broadcast_to_event_page
   after_commit :look_up_place_later, on: %i[create update], if: :place_query_changed?
   after_destroy_commit :broadcast_removal
@@ -105,5 +116,14 @@ class Activity < ApplicationRecord
                          target: "sidekick_activities",
                          partial: "ai_chats/activities_card",
                          locals: { event: event }
+  end
+
+  def booking_url_is_a_web_link
+    uri = URI.parse(booking_url)
+    return if uri.is_a?(URI::HTTP) && uri.host.present?
+
+    errors.add(:booking_url, "must be a web link (https://…)")
+  rescue URI::InvalidURIError
+    errors.add(:booking_url, "must be a web link (https://…)")
   end
 end

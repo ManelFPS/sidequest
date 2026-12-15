@@ -19,6 +19,9 @@
 
   <p class="small text-body-secondary fw-medium mb-2">
     <%= [activity_price(activity), activity.location.presence].compact.join(" · ") %>
+    <% if activity.booking_url.present? %>
+      · <%= link_to "Book ↗", activity.booking_url, target: "_blank", rel: "noopener noreferrer" %>
+    <% end %>
   </p>
 
   <% if activity.description.present? %>
