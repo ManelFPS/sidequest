@@ -19,10 +19,10 @@ class LandingAuthTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] input[type=email]", user_session_path
   end
 
-  test "signing in from the landing page goes to My groups" do
+  test "signing in from the landing page goes to the home page" do
     post user_session_path, params: { user: { email: @organizer.email, password: "password123" } }
 
-    assert_redirected_to groups_path
+    assert_redirected_to root_path
   end
 
   test "a wrong password shows the landing page again with the error" do
@@ -33,13 +33,13 @@ class LandingAuthTest < ActionDispatch::IntegrationTest
     assert_select ".alert", /Invalid email or password/i
   end
 
-  test "signing up from the landing page goes to My groups" do
+  test "signing up from the landing page goes to the home page" do
     assert_difference -> { User.count }, 1 do
       post user_registration_path, params: { user: { name: "Ana", email: "ana@example.com",
                                                      password: "secret123", password_confirmation: "secret123" } }
     end
 
-    assert_redirected_to groups_path
+    assert_redirected_to root_path
   end
 
   test "a sign-up error shows the create account card with the error" do
