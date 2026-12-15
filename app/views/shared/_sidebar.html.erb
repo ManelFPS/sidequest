@@ -29,6 +29,7 @@
   </div>
 
   <nav class="nav flex-column gap-1">
+    <%= sidebar_link "Home", root_path, icon: "home" %>
     <%= sidebar_link "My groups", groups_path, icon: "users" %>
 
     <% if own_event?(@event) %>
