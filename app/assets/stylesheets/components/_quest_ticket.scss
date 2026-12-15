@@ -1,0 +1,103 @@
+// The final plan's ticket (events/_finalized_plan): the plan, a tear line and a lime stub.
+// Phones: stub below. From sm up: stub on the right.
+.quest-ticket {
+  --notch: 11px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .22));
+
+  @include media-breakpoint-up(sm) { flex-direction: row; }
+}
+
+.quest-ticket__main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--sq-surface);
+  border-radius: 1rem 1rem 0 0;
+
+  @include media-breakpoint-up(sm) { border-radius: 1rem 0 0 1rem; }
+}
+
+.quest-ticket__picture { display: block; width: 100%; }
+
+.quest-ticket__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  dt {
+    font-size: .7rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+  }
+  dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+}
+
+.quest-ticket__stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: $sq-lime;
+  color: $sq-base;
+  border-top: 2px dashed rgba($sq-base, .45);
+  border-radius: 0 0 1rem 1rem;
+  // Half circles cut out where the tear line meets the edges.
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+
+  @include media-breakpoint-up(sm) {
+    flex-direction: column;
+    justify-content: space-evenly;
+    width: 190px;
+    flex-shrink: 0;
+    text-align: center;
+    border-top: 0;
+    border-left: 2px dashed rgba($sq-base, .45);
+    border-radius: 0 1rem 1rem 0;
+    mask:
+      radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat,
+      radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat;
+  }
+}
+
+.quest-ticket__number { font-size: 2.25rem; font-weight: 800; line-height: 1; }
+.quest-ticket__label { font-size: .75rem; font-weight: 600; }
+.quest-ticket__clock { min-height: 1.5em; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.quest-ticket__stamp {
+  padding: .1rem .6rem;
+  border: 3px solid $sq-base;
+  border-radius: .4rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transform: rotate(-10deg);
+  animation: quest-stamp .35s ease-in both;
+}
+
+@keyframes quest-stamp {
+  from { transform: rotate(-10deg) scale(2.2); opacity: 0; }
+}
+
+// Over the whole page, never in the way of a tap. Removed again by ticket_controller.js.
+.quest-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: $zindex-tooltip;
+  overflow: hidden;
+  pointer-events: none;
+
+  i { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-ticket__stamp { animation: none; }
+}

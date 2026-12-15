@@ -43,6 +43,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # "Add to calendar" on the final plan: /calendar/<signed event id>.ics
+  get "calendar/:id", to: "calendars#show", as: :event_calendar, format: :ics
+
   get "invite/:token", to: "guests/sessions#show", as: :guest_invitation
   post "invite/:token", to: "guests/sessions#create"
 

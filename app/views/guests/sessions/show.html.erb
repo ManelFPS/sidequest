@@ -4,7 +4,7 @@
     <h2 class="mb-1"><%= @event.name %></h2>
     <p class="text-muted mb-4">Hi <strong><%= @participant.name %></strong>, the plan is final!</p>
 
-    <%= render "events/finalized_plan", event: @event %>
+    <%= render "events/finalized_plan", event: @event, participant: @participant %>
 
     <%# Replying (RSVP) needs the guest session, so this POST starts it first. %>
     <%= button_to @event.finalized? ? "Reply: are you coming?" : "See your response",
