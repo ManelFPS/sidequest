@@ -10,7 +10,7 @@ class SuggestActivityTool < RubyLLM::Tool
                                        "use exactly their title from the list."
   parameter :description, description: "One or two sentences describing the activity"
   parameter :location,    description: "Where the activity takes place (venue and/or city)"
-  parameter :price,       type: :number, description: "Estimated price per person in euros"
+  parameter :price,       type: :number, description: "Estimated price per person, in the event's currency"
   parameter :reasoning,   description: "Why this activity fits the group's preferences, budgets and availabilities"
   parameter :category,    description: "Kind of activity (picks its picture): exactly one key from this list, " \
                                        "the one that best matches what the group will actually do:\n" \
@@ -62,8 +62,8 @@ class SuggestActivityTool < RubyLLM::Tool
     min_budget = @event.participants.map(&:budget).compact.min
     if min_budget && price.to_f > min_budget
       return {
-        error: "'#{title}' costs #{price.to_f} € per person, which is above the group's " \
-               "minimum budget of #{min_budget.to_f} €. Suggest a cheaper option instead."
+        error: "'#{title}' costs #{@event.format_money(price)} per person, which is above the group's " \
+               "minimum budget of #{@event.format_money(min_budget)}. Suggest a cheaper option instead."
       }
     end
 

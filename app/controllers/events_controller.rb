@@ -92,7 +92,8 @@ class EventsController < ApplicationController
       :name,
       :description,
       :earliest_date,
-      :latest_date
+      :latest_date,
+      :currency
     )
   end
 

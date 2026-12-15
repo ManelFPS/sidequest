@@ -28,7 +28,7 @@
               <% else %>
                 No dates yet
               <% end %>
-              <% if participant.budget.present? %> · Budget: €<%= participant.budget.to_i %><% end %>
+              <% if participant.budget.present? %> · Budget: <%= money(participant.budget.to_i, event) %><% end %>
             </div>
 
             <% unless participant.access_revoked? %>

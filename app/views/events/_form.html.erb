@@ -24,5 +24,11 @@
     The planning window: the days that could work. Friends pick their free days from these.
   </p>
 
+  <%= f.input :currency,
+              collection: Event::CURRENCIES.map { |code, symbol| ["#{symbol} #{code}", code] },
+              include_blank: false,
+              hint: "Prices and budgets for this event. Amounts aren't converted if you change it later.",
+              wrapper_html: { class: "col-sm-6 px-0" } %>
+
   <%= f.submit @event.persisted? ? "Save changes" : "Create event", class: "btn btn-primary" %>
 <% end %>

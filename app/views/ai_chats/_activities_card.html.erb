@@ -22,7 +22,7 @@
 
           <span class="sidekick__activity-title"><%= activity.title %></span>
           <span class="sidekick__muted sidekick__activity-price">
-            <%= activity.price ? number_to_currency(activity.price, unit: "€", format: "%n\u00A0%u", strip_insignificant_zeros: true) : "" %>
+            <%= activity.price ? money(activity.price, event) : "" %>
           </span>
         </li>
       <% end %>
