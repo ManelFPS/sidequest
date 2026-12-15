@@ -1,31 +1,72 @@
-<%# The final plan. Shown to the organizer (events/show) and to guests
-    (guests/participants/show, guests/sessions/show), so it must fit a phone. Locals: event %>
+<%# The final plan as a ticket. Shown to the organizer (events/show) and to guests
+    (guests/participants/show, guests/sessions/show), so it must fit a phone.
+    ticket_controller.js runs the countdown and, the first time someone opens it, the reveal.
+    Locals: event, participant (optional: the guest whose ticket it is) %>
 <% activity = event.selected_activity %>
+<% participant = local_assigns[:participant] %>
+<% holder = participant ? participant.name : current_user&.name %>
+<% countdown, countdown_unit = ticket_countdown(event) %>
+<% going = event.participants.active.where(rsvp: :going).count %>
 
-<section class="card border-primary mb-4">
-  <%= activity_image_tag activity.category, class: "card-img-top activity-picture-banner" %>
-  <div class="card-body p-4">
-    <p class="small fw-bold text-primary mb-2">IT'S A PLAN</p>
-    <h2 class="mb-2"><%= activity.title %></h2>
+<%# starts-at has no time zone on purpose: 20:00 is 20:00 where the event is. %>
+<section class="quest-ticket mb-3" aria-label="The final plan"
+         data-controller="ticket"
+         data-ticket-starts-at-value="<%= event.scheduled_at.strftime("%Y-%m-%dT%H:%M:%S") %>"
+         data-ticket-key-value="quest-ticket-<%= event.id %>-<%= event.scheduled_at.to_i %>">
+  <div class="quest-ticket__main">
+    <%= activity_image_tag activity.category, class: "activity-picture-banner quest-ticket__picture" %>
 
-    <% if activity.description.present? %>
-      <p class="text-body-secondary"><%= activity.description %></p>
-    <% end %>
+    <div class="p-4">
+      <p class="small fw-bold text-primary mb-2">IT'S A PLAN</p>
+      <h2 class="mb-2"><%= activity.title %></h2>
 
-    <div class="row row-cols-1 row-cols-sm-2 g-3">
-      <% [
-           ["When", event.scheduled_at.strftime("%A, %d %B %Y")],
-           ["Time", event.scheduled_at.strftime("%H:%M")],
-           ["Where", activity.location.presence || "To be confirmed"],
-           ["Price", activity_price(activity)]
-         ].each do |label, value| %>
-        <div class="col">
-          <div class="bg-body-tertiary border rounded-3 p-3 h-100">
-            <p class="small fw-bold text-body-secondary mb-1"><%= label.upcase %></p>
-            <p class="fw-semibold mb-0"><%= value %></p>
-          </div>
-        </div>
+      <% if activity.description.present? %>
+        <p class="text-body-secondary"><%= activity.description %></p>
       <% end %>
+
+      <dl class="quest-ticket__facts mb-0">
+        <% [
+             ["When", event.scheduled_at.strftime("%A, %d %B %Y")],
+             ["Time", event.scheduled_at.strftime("%H:%M")],
+             ["Where", activity.location.presence || "To be confirmed"],
+             ["Price", activity_price(activity)]
+           ].each do |label, value| %>
+          <div>
+            <dt><%= label %></dt>
+            <dd><%= value %></dd>
+          </div>
+        <% end %>
+      </dl>
     </div>
   </div>
+
+  <div class="quest-ticket__stub">
+    <div>
+      <div class="quest-ticket__number" data-ticket-target="number"><%= countdown %></div>
+      <div class="quest-ticket__label" data-ticket-target="unit"><%= countdown_unit %></div>
+      <div class="quest-ticket__clock" data-ticket-target="clock" aria-hidden="true"></div>
+    </div>
+
+    <div class="min-w-0 mw-100">
+      <% if holder.present? %>
+        <div class="quest-ticket__label"><%= participant ? "Ticket for" : "Hosted by" %></div>
+        <div class="fw-bold text-break"><%= holder %></div>
+      <% end %>
+      <div class="small opacity-75"><%= going %> going</div>
+    </div>
+
+    <% if participant&.rsvp == "going" %>
+      <div class="quest-ticket__stamp">Going</div>
+    <% end %>
+  </div>
 </section>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <%# A file every calendar app opens. Not a page, so Turbo must leave it alone. %>
+  <%= link_to "Add to calendar", event_calendar_path(event.signed_id(purpose: :calendar, expires_in: 1.day), format: :ics),
+              class: "btn btn-sm btn-outline-primary", data: { turbo: false } %>
+  <% if activity.location.present? %>
+    <%= link_to "Open map", activity_maps_url(activity.title, activity.location),
+                class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener" %>
+  <% end %>
+</div>
