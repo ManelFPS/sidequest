@@ -1,1 +1,129 @@
-<%= render "pages/landing", card: "sign_in" %>
+<div class="container py-4">
+
+  <% if user_signed_in? %>
+
+    <section class="rounded-4 mb-4 align-items-center"
+            style="
+              min-height: 200px;
+              padding: 40px;
+              background image:
+                linear-gradient(90def, rgba(28, 5, 75, 0.35), rgba(28, 5, 74, 0.05)),
+                url('<%= asset_path("sidequest_banner.png") %>');
+              background-size: cover;
+              background-position: center top;
+              background-repeat: no-repeat;
+              "
+    >
+      <div class="text-white">
+        <h1 class="fw-bold mb-2">
+          Welcome back
+          <span style="color: #b7d936;">
+            <%= current_user.name.presence || current_user.email.split("@").first %>
+          </span>
+        </h1>
+        <p class="fs-5 mb-0">
+          Ready for your next SideQuest?
+        </p>
+      </div>
+    </section>
+
+    <div class="row g-4">
+
+<%# upcoming events %>
+      <div class="col-lg-8">
+
+        <section class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">Upcoming Events</h2>
+            <%= link_to "View all →", groups_path,
+                        class: "text-decoration-none" %>
+          </div>
+
+          <% if @upcoming_events.any? %>
+            <div class="d-flex flex-column gap-3">
+              <% @upcoming_events.each do |event| %>
+                <%= render "groups/event_row", event: event %>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="card border-0 shadow-sm rounded-4">
+              <div class="card-body p-4">
+                <h3 class="h5">Nothing planned yet!</h3>
+                <p class="text-body-secondary mb-3">
+                  Get your group together and plan your next adventure.
+                </p>
+                <%= link_to "Plan an Event", groups_path,
+                            class: "btn btn-primary" %>
+              </div>
+            </div>
+          <% end %>
+        </section>
+
+<%# Groups %>
+        <section>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">Your Groups</h2>
+            <%= link_to "View all ->", groups_path,
+                        class: "text-decoration-none" %>
+          </div>
+
+          <% if @groups.any? %>
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+              <% @groups.each do |group| %>
+                <div class="col">
+                  <%= render "groups/group_card", group: group %>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="card border-0 shadow-sm rounded-4">
+              <div class="card-body p-4">
+                <p class="text-body-secondary">
+                  You haven't created any groups yet.
+                </p>
+                <%= link_to "Create you first group", new_group_path,
+                            class: "btn btn-primary" %>
+              </div>
+            </div>
+          <% end %>
+        </section>
+
+      </div>
+
+<%# Sidebar %>
+      <div class="col-lg-4">
+
+<%# inspiration %>
+        <section
+            class="inspiration-banner mb-4"
+            style="
+              position: relative;
+              width: 100%;
+              aspect-ratio: 1844 / 853;
+              background-image: url('<%= asset_path("inspiration_graphic.png")%>');
+              background-size: 100% 100%;
+              background-repeat: no-repeat;
+              background-position: center;
+              border-radius: 16px;
+              overflow: hidden;
+            "
+        >
+          <%=link_to groups_path,
+              aria: { label: "Plan an Event" },
+              title: "Plan an Event",
+              style: "
+                position: absolute;
+                left: 8%;
+                top: 66%;
+                width: 24%;
+                height: 12%;
+                display: block;
+                cursor: pointer;
+              " do %>
+            <span class="visually-hidden">Plan an Event</span>
+          <% end %>
+        </section>
+      </div>
+    </div>
+  <% end %>
+</div>
