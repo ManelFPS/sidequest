@@ -33,8 +33,7 @@
       <% if @upcoming_events.any? %>
         <div class="d-flex flex-column gap-3">
           <% @upcoming_events.each do |event| %>
-            <div>
-            <%= render "groups/event_row", event: event %>
+            <%= render "groups/event_row", event: event, show_group: true %>
           <% end %>
         </div>
       <% else %>
