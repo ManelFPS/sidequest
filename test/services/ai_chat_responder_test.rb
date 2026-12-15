@@ -15,4 +15,44 @@ class AiChatResponderTest < ActiveSupport::TestCase
     assert_includes prompt, "preferred location: Lisbon"
     assert_includes prompt, "available on: Tue, 12 Jan 2027"
   end
+
+  test "the prompt asks for the message's language and real venues only" do
+    prompt = AiChatResponder.new(AiChat.create!(event: create_event)).send(:system_prompt)
+
+    assert_includes prompt, "Reply in the language the [User message] is written in"
+    assert_includes prompt, "Never invent venue names."
+  end
+
+  test "date questions don't force activity cards, activity requests do" do
+    responder = AiChatResponder.new(AiChat.create!(event: create_event))
+
+    assert_not responder.send(:wants_activity_cards?, "Which date fits most people?")
+    assert_not responder.send(:wants_activity_cards?, "Can you suggest a day?")
+    assert responder.send(:wants_activity_cards?, "Suggest some activities for us")
+    assert responder.send(:wants_activity_cards?, "Which activities could we do on Saturday?")
+  end
+
+  test "model and thinking effort come from config vars; only gpt-4 models get a temperature" do
+    responder = AiChatResponder.new(AiChat.create!(event: create_event))
+    assert_equal "gpt-5.6-terra", AiChatResponder.model
+
+    llm = responder.send(:tuned, RubyLLM.chat(model: AiChatResponder.model))
+    assert_nil llm.instance_variable_get(:@temperature)
+    assert_equal :none, llm.instance_variable_get(:@thinking).effort
+
+    with_env("SIDEKICK_MODEL" => "gpt-4o-mini") do
+      llm = responder.send(:tuned, RubyLLM.chat(model: AiChatResponder.model))
+      assert_in_delta 0.9, llm.instance_variable_get(:@temperature)
+    end
+  end
+
+  private
+
+  def with_env(values)
+    old = values.keys.index_with { |key| ENV[key] }
+    values.each { |key, value| ENV[key] = value }
+    yield
+  ensure
+    old.each { |key, value| ENV[key] = value }
+  end
 end

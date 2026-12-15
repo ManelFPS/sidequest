@@ -1,8 +1,15 @@
 class AiChatResponder
-  MODEL = "gpt-4o-mini"
+  # Model and thinking effort can be changed on Heroku without a deploy:
+  # heroku config:set SIDEKICK_MODEL=gpt-5.4-mini (tested 15 Dec: terra = best ideas, ~7 s; 5.4-mini = 2–4 s)
+  DEFAULT_MODEL = "gpt-5.6-terra"
+  DEFAULT_EFFORT = "none" # terra thinking "low" took 13–24 s for ideas, "none" ~7 s with the same quality
   HISTORY_LIMIT = 20
   # Messages that ask for activities → force the suggestion cards
-  ACTIVITY_REQUEST = /\bactivit|\brecommend|\bsuggest|\bideas?\b|\bfits?\b|what (can|could|should) we do|aktivit|vorschl|empfehl/i
+  ACTIVITY_REQUEST = /\bactivit|\brecommend|\bsuggest|\bideas?\b|what (can|could|should) we do|aktivit|vorschl|empfehl/i
+  # Questions about dates or times → never force cards (unless they also mention activities)
+  DATE_QUESTION = /\b(dates?|days?|when|times?|weekend|schedule)\b|datum|wann/i
+  # A reply that confirms what SideKick asked (needed before anything is removed)
+  CONFIRMATION = /\A\s*(yes|yeah|yep|sure|ok(ay)?|confirm(ed)?|go ahead|do it|sim|ja)\b/i
   # Messages that ask to add or remove something → let the AI use those tools instead
   ADD_REQUEST = /\badd\b|\bremove\b|\bdelete\b|hinzuf|entfern|lösch/i
   # Messages asking which activities fit the budget → show ALL fitting activities
@@ -28,10 +35,15 @@ class AiChatResponder
       new_only: new_only
     )
 
-    llm = RubyLLM.chat(model: MODEL)
-                 .with_instructions(system_prompt)
-                 .with_temperature(0.9)
-                 .with_tools(AddActivityTool.new(@event), suggest_tool, RemoveActivityTool.new(@event))
+    remove_tool = RemoveActivityTool.new(
+      @event,
+      confirmed: user_message.content.to_s.match?(CONFIRMATION),
+      previous_reply: previous_reply(user_message)
+    )
+
+    llm = tuned(RubyLLM.chat(model: self.class.model))
+          .with_instructions(system_prompt)
+          .with_tools(AddActivityTool.new(@event), suggest_tool, remove_tool)
 
     # Guarantee 1: make a tool call mandatory when the user asks for activities and the location is known
     if wants_activity_cards?(user_message.content) && event_location_text != "unknown"
@@ -55,7 +67,29 @@ class AiChatResponder
     clean_reply(reply)
   end
 
+  def self.model
+    ENV.fetch("SIDEKICK_MODEL", DEFAULT_MODEL)
+  end
+
+  def self.effort
+    ENV.fetch("SIDEKICK_EFFORT", DEFAULT_EFFORT)
+  end
+
   private
+
+  # gpt-4 models take a temperature; newer (reasoning) models refuse it and take a thinking effort instead.
+  def tuned(llm)
+    if self.class.model.start_with?("gpt-4")
+      llm.with_temperature(0.9)
+    else
+      llm.with_thinking(effort: self.class.effort.to_sym)
+    end
+  end
+
+  # SideKick's answer just before this message: a removal is only done for activities it named there.
+  def previous_reply(user_message)
+    @ai_chat.ai_messages.where("id < ?", user_message.id).where(role: "assistant").last&.content.to_s
+  end
 
   def system_prompt
     <<~PROMPT
@@ -65,7 +99,8 @@ class AiChatResponder
       dates, budgets or preferences – but activities are always shown as cards.
       When suggesting a date, pick one inside the event's date range on which
       as many participants as possible are available.
-      Answer in the user's language.
+      Reply in the language the [User message] is written in
+      (English unless it is clearly another language).
 
       RECOMMENDING AND ADDING ACTIVITIES
       You have three tools: suggestion, add and remove (see REMOVING ACTIVITIES below).
@@ -85,16 +120,23 @@ class AiChatResponder
       its card is automatically shown as already added.
       Each activity must be one concrete thing to do, ideally with a real venue
       in the event's location (see LOCATION below), never a category or a list of options.
+      Only name a specific venue if you are sure it exists and offers this activity
+      (e.g. Game Over Lisboa for escape rooms). If you are not sure, describe the
+      activity without a venue name (e.g. "Board game café in Lisbon").
+      Never invent venue names.
       Keep titles short and don't put examples in parentheses.
       Always give a realistic price per person in euros.
       Use a price of 0 only if the activity is really free.
 
       REMOVING ACTIVITIES
       You have a tool that removes an activity from the event.
-      If the user clearly names an activity to remove (e.g. "remove the bowling"),
-      remove it and briefly confirm.
-      If the request is vague (e.g. "remove the expensive ones"), first list which
-      activities you would remove and ask for confirmation before removing anything.
+      Removing always needs the user's confirmation first. The first time, the
+      tool removes nothing and tells you what to ask: name each activity you
+      would remove by its exact title and ask the user to reply "yes".
+      Only when the user's next message confirms, call the tool again for
+      exactly those activities.
+      If the request is vague (e.g. "remove the expensive ones"), list the
+      activities you would remove and ask the same way.
       Only confirm removals the tool reported as successful.
 
       EVENT
@@ -290,6 +332,8 @@ class AiChatResponder
   end
 
   def wants_activity_cards?(text)
+    return false if text.match?(DATE_QUESTION) && !text.match?(/activit|aktivit/i)
+
     text.match?(ACTIVITY_REQUEST) && !text.match?(ADD_REQUEST)
   end
 

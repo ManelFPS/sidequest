@@ -252,7 +252,7 @@
   border: none;
   border-radius: 8px;
   background: var(--sk-accent);
-  color: #fff;
+  color: var(--sk-accent-text);
   font-weight: 600;
   cursor: pointer;
 }
@@ -359,7 +359,7 @@
   padding: 12px 14px;
   border: 1px solid var(--sk-border);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03); // slightly lighter than the bubble
+  background: var(--sk-surface-2); // raised card colour that follows the light/dark theme
 
   form { margin: 0; }
 }
@@ -403,7 +403,7 @@
 .chat-suggestion__icon--add {
   border: none;
   background: var(--sk-accent);
-  color: #fff;
+  color: var(--sk-accent-text); // dark on lime: white was hard to read
   cursor: pointer;
   transition: transform .15s, filter .15s;
 

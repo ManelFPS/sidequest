@@ -37,7 +37,13 @@ class ActivitiesController < ApplicationController
     end
 
     # Deleted from the Sidekick chat → stay in the chat, update the side panel
+    # (if it failed, reload the chat with a warning instead of failing silently)
     if params[:from] == "chat"
+      unless deleted
+        return redirect_to event_ai_chat_path(@event), status: :see_other,
+                                                       alert: "The activity could not be deleted."
+      end
+
       render turbo_stream: turbo_stream.replace(
         "sidekick_activities",
         partial: "ai_chats/activities_card",
