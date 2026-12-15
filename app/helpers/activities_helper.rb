@@ -33,6 +33,17 @@ module ActivitiesHelper
     "place_photo_#{activity.id}_#{variant}"
   end
 
+  # The badge on an idea card: who added it.
+  def activity_source_label(activity)
+    if activity.ai?
+      "✦ SideKick"
+    elsif activity.guest?
+      "Suggested by #{activity.suggested_by&.name || 'a guest'}"
+    else
+      "Added by you"
+    end
+  end
+
   def activity_category_options
     Activity::CATEGORIES.map { |key, category| [category[:label], key] }
   end

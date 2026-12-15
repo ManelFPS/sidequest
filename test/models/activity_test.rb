@@ -56,4 +56,17 @@ class ActivityTest < ActiveSupport::TestCase
       assert_not activity.update(booking_url: url), url
     end
   end
+
+  test "a guest suggests at most 5 ideas, and their ideas stay when they're removed" do
+    event = create_event
+    sam = event.participants.create!(name: "Sam")
+    5.times { |n| event.activities.create!(title: "Idea #{n}", source: :guest, suggested_by: sam) }
+
+    sixth = event.activities.new(title: "One more", source: :guest, suggested_by: sam)
+    assert_not sixth.valid?
+    assert_includes sixth.errors[:base], "You can suggest up to 5 ideas"
+
+    sam.destroy
+    assert_equal 5, event.activities.where(source: :guest, suggested_by_id: nil).count
+  end
 end

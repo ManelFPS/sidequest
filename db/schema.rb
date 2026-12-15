@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_133330) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_134424) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,7 +27,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_133330) do
     t.string "category", default: "other", null: false
     t.string "google_place_id"
     t.string "booking_url"
+    t.bigint "suggested_by_id"
     t.index ["event_id"], name: "index_activities_on_event_id"
+    t.index ["suggested_by_id"], name: "index_activities_on_suggested_by_id"
   end
 
   create_table "ai_chats", force: :cascade do |t|
@@ -177,6 +179,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_133330) do
   end
 
   add_foreign_key "activities", "events"
+  add_foreign_key "activities", "participants", column: "suggested_by_id", on_delete: :nullify
   add_foreign_key "ai_chats", "events"
   add_foreign_key "ai_messages", "ai_chats"
   add_foreign_key "availabilities", "participants"

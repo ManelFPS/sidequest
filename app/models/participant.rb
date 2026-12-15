@@ -10,6 +10,9 @@ class Participant < ApplicationRecord
   accepts_nested_attributes_for :availabilities, allow_destroy: true, reject_if: :all_blank
 
   has_many :poll_responses, dependent: :destroy
+  # Their ideas stay when they're removed (the database clears suggested_by_id).
+  has_many :suggested_activities, class_name: "Activity", foreign_key: :suggested_by_id,
+                                  inverse_of: :suggested_by, dependent: nil
 
   validates :name, presence: true
   validates :user_id, uniqueness: { scope: :event_id }, allow_nil: true
