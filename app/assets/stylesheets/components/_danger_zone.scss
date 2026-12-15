@@ -1,0 +1,74 @@
+// "Delete account" on the profile page (devise/registrations/edit): a slim strip with a
+// soft red glow, and a small frosted-glass button whose bin lid lifts on hover.
+.danger-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-bottom: 1.5rem;
+  padding: .85rem 1rem;
+  border: 1px solid rgba($sq-red, .25);
+  border-radius: 1rem;
+  // The glow behind the button, so its frosted glass has something to blur.
+  background:
+    radial-gradient(circle at 92% 50%, rgba($sq-red, .22), transparent 45%),
+    var(--sq-surface);
+}
+
+.danger-zone__title { margin: 0; font-size: .95rem; font-weight: 600; }
+.danger-zone__text { margin: 0; font-size: .8rem; color: var(--bs-secondary-color); }
+
+.btn-glass-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .85rem;
+  border: 1px solid rgba($sq-red, .45);
+  border-top-color: rgba(255, 255, 255, .25); // light catching the top edge
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba($sq-red, .28), rgba($sq-red, .08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 4px 14px rgba($sq-red, .18);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  color: lighten($sq-red, 8%);
+  font-size: .8rem;
+  font-weight: 600;
+  transition: background .2s, box-shadow .2s, color .2s, transform .2s;
+
+  svg { width: 14px; height: 14px; overflow: visible; }
+
+  .bin-lid {
+    transform-box: fill-box;
+    transform-origin: 0% 100%; // hinged at the left
+    transition: transform .25s cubic-bezier(.3, 1.6, .5, 1);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: linear-gradient(135deg, rgba($sq-red, .55), rgba($sq-red, .25));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 22px rgba($sq-red, .38);
+    color: #fff;
+    transform: translateY(-1px);
+
+    .bin-lid { transform: translateY(-2px) rotate(-22deg); }
+  }
+
+  &:focus-visible { outline: 2px solid rgba($sq-red, .7); outline-offset: 2px; }
+  &:active { transform: translateY(0) scale(.97); }
+}
+
+[data-bs-theme="light"] {
+  .btn-glass-danger {
+    color: $sq-light-red;
+    border-top-color: rgba(255, 255, 255, .8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 4px 14px rgba($sq-light-red, .15);
+
+    &:hover, &:focus-visible { background: $sq-light-red; color: #fff; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-glass-danger, .btn-glass-danger .bin-lid { transition: none; }
+  .btn-glass-danger:hover .bin-lid { transform: none; }
+}
