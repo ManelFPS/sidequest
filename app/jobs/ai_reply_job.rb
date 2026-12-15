@@ -14,6 +14,7 @@ class AiReplyJob < ApplicationJob
       suggestions: responder.suggestions
     )
   rescue StandardError => e
+    Sentry.capture_exception(e) # the guest-facing reply hides the error, so report it (production only)
     Rails.logger.error("AiReplyJob failed: #{e.class} – #{e.message}\n#{e.backtrace.first(5).join("\n")}")
 
     # In development show the real error; everywhere else a friendly message.
