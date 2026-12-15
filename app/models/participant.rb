@@ -10,12 +10,19 @@ class Participant < ApplicationRecord
   accepts_nested_attributes_for :availabilities, allow_destroy: true, reject_if: :all_blank
 
   has_many :poll_responses, dependent: :destroy
+  # Their ideas stay when they're removed (the database clears suggested_by_id).
+  has_many :suggested_activities, class_name: "Activity", foreign_key: :suggested_by_id,
+                                  inverse_of: :suggested_by, dependent: nil
 
   validates :name, presence: true
   validates :user_id, uniqueness: { scope: :event_id }, allow_nil: true
   validates :budget, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validate :availability_dates_are_unique
   validate :rsvp_only_once_the_plan_is_final, if: :rsvp_changed?
+  # "How was it?": anonymous (only the score and comment are ever shown), once the event is completed.
+  validates :rating, numericality: { only_integer: true, in: 1..5 }, allow_nil: true
+  validates :rating_comment, length: { maximum: 500 }
+  validate :rating_only_once_completed, if: -> { rating_changed? || rating_comment_changed? }
 
   # The reply to the final plan; nil = no reply yet. Anyone can reply (whatever dates
   # they gave) and change it any time while the event is finalized.
@@ -77,6 +84,14 @@ class Participant < ApplicationRecord
 
   def rsvp_only_once_the_plan_is_final
     errors.add(:rsvp, "can only be given once the plan is final") unless event&.finalized?
+  end
+
+  def rating_only_once_completed
+    if !event&.completed?
+      errors.add(:rating, "can only be given once the event has happened")
+    elsif rsvp_not_going?
+      errors.add(:rating, "is only for people who went")
+    end
   end
 
   # The uniqueness validation on Availability can't see other unsaved rows

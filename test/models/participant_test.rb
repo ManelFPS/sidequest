@@ -86,4 +86,24 @@ class ParticipantTest < ActiveSupport::TestCase
     assert participant.update(rsvp: :not_going)
     assert participant.rsvp_not_going?
   end
+
+  test "a rating is 1 to 5, only once the event is completed, and not from people who couldn't make it" do
+    event = @event
+    activity = event.activities.create!(title: "Bowling")
+    event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                         scheduled_at: Time.zone.local(2027, 1, 15, 20))
+    participant = event.participants.create!(name: "Sam")
+
+    assert_not participant.update(rating: 4), "rated before the event happened"
+
+    event.update_columns(status: Event.statuses[:completed])
+    participant.reload
+    assert participant.update(rating: 4, rating_comment: "Fun")
+    assert_not participant.update(rating: 6)
+    assert_not participant.update(rating: 3, rating_comment: "x" * 501)
+
+    no_show = event.participants.create!(name: "Ana")
+    no_show.update_columns(rsvp: Participant.rsvps[:not_going])
+    assert_not no_show.update(rating: 2)
+  end
 end

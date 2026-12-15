@@ -1,7 +1,7 @@
 <%# One activity idea on the event dashboard. Also rendered by the live broadcast
     (Activity#broadcast_to_event_page), so it must not use current_user. Locals: activity %>
 <div class="bg-body-tertiary border rounded-3 p-3 h-100 d-flex flex-column">
-  <%= activity_image_tag activity.category, class: "activity-picture mb-3" %>
+  <div class="mb-3"><%= activity_picture activity, variant: "card" %></div>
 
   <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
     <h6 class="fw-bold mb-0">
@@ -13,12 +13,15 @@
       <% end %>
     </h6>
     <span class="badge border text-body-secondary fw-medium flex-shrink-0">
-      <%= activity.ai? ? "✦ SideKick" : "Added by you" %>
+      <%= activity_source_label(activity) %>
     </span>
   </div>
 
   <p class="small text-body-secondary fw-medium mb-2">
     <%= [activity_price(activity), activity.location.presence].compact.join(" · ") %>
+    <% if activity.booking_url.present? %>
+      · <%= link_to "Book ↗", activity.booking_url, target: "_blank", rel: "noopener noreferrer" %>
+    <% end %>
   </p>
 
   <% if activity.description.present? %>

@@ -30,10 +30,10 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     link = guest_invitation_url(token: @participant.token)
     message = "Hi Sam, you're invited to Fish & Chips! Share your dates and preferences here:"
 
-    whatsapp = URI(css_select("a[href^='https://wa.me/']").first["href"])
+    whatsapp = URI(css_select("[data-controller=clipboard] a[href^='https://wa.me/']").first["href"])
     assert_equal "#{message}\n#{link}", URI.decode_www_form(whatsapp.query).to_h["text"]
 
-    email = css_select("a[href^='mailto:']").first["href"]
+    email = css_select("[data-controller=clipboard] a[href^='mailto:']").first["href"]
     fields = URI.decode_www_form(email.delete_prefix("mailto:?")).to_h
     assert_equal "Invitation: Fish & Chips", fields["subject"]
     assert_equal "#{message}\r\n#{link}", fields["body"]
@@ -172,6 +172,104 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get event_path(@event)
 
     assert_select "aside.sidebar a[href=?]", event_ai_chat_path(@event), count: 0
+  end
+
+  test "the phone top bar has a SideKick button: a POST until the chat exists, then a link" do
+    sign_in @organizer
+
+    get event_path(@event)
+    assert_select "header.app-topbar form[action=?][method=post] button", event_ai_chat_path(@event),
+                  text: /SideKick/
+
+    AiChat.create!(event: @event)
+    get event_path(@event)
+    assert_select "header.app-topbar a[href=?]", event_ai_chat_path(@event), text: /SideKick/
+    assert_select "header.app-topbar form", count: 0
+  end
+
+  test "no top bar SideKick button on a finalized event or on the SideKick page itself" do
+    AiChat.create!(event: @event)
+    sign_in @organizer
+
+    get event_ai_chat_path(@event)
+    assert_select "header.app-topbar a[href=?]", event_ai_chat_path(@event), count: 0
+
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    get event_path(@event)
+    assert_select "header.app-topbar a[href=?]", event_ai_chat_path(@event), count: 0
+  end
+
+  test "another organizer opening an invite link sees no links to the event's own pages" do
+    AiChat.create!(event: @event)
+    sign_in create_organizer(email: "other@example.com")
+
+    get guest_invitation_path(token: @participant.token)
+
+    assert_response :success
+    assert_select "aside.sidebar a[href=?]", event_path(@event), count: 0
+    assert_select "a[href=?]", event_ai_chat_path(@event), count: 0
+    assert_select "header.app-topbar form[action=?]", event_ai_chat_path(@event), count: 0
+  end
+
+  test "the dashboard shows who we're waiting for, with a Nudge that holds a reminder and their link" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "#waiting-for li", count: 1, text: /Sam\s+dates & preferences/
+    reminder = "Hi Sam, for Weekend trip: please add your dates & preferences. " \
+               "Your personal link:\n#{guest_invitation_url(token: @participant.token)}"
+    assert_select "#waiting-for a[href=?]", "https://wa.me/?text=#{ERB::Util.url_encode(reminder)}", text: /Nudge/
+    assert_select "#waiting-for a[href^='mailto:?subject=Reminder%3A%20Weekend%20trip']"
+  end
+
+  test "once everyone has answered, the dashboard says so" do
+    @participant.update!(submitted_at: Time.current)
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "#waiting-for", count: 0
+    assert_select "p", text: /Everyone has answered and voted/
+  end
+
+  test "Make it final is prefilled with the best free day, and says why" do
+    @event.activities.create!(title: "Bowling")
+    @participant.update!(available_dates: "2027-01-14")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "input[name='event[scheduled_at]'][value=?]", "2027-01-14T19:00"
+    assert_select "#suggested-plan", text: /Thu 14 Jan, when 1 of 1 are free\. Pick a time\./
+  end
+
+  test "after Undo finalize, the suggestion beats the old choice" do
+    bowling = @event.activities.create!(title: "Bowling")
+    @participant.update!(available_dates: "2027-01-14")
+    @event.update_columns(selected_activity_id: bowling.id, scheduled_at: Time.zone.local(2027, 1, 12, 20))
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "input[name='event[scheduled_at]'][value=?]", "2027-01-14T19:00"
+    assert_select "select[name='event[selected_activity_id]'] option[selected][value=?]", bowling.id.to_s
+    assert_select "#suggested-plan", text: /Thu 14 Jan/
+  end
+
+  test "what the organizer typed stays after a validation error" do
+    bowling = @event.activities.create!(title: "Bowling")
+    @participant.update!(available_dates: "2027-01-14")
+    sign_in @organizer
+
+    patch finalize_event_path(@event), params: { event: { selected_activity_id: bowling.id,
+                                                          scheduled_at: "2027-02-20T20:00" } }
+
+    assert_response :unprocessable_entity
+    assert_select "input[name='event[scheduled_at]'][value=?]", "2027-02-20T20:00"
+    assert_select "#suggested-plan", count: 0
   end
 
   test "the organizer creates an event from the new event page" do

@@ -19,6 +19,7 @@ class EventsController < ApplicationController
   end
 
   def show
+    @event.complete_if_past!
   end
 
   def edit
@@ -57,7 +58,7 @@ class EventsController < ApplicationController
     @event.reopen!
     redirect_to event_path(@event), status: :see_other,
                 notice: "The event is open again. Voting has reopened and guests' replies were cleared. " \
-                        "Your last choice is filled in under Make it final."
+                        "Make it final is filled in again, with the group's best pick if there is one."
   end
 
   # Everything in the event (participants, activities, polls, votes, SideKick chat) goes with it.

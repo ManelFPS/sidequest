@@ -42,9 +42,36 @@ class Event < ApplicationRecord
     finalized? || completed?
   end
 
+  # A finalized event is completed from the day after its plan. There's no scheduler, so
+  # pages that show events call these first (lazy). complete_past! works on any scope,
+  # e.g. current_user.events.complete_past!
+  def self.complete_past!
+    finalized.where(scheduled_at: ...Date.current.beginning_of_day).update_all(status: statuses[:completed])
+  end
+
+  def complete_if_past!
+    return unless finalized? && scheduled_at.present? && scheduled_at < Date.current.beginning_of_day
+
+    update_columns(status: :completed)
+  end
+
+  # "How was it?" (anonymous): the average of 1–5, nil before the first rating.
+  def average_rating
+    rated_participants.average(:rating)&.round(1)
+  end
+
+  def ratings_count
+    rated_participants.count
+  end
+
+  # [[rating, comment], ...], newest first. Never names: ratings are anonymous.
+  def rating_comments
+    rated_participants.where.not(rating_comment: [nil, ""]).order(updated_at: :desc).pluck(:rating, :rating_comment)
+  end
+
   # Undo "finalize" (organizer only, EventsController#reopen). Only the RSVP replies are
   # cleared, since they answered a plan that may change. The chosen activity and time stay
-  # (so "Make it final" is prefilled), and polls reopen with every vote untouched.
+  # (prefilled in "Make it final" when there's no suggestion), and polls reopen with every vote untouched.
   def reopen!
     transaction do
       participants.update_all(rsvp: nil) # skips the "only once the plan is final" rule on purpose
@@ -76,7 +103,100 @@ class Event < ApplicationRecord
     groups
   end
 
+  # What "Make it final" is prefilled with (only a prefill: the organizer decides).
+  # Activity: the winner of the latest activity poll with votes. Time: the winner of the latest
+  # date poll with votes if still ahead and in the window, else the day most people are free
+  # at 19:00. Returns { activity:, activity_poll:, starts_at:, date_poll:, free_count: }, or {}.
+  def suggested_plan
+    plan = {}
+    voted = polls.includes(:poll_responses).order(created_at: :desc).select { |poll| poll.poll_responses.any? }
+
+    if (poll = voted.find(&:activities?)) && (winner = poll_winner(poll))
+      plan.merge!(activity: winner.activity, activity_poll: poll)
+    end
+
+    plan.merge(suggested_time(voted.find(&:dates?)))
+  end
+
+  # Who the group is still waiting for, while the event is open: { participant => to-dos },
+  # where a to-do is :answer (no dates & preferences yet) or a Poll they haven't voted in.
+  # Active participants only, without the organizer's own participant (no nudging yourself).
+  def waiting_on
+    return {} if final_plan?
+
+    open_polls = polls.includes(:poll_responses).order(:created_at).to_a
+    others = participants.active.order(:created_at).reject { |participant| participant.user_id == group.user_id }
+
+    others.each_with_object({}) do |participant, waiting|
+      todos = todos_for(participant, open_polls)
+      waiting[participant] = todos if todos.any?
+    end
+  end
+
+  # The group's other events with guests to copy (ParticipantsController#copy), newest first.
+  def guest_list_sources
+    group.events.where.not(id: id)
+         .where(id: Participant.active.where(user_id: nil).select(:event_id))
+         .order(earliest_date: :desc)
+  end
+
+  # Reuse another event's guest list: names only, each with a new personal link. Their
+  # answers belong to the old event and aren't copied. Skips revoked guests, the organizer's
+  # own participant and names already here. Returns the new participants.
+  def copy_guests_from(other_event)
+    taken = participants.pluck(:name).map(&:downcase)
+
+    transaction do
+      other_event.participants.active.where(user_id: nil).order(:created_at).filter_map do |guest|
+        next if taken.include?(guest.name.downcase)
+
+        taken << guest.name.downcase
+        participants.create!(name: guest.name)
+      end
+    end
+  end
+
   private
+
+  # The top option of a poll, if anyone ranked it (none-of-the-above-only polls have none).
+  def poll_winner(poll)
+    top = poll.results.first
+    top[:option] if top && top[:points].positive?
+  end
+
+  def suggested_time(date_poll)
+    poll_time(date_poll) || best_free_time || {}
+  end
+
+  # The date poll's winner, if it's still ahead and inside the window.
+  def poll_time(date_poll)
+    winner = date_poll && poll_winner(date_poll)
+    return unless winner && winner.starts_at > Time.current && selectable_dates.cover?(winner.starts_at.to_date)
+
+    { starts_at: winner.starts_at, date_poll: date_poll }
+  end
+
+  # The day most people are free, at 19:00 (the organizer picks the real time).
+  def best_free_time
+    window = selectable_dates
+    day, count = free_counts.select { |date, _count| window.cover?(date) }.min_by { |date, count| [-count, date] }
+    return unless day
+
+    starts_at = day.in_time_zone.change(hour: 19)
+    { starts_at: starts_at, free_count: count } if starts_at > Time.current
+  end
+
+  def rated_participants
+    participants.active.where.not(rating: nil)
+  end
+
+  # Uses the preloaded poll responses, so no query per participant.
+  def todos_for(participant, open_polls)
+    unvoted = open_polls.select do |poll|
+      poll.poll_responses.none? { |response| response.participant_id == participant.id }
+    end
+    participant.submitted? ? unvoted : [:answer, *unvoted]
+  end
 
   def valid_date_range
     return if earliest_date.blank? || latest_date.blank?

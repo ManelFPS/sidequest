@@ -73,7 +73,8 @@ class ActivitiesController < ApplicationController
       :description,
       :location,
       :price,
-      :category
+      :category,
+      :booking_url
     )
   end
 

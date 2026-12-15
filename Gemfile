@@ -84,3 +84,6 @@ gem "ruby_llm"
 gem "redcarpet"
 gem "sidekiq"
 gem "redis", ">= 4.0"
+
+gem "sentry-ruby", "~> 7.3"
+gem "sentry-rails", "~> 7.3"

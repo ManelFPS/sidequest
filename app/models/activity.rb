@@ -49,13 +49,18 @@ class Activity < ApplicationRecord
   end
 
   belongs_to :event
+  # Ideas guests add from their invite page (Guests::ActivitiesController).
+  belongs_to :suggested_by, class_name: "Participant", optional: true
+
+  GUEST_SUGGESTION_LIMIT = 5 # per guest and event
 
   # Deleting an activity removes it from any poll (and the votes for it).
   has_many :poll_options, dependent: :destroy
 
   enum :source, {
     manual: 0,
-    ai: 1
+    ai: 1,
+    guest: 2
   }, validate: true
 
   validates :title, presence: true
@@ -64,11 +69,38 @@ class Activity < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0, less_than: 100_000 },
             allow_nil: true
 
+  # Optional booking or ticket page, pasted by the organizer (never made up by SideKick).
+  # "bowling.pt/book" gets https://; only http(s) links with a host, since guests click it too.
+  normalizes :booking_url, with: lambda { |url|
+    url = url.strip
+    next if url.blank?
+
+    url.match?(/\A[a-z][a-z0-9+.-]*:/i) ? url : "https://#{url}" # keeps any scheme, so bad ones fail below
+  }
+  validates :booking_url, length: { maximum: 500 }, allow_nil: true
+  validate :guest_suggestion_allowed, on: :create, if: :guest?
+  validate :booking_url_is_a_web_link, if: -> { booking_url.present? }
+
   after_create_commit :broadcast_to_event_page
+  after_commit :look_up_place_later, on: %i[create update], if: :place_query_changed?
   after_destroy_commit :broadcast_removal
   after_update_commit :broadcast_activities_card
 
   private
+
+  # Real photos (GooglePlaces): look the place up again when its name or location changes.
+  # Without a location a bare "Picnic" could match anywhere, so it keeps the drawing.
+  def place_query_changed?
+    GooglePlaces.enabled? && (saved_change_to_title? || saved_change_to_location?)
+  end
+
+  def look_up_place_later
+    if location.present?
+      PlaceLookupJob.perform_later(self)
+    elsif google_place_id
+      update_column(:google_place_id, nil)
+    end
+  end
 
   def broadcast_to_event_page
     broadcast_remove_to event, target: "activities_empty"
@@ -90,5 +122,24 @@ class Activity < ApplicationRecord
                          target: "sidekick_activities",
                          partial: "ai_chats/activities_card",
                          locals: { event: event }
+  end
+
+  def booking_url_is_a_web_link
+    uri = URI.parse(booking_url)
+    return if uri.is_a?(URI::HTTP) && uri.host.present?
+
+    errors.add(:booking_url, "must be a web link (https://…)")
+  rescue URI::InvalidURIError
+    errors.add(:booking_url, "must be a web link (https://…)")
+  end
+
+  # Guests only add ideas while the event is open (the model lock, like votes and RSVP),
+  # and at most GUEST_SUGGESTION_LIMIT each.
+  def guest_suggestion_allowed
+    if event&.final_plan?
+      errors.add(:base, "The plan is final, so new ideas are closed")
+    elsif suggested_by && Activity.where(suggested_by: suggested_by).count >= GUEST_SUGGESTION_LIMIT
+      errors.add(:base, "You can suggest up to #{GUEST_SUGGESTION_LIMIT} ideas")
+    end
   end
 end

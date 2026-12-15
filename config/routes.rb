@@ -28,6 +28,7 @@ Rails.application.routes.draw do
       # The organizer takes part too: POST /events/:event_id/participants/join
       collection do
         post :join
+        post :copy # reuse another event's guest list
       end
 
       member do
@@ -46,6 +47,9 @@ Rails.application.routes.draw do
   # "Add to calendar" on the final plan: /calendar/<signed event id>.ics
   get "calendar/:id", to: "calendars#show", as: :event_calendar, format: :ics
 
+  # A real photo of an activity's place (Google Places), by signed activity id
+  get "place-photos/:id", to: "place_photos#show", as: :place_photo
+
   get "invite/:token", to: "guests/sessions#show", as: :guest_invitation
   post "invite/:token", to: "guests/sessions#create"
 
@@ -55,7 +59,10 @@ Rails.application.routes.draw do
     resources :events, only: [] do
       resource :participant, only: %i[show edit update] do
         patch :rsvp # Going / Maybe / Can't make it, once the plan is final
+        patch :rate # "How was it?", once the event is completed
       end
+
+      resources :activities, only: :create # guests suggest an idea
 
       # A guest's ballot for one poll: /guests/events/:event_id/polls/:poll_id/response
       resources :polls, only: [] do

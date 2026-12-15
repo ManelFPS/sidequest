@@ -8,6 +8,7 @@ module Guests
     before_action :set_guest_participant
     before_action :ensure_responses_open, only: %i[edit update]
     before_action :ensure_plan_final, only: :rsvp
+    before_action :ensure_completed, only: :rate
 
     RSVP_THANKS = {
       "going" => "Thanks! You're going.",
@@ -41,7 +42,28 @@ module Guests
       end
     end
 
+    # "How was it?" once the event has happened; anonymous, and can be changed.
+    def rate
+      if @participant.update(rating_params)
+        redirect_to guests_event_participant_path(@event), notice: "Thanks for rating!", status: :see_other
+      else
+        redirect_to guests_event_participant_path(@event),
+                    alert: @participant.errors.full_messages.to_sentence, status: :see_other
+      end
+    end
+
     private
+
+    def ensure_completed
+      return if @event.completed?
+
+      redirect_to guests_event_participant_path(@event),
+                  alert: "You can rate it once the event has happened.", status: :see_other
+    end
+
+    def rating_params
+      params.require(:participant).permit(:rating, :rating_comment)
+    end
 
     def ensure_plan_final
       return if @event.finalized?

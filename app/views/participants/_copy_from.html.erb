@@ -1,0 +1,19 @@
+<%# Organizer: reuse the guest list of another event in this group (ParticipantsController#copy).
+    Only shown when there is one to copy from. Locals: event %>
+<% sources = event.guest_list_sources %>
+
+<% if sources.any? %>
+  <%= form_with url: copy_event_participants_path(event), method: :post, class: "mt-1" do |f| %>
+    <%= f.label :from_event_id, "Or copy guests from another event in #{event.group.name}",
+                class: "form-label small text-body-secondary mb-1" %>
+    <div class="row g-2">
+      <div class="col">
+        <%= f.select :from_event_id, options_from_collection_for_select(sources, :id, :name),
+                     {}, class: "form-select" %>
+      </div>
+      <div class="col-auto">
+        <%= f.submit "Copy guests", class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

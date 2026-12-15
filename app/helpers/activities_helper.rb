@@ -14,6 +14,36 @@ module ActivitiesHelper
     image_tag(picture, alt: "", **)
   end
 
+  # The activity's picture: its category drawing, swapped for a real photo of the place when
+  # Google has one (PlacePhotosController, loaded lazily so the page itself stays fast).
+  # variant: "card" (dashboard idea cards) or "banner" (the final plan ticket).
+  def activity_picture(activity, variant:)
+    css_class = PlacePhotosController::VARIANTS.fetch(variant)
+    drawing = activity_image_tag(activity.category, class: css_class)
+    return drawing unless activity.google_place_id.present? && GooglePlaces.enabled?
+
+    signed_id = activity.signed_id(purpose: :place_photo, expires_in: 1.day)
+    turbo_frame_tag place_photo_frame_id(activity, variant),
+                    src: place_photo_path(signed_id, variant: variant), loading: :lazy do
+      drawing
+    end
+  end
+
+  def place_photo_frame_id(activity, variant)
+    "place_photo_#{activity.id}_#{variant}"
+  end
+
+  # The badge on an idea card: who added it.
+  def activity_source_label(activity)
+    if activity.ai?
+      "✦ SideKick"
+    elsif activity.guest?
+      "Suggested by #{activity.suggested_by&.name || 'a guest'}"
+    else
+      "Added by you"
+    end
+  end
+
   def activity_category_options
     Activity::CATEGORIES.map { |key, category| [category[:label], key] }
   end

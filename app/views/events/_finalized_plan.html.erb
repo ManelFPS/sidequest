@@ -14,7 +14,7 @@
          data-ticket-starts-at-value="<%= event.scheduled_at.strftime("%Y-%m-%dT%H:%M:%S") %>"
          data-ticket-key-value="quest-ticket-<%= event.id %>-<%= event.scheduled_at.to_i %>">
   <div class="quest-ticket__main">
-    <%= activity_image_tag activity.category, class: "activity-picture-banner quest-ticket__picture" %>
+    <%= activity_picture activity, variant: "banner" %>
 
     <div class="p-4">
       <p class="small fw-bold text-primary mb-2">IT'S A PLAN</p>
@@ -68,5 +68,10 @@
   <% if activity.location.present? %>
     <%= link_to "Open map", activity_maps_url(activity.title, activity.location),
                 class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener" %>
+  <% end %>
+  <%# Pasted by the organizer; Activity only allows http(s) links. %>
+  <% if activity.booking_url.present? %>
+    <%= link_to "Book", activity.booking_url,
+                class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener noreferrer" %>
   <% end %>
 </div>
