@@ -30,7 +30,7 @@
                  ["🎯", "Suggest 3 activities that fit everyone's budget"],
                  ["📅", "Which date works best for the group?"],
                  ["💬", "Summarize everyone's preferences"],
-                 ["💶", "What is the average budget of the group?"]
+                 ["💰", "What is the average budget of the group?"]
                ].each do |icon, text| %>
               <button type="button" class="sidekick__chip"
                       data-action="chat#suggest"
@@ -75,7 +75,7 @@
         <% [
             ["📅", "Which date works best?", "Which date works best for the group?"],
             ["💬", "Summarize preferences", "Summarize everyone's preferences"],
-            ["💶", "Lowest budget?", "What is the lowest budget in the group, and which activities fit it?"]
+            ["💰", "Lowest budget?", "What is the lowest budget in the group, and which activities fit it?"]
           ].each do |icon, label, text| %>
           <button type="button" class="sidekick__quick-chip"
                   data-action="chat#suggest"
@@ -150,7 +150,7 @@
               <span class="sidekick__initial"><%= participant.name.first.upcase %></span>
               <span class="sidekick__person-name"><%= participant.name %></span>
               <span class="sidekick__person-budget">
-                <%= participant.budget ? number_to_currency(participant.budget, unit: "€", format: "%n %u", strip_insignificant_zeros: true) : "—" %>
+                <%= participant.budget ? money(participant.budget, @event) : "—" %>
               </span>
             </li>
           <% end %>

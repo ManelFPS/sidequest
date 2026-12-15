@@ -47,7 +47,7 @@ class AddActivityToolTest < ActiveSupport::TestCase
     @event.participants.create!(name: "Ana", budget: 30)
 
     assert_no_difference -> { Activity.count } do
-      assert_match(/above the group's minimum budget of 10.0/, add[:error]) # price 12
+      assert_match(/costs €12 per person, which is above the group's minimum budget of €10/, add[:error])
     end
 
     @event.participants.update_all(budget: nil)

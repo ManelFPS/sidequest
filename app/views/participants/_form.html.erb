@@ -8,7 +8,7 @@
   <% end %>
 
   <%= f.input :name, label: "Name" %>
-  <%= f.input :budget, label: "Budget (€)", input_html: { min: 0, step: 1 } %>
+  <%= f.input :budget, label: "Budget (#{@participant.event.currency_symbol})", input_html: { min: 0, step: 1 } %>
   <%= f.input :preferred_location, label: "Preferred location" %>
   <%= f.input :preferences, label: "Preferences (dietary, activities…)", input_html: { rows: 3 } %>
 

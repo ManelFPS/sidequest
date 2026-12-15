@@ -125,7 +125,7 @@ class AiChatResponder
       activity without a venue name (e.g. "Board game café in Lisbon").
       Never invent venue names.
       Keep titles short and don't put examples in parentheses.
-      Always give a realistic price per person in euros.
+      Always give a realistic price per person in #{@event.currency} (#{@event.currency_symbol}).
       Use a price of 0 only if the activity is really free.
 
       REMOVING ACTIVITIES
@@ -229,7 +229,7 @@ class AiChatResponder
 
       "- #{p.name} " \
         "| preferences: #{p.preferences.presence || 'unknown'} " \
-        "| budget: #{p.budget ? "#{p.budget.to_f} €" : 'unknown'} " \
+        "| budget: #{p.budget ? @event.format_money(p.budget) : 'unknown'} " \
         "| preferred location: #{p.preferred_location.presence || 'unknown'} " \
         "| available on: #{dates.presence || 'unknown'}"
     end.join("\n")
@@ -242,7 +242,7 @@ class AiChatResponder
     activities.map do |a|
       "- #{a.title} " \
         "(location: #{a.location.presence || 'unknown'}, " \
-        "price: #{a.price ? "#{a.price.to_f} €" : 'unknown'})" \
+        "price: #{a.price ? @event.format_money(a.price) : 'unknown'})" \
         "#{": #{a.description}" if a.description.present?}"
     end.join("\n")
   end
@@ -270,8 +270,8 @@ class AiChatResponder
 
     budgets = @event.participants.map(&:budget).compact
 
-    "Price limit per person: #{min_budget.to_f} € (the lowest budget in the group). " \
-      "Budgets range from #{min_budget.to_f} € to #{budgets.max.to_f} €. " \
+    "Price limit per person: #{@event.format_money(min_budget)} (the lowest budget in the group). " \
+      "Budgets range from #{@event.format_money(min_budget)} to #{@event.format_money(budgets.max)}. " \
       "#{budgets.size} of #{@event.participants.size} participants entered a budget."
   end
 
@@ -283,9 +283,10 @@ class AiChatResponder
     cheap = (limit * 0.25).round
     mid = (limit * 0.6).round
 
-    "The price limit is #{limit.round} € per person. Use the whole range: " \
-      "one budget option (0–#{cheap} €), one mid-range option (#{cheap}–#{mid} €) " \
-      "and one premium option (#{mid}–#{limit.round} €). " \
+    "The price limit is #{@event.format_money(limit.round)} per person. Use the whole range: " \
+      "one budget option (#{@event.format_money(0)}–#{@event.format_money(cheap)}), " \
+      "one mid-range option (#{@event.format_money(cheap)}–#{@event.format_money(mid)}) " \
+      "and one premium option (#{@event.format_money(mid)}–#{@event.format_money(limit.round)}). " \
       "Don't keep all ideas cheap when the budget is high."
   end
 
@@ -295,7 +296,7 @@ class AiChatResponder
   end
 
   def min_budget_text
-    min_budget ? "#{min_budget.to_f.round} €" : "not known yet"
+    min_budget ? @event.format_money(min_budget.round) : "not known yet"
   end
 
   def selected_activity_title
@@ -321,7 +322,7 @@ class AiChatResponder
 
     previous_suggestions.map do |s|
       status = s["added"] ? "added" : "not added"
-      price = s["price"] ? "#{s['price']} €" : "price unknown"
+      price = s["price"] ? @event.format_money(s["price"]) : "price unknown"
       "- #{s['title']} (#{s['location']}, #{price}, #{status})"
     end.join("\n")
   end

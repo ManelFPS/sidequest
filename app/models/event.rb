@@ -26,7 +26,11 @@ class Event < ApplicationRecord
     completed: 3
   }, validate: true
 
+  # Prices and budgets are plain numbers in the event's currency; the organizer picks it.
+  CURRENCIES = { "EUR" => "€", "USD" => "$", "GBP" => "£" }.freeze
+
   validates :name, :earliest_date, :latest_date, presence: true
+  validates :currency, inclusion: { in: CURRENCIES.keys }
 
   validates :selected_activity_id, :scheduled_at,
             presence: true,
@@ -37,6 +41,17 @@ class Event < ApplicationRecord
   validate :scheduled_date_within_range, if: :final_plan?
   # Only when finalizing: once the day has passed, the event must still be savable.
   validate :scheduled_at_not_in_the_past, if: -> { finalized? && will_save_change_to_status? }
+
+  def currency_symbol
+    CURRENCIES.fetch(currency, "€")
+  end
+
+  # "$12", "€12.50" (whole amounts without decimals, others with two): used by the views
+  # (ApplicationHelper#money) and by SideKick's prompt and tools.
+  def format_money(amount)
+    precision = (amount.to_d % 1).zero? ? 0 : 2
+    ActiveSupport::NumberHelper.number_to_currency(amount, unit: currency_symbol, format: "%u%n", precision: precision)
+  end
 
   def final_plan?
     finalized? || completed?
