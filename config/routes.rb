@@ -46,6 +46,9 @@ Rails.application.routes.draw do
   # "Add to calendar" on the final plan: /calendar/<signed event id>.ics
   get "calendar/:id", to: "calendars#show", as: :event_calendar, format: :ics
 
+  # A real photo of an activity's place (Google Places), by signed activity id
+  get "place-photos/:id", to: "place_photos#show", as: :place_photo
+
   get "invite/:token", to: "guests/sessions#show", as: :guest_invitation
   post "invite/:token", to: "guests/sessions#create"
 

@@ -1,7 +1,7 @@
 <%# One activity idea on the event dashboard. Also rendered by the live broadcast
     (Activity#broadcast_to_event_page), so it must not use current_user. Locals: activity %>
 <div class="bg-body-tertiary border rounded-3 p-3 h-100 d-flex flex-column">
-  <%= activity_image_tag activity.category, class: "activity-picture mb-3" %>
+  <div class="mb-3"><%= activity_picture activity, variant: "card" %></div>
 
   <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
     <h6 class="fw-bold mb-0">
