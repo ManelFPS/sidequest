@@ -3,7 +3,7 @@ class ParticipantsController < ApplicationController
   before_action :set_event
   # Invite links can still be regenerated or revoked after finalizing,
   # so guests can be given (or denied) access to the final plan.
-  before_action :ensure_event_open, only: %i[create edit update destroy]
+  before_action :ensure_event_open, only: %i[create copy edit update destroy]
   before_action :set_participant, only: %i[edit update destroy regenerate_access revoke_access]
 
   def create
@@ -14,6 +14,20 @@ class ParticipantsController < ApplicationController
                   notice: "#{@participant.name} added. Copy their invite link below."
     else
       redirect_to @event, alert: @participant.errors.full_messages.to_sentence
+    end
+  end
+
+  # Reuse the guest list of another event in the same group (names only, new links).
+  def copy
+    source = @event.group.events.where.not(id: @event.id).find(params[:from_event_id])
+    copied = @event.copy_guests_from(source)
+
+    if copied.any?
+      redirect_to @event, status: :see_other,
+                          notice: "Added #{copied.map(&:name).to_sentence} from #{source.name}. " \
+                                  "Send them their links below."
+    else
+      redirect_to @event, status: :see_other, notice: "Everyone from #{source.name} is already here."
     end
   end
 
@@ -53,7 +67,7 @@ class ParticipantsController < ApplicationController
     if participant.nil?
       if @event.final_plan?
         return redirect_to event_path(@event), status: :see_other,
-                           alert: "You didn't join this event before it was finalized."
+                                               alert: "You didn't join this event before it was finalized."
       end
 
       participant = @event.participants.create!(

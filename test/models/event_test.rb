@@ -108,4 +108,25 @@ class EventTest < ActiveSupport::TestCase
 
     assert_equal({ sam => [:answer, poll], ana => [poll] }, event.waiting_on)
   end
+
+  test "copy_guests_from: names only, new links; skips revoked, the organizer and names already here" do
+    organizer = create_organizer
+    old = create_event(user: organizer)
+    sam = old.participants.create!(name: "Sam", budget: 30, submitted_at: Time.current, available_dates: "2027-01-12")
+    old.participants.create!(name: "ana")
+    old.participants.create!(name: "Gone", access_revoked_at: Time.current)
+    old.participants.create!(name: "Me", user: organizer)
+    new_event = old.group.events.create!(name: "Next", earliest_date: Date.new(2027, 2, 1),
+                                         latest_date: Date.new(2027, 2, 5))
+    new_event.participants.create!(name: "Ana")
+
+    copied = new_event.copy_guests_from(old)
+
+    assert_equal ["Sam"], copied.map(&:name)
+    assert_not_equal sam.token, copied.first.token
+    assert_nil copied.first.budget
+    assert_not copied.first.submitted?
+    assert_empty copied.first.availabilities
+    assert_equal [old], new_event.guest_list_sources.to_a
+  end
 end

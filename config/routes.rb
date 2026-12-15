@@ -28,6 +28,7 @@ Rails.application.routes.draw do
       # The organizer takes part too: POST /events/:event_id/participants/join
       collection do
         post :join
+        post :copy # reuse another event's guest list
       end
 
       member do

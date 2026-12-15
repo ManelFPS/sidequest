@@ -91,6 +91,29 @@ class Event < ApplicationRecord
     end
   end
 
+  # The group's other events with guests to copy (ParticipantsController#copy), newest first.
+  def guest_list_sources
+    group.events.where.not(id: id)
+         .where(id: Participant.active.where(user_id: nil).select(:event_id))
+         .order(earliest_date: :desc)
+  end
+
+  # Reuse another event's guest list: names only, each with a new personal link. Their
+  # answers belong to the old event and aren't copied. Skips revoked guests, the organizer's
+  # own participant and names already here. Returns the new participants.
+  def copy_guests_from(other_event)
+    taken = participants.pluck(:name).map(&:downcase)
+
+    transaction do
+      other_event.participants.active.where(user_id: nil).order(:created_at).filter_map do |guest|
+        next if taken.include?(guest.name.downcase)
+
+        taken << guest.name.downcase
+        participants.create!(name: guest.name)
+      end
+    end
+  end
+
   private
 
   # Uses the preloaded poll responses, so no query per participant.
