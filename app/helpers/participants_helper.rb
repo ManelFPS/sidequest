@@ -13,11 +13,12 @@ module ParticipantsHelper
   end
 
   # A reminder for someone the group is waiting for (Event#waiting_on), with their own link.
+  # Worded so it also works as a first message (copied guests haven't had their link yet).
   # One message per person: a group message would show everyone's personal links.
   def nudge_message(participant, todos)
     tasks = todos.map { |todo| todo == :answer ? "add your dates & preferences" : "vote in \"#{todo.question}\"" }
 
-    "Hi #{participant.name}, a quick reminder for #{participant.event.name}: please #{tasks.to_sentence}. " \
+    "Hi #{participant.name}, for #{participant.event.name}: please #{tasks.to_sentence}. " \
       "Your personal link:\n#{guest_invitation_url(token: participant.token)}"
   end
 

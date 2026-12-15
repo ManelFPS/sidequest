@@ -219,7 +219,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get event_path(@event)
 
     assert_select "#waiting-for li", count: 1, text: /Sam\s+dates & preferences/
-    reminder = "Hi Sam, a quick reminder for Weekend trip: please add your dates & preferences. " \
+    reminder = "Hi Sam, for Weekend trip: please add your dates & preferences. " \
                "Your personal link:\n#{guest_invitation_url(token: @participant.token)}"
     assert_select "#waiting-for a[href=?]", "https://wa.me/?text=#{ERB::Util.url_encode(reminder)}", text: /Nudge/
     assert_select "#waiting-for a[href^='mailto:?subject=Reminder%3A%20Weekend%20trip']"
