@@ -62,6 +62,8 @@ Rails.application.routes.draw do
         patch :rate # "How was it?", once the event is completed
       end
 
+      resources :activities, only: :create # guests suggest an idea
+
       # A guest's ballot for one poll: /guests/events/:event_id/polls/:poll_id/response
       resources :polls, only: [] do
         resource :response, only: %i[new create edit update], controller: "poll_responses"

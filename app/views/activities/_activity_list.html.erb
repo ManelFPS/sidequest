@@ -15,7 +15,7 @@
     </div>
 
     <div id="activities" class="row g-3">
-      <% event.activities.order(created_at: :desc).each do |activity| %>
+      <% event.activities.includes(:suggested_by).order(created_at: :desc).each do |activity| %>
         <%= render "activities/activity_column", activity: activity %>
       <% end %>
     </div>

@@ -13,7 +13,7 @@
       <% end %>
     </h6>
     <span class="badge border text-body-secondary fw-medium flex-shrink-0">
-      <%= activity.ai? ? "✦ SideKick" : "Added by you" %>
+      <%= activity_source_label(activity) %>
     </span>
   </div>
 
