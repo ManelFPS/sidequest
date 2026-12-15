@@ -56,16 +56,28 @@ class PollsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='activity_poll[activity_ids][]'][checked]", count: 2
   end
 
-  test "a picked day without a time is rejected, and the form keeps the days and times" do
+  test "a picked day without a time gets 19:00" do
+    assert_difference "Poll.count", 1 do
+      post event_polls_path(@event), params: {
+        date_poll: { question: "When?", days: "2027-01-12, 2027-01-15",
+                     times: { "2027-01-12" => "20:30", "2027-01-15" => "" } }
+      }
+    end
+
+    assert_equal [Time.zone.local(2027, 1, 12, 20, 30), Time.zone.local(2027, 1, 15, 19)],
+                 Poll.last.poll_options.order(:starts_at).pluck(:starts_at)
+  end
+
+  test "an impossible time is rejected, and the form keeps the days and times" do
     assert_no_difference "Poll.count" do
       post event_polls_path(@event), params: {
         date_poll: { question: "When?", days: "2027-01-12, 2027-01-15",
-                     times: { "2027-01-12" => "19:00", "2027-01-15" => "" } }
+                     times: { "2027-01-12" => "19:00", "2027-01-15" => "25:99" } }
       }
     end
 
     assert_response :unprocessable_entity
-    assert_select "li", "Pick a time for Fri 15 Jan"
+    assert_select "li", "Pick a valid time for Fri 15 Jan"
     assert_select "input[name='date_poll[days]'][value=?]", "2027-01-12, 2027-01-15"
     assert_select "input[name='date_poll[times][2027-01-12]'][value='19:00']"
     assert_select "input[name='date_poll[times][2027-01-15]']"

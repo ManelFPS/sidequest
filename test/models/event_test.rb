@@ -168,4 +168,58 @@ class EventTest < ActiveSupport::TestCase
     assert_equal 2, event.ratings_count
     assert_equal [[5, "Loved it"]], event.rating_comments
   end
+
+  def voted_poll(event, kind, options, ranking)
+    poll = event.polls.build(question: kind == :dates ? "When?" : "Where?", kind: kind)
+    built = options.map { |value| poll.poll_options.build(kind == :dates ? { starts_at: value } : { activity: value }) }
+    poll.save!
+    poll.poll_responses.create!(
+      participant: event.participants.create!(name: "Voter #{event.polls.count}"),
+      poll_choices_attributes: ranking.map { |index, rank| { poll_option_id: built[index].id, rank: rank } }
+    )
+    poll
+  end
+
+  test "suggested_plan: the activity and date poll winners" do
+    travel_to Date.new(2027, 1, 1)
+    event = create_event
+    bowling, karaoke = %w[Bowling Karaoke].map { |title| event.activities.create!(title: title) }
+    where = voted_poll(event, :activities, [bowling, karaoke], { 1 => 1 })
+    late = Time.zone.local(2027, 1, 16, 20)
+    early = Time.zone.local(2027, 1, 12, 19)
+    voted_poll(event, :dates, [late, early], { 0 => 1, 1 => 2 })
+
+    plan = event.suggested_plan
+
+    assert_equal [karaoke, where], plan.values_at(:activity, :activity_poll)
+    assert_equal late, plan[:starts_at]
+    assert_equal "When?", plan[:date_poll].question
+  end
+
+  test "suggested_plan: a past date poll winner falls back to the best free day at 19:00" do
+    travel_to Date.new(2027, 1, 1)
+    event = create_event
+    voted_poll(event, :dates, [Time.zone.local(2027, 1, 11, 20), Time.zone.local(2027, 1, 12, 20)], { 0 => 1 })
+    event.participants.create!(name: "Sam", available_dates: "2027-01-14, 2027-01-15")
+    event.participants.create!(name: "Ana", available_dates: "2027-01-15")
+
+    travel_to Time.zone.local(2027, 1, 11, 21) do
+      plan = event.suggested_plan
+      assert_equal Time.zone.local(2027, 1, 15, 19), plan[:starts_at]
+      assert_equal 2, plan[:free_count]
+      assert_nil plan[:date_poll]
+    end
+  end
+
+  test "suggested_plan is empty without votes or free days" do
+    travel_to Date.new(2027, 1, 1)
+    event = create_event
+    bowling, karaoke = %w[Bowling Karaoke].map { |title| event.activities.create!(title: title) }
+    poll = event.polls.build(question: "Where?", kind: :activities)
+    [bowling, karaoke].each { |activity| poll.poll_options.build(activity: activity) }
+    poll.save!
+    poll.poll_responses.create!(participant: event.participants.create!(name: "Sam"), none_of_the_above: true)
+
+    assert_empty event.suggested_plan
+  end
 end
