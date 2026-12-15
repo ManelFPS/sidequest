@@ -30,17 +30,18 @@
         </div>
       </section>
 
-      <section class="card mb-4">
-        <div class="card-body p-4">
-          <h2 class="h5 card-title mb-1">Delete account</h2>
-          <p class="text-body-secondary mb-2">This also deletes all your groups and events. It can't be undone.</p>
-          <%= button_to user_registration_path,
-                        method: :delete,
-                        class: "btn btn-link link-danger text-decoration-none px-0",
-                        form: { data: { turbo_confirm: "Delete your account with all your groups and events? This can't be undone." } } do %>
-            <%= render "shared/icons/trash" %> Delete my account
-          <% end %>
+      <%# A slim strip instead of a full card: rarely used, so it shouldn't stand out. %>
+      <section class="danger-zone" aria-labelledby="delete-account-title">
+        <div class="min-w-0">
+          <h2 class="danger-zone__title" id="delete-account-title">Delete account</h2>
+          <p class="danger-zone__text">Also deletes your groups and events. This can't be undone.</p>
         </div>
+        <%= button_to user_registration_path,
+                      method: :delete,
+                      class: "btn-glass-danger",
+                      form: { class: "flex-shrink-0", data: { turbo_confirm: "Delete your account with all your groups and events? This can't be undone." } } do %>
+          <%= render "shared/icons/bin" %> Delete
+        <% end %>
       </section>
     </div>
   </div>
