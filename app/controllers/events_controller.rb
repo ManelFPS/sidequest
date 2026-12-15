@@ -19,6 +19,7 @@ class EventsController < ApplicationController
   end
 
   def show
+    @event.complete_if_past!
   end
 
   def edit

@@ -2,6 +2,7 @@ class GroupsController < ApplicationController
   before_action :set_group, only: %i[show edit update destroy]
 
   def index
+    current_user.events.complete_past!
     @groups = current_user.groups.includes(:events, :photo).order(:name)
 
     @upcoming_events = current_user.events
@@ -11,6 +12,7 @@ class GroupsController < ApplicationController
   end
 
   def show
+    @group.events.complete_past!
     # Loaded up front so each event row doesn't run its own queries.
     @events = @group.events.includes(:participants, :polls, :selected_activity).order(created_at: :desc)
   end

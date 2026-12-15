@@ -15,6 +15,7 @@ module GuestAccess
       redirect_to root_path, alert: "Please open your personal invitation link to continue."
     else
       @event = @participant.event
+      @event.complete_if_past!
     end
   end
 end

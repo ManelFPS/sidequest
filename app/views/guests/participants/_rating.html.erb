@@ -1,0 +1,26 @@
+<%# "How was it?" once the event has happened (Guests::ParticipantsController#rate).
+    Anonymous: the organizer only sees the scores and comments, never who gave them.
+    Not shown to people who said they couldn't make it. Locals: event, participant %>
+<section class="card mb-4">
+  <div class="card-body p-4">
+    <h5 class="card-title mb-1">How was it?</h5>
+    <p class="small text-body-secondary mb-3">
+      Only your score and comment are shared, not your name. You can change it later.
+    </p>
+
+    <%= form_with model: participant, url: rate_guests_event_participant_path(event), method: :patch do |f| %>
+      <div class="btn-group mb-3 flex-wrap" role="group" aria-label="Your rating, 1 to 5 stars">
+        <% (1..5).each do |stars| %>
+          <%= f.radio_button :rating, stars, class: "btn-check", autocomplete: "off", required: true %>
+          <%= f.label :rating, "#{stars} ★", value: stars, class: "btn btn-outline-primary" %>
+        <% end %>
+      </div>
+
+      <%= f.text_area :rating_comment, rows: 2, maxlength: 500, class: "form-control mb-3",
+                                       placeholder: "Anything to share? (optional)",
+                                       aria: { label: "Comment (optional)" } %>
+
+      <%= f.submit participant.rating ? "Update my rating" : "Save my rating", class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</section>
