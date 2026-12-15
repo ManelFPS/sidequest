@@ -65,10 +65,25 @@ class Activity < ApplicationRecord
             allow_nil: true
 
   after_create_commit :broadcast_to_event_page
+  after_commit :look_up_place_later, on: %i[create update], if: :place_query_changed?
   after_destroy_commit :broadcast_removal
   after_update_commit :broadcast_activities_card
 
   private
+
+  # Real photos (GooglePlaces): look the place up again when its name or location changes.
+  # Without a location a bare "Picnic" could match anywhere, so it keeps the drawing.
+  def place_query_changed?
+    GooglePlaces.enabled? && (saved_change_to_title? || saved_change_to_location?)
+  end
+
+  def look_up_place_later
+    if location.present?
+      PlaceLookupJob.perform_later(self)
+    elsif google_place_id
+      update_column(:google_place_id, nil)
+    end
+  end
 
   def broadcast_to_event_page
     broadcast_remove_to event, target: "activities_empty"
