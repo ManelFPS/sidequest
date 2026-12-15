@@ -28,4 +28,14 @@ class SuggestActivityToolTest < ActiveSupport::TestCase
     card = @tool.suggestions.first
     assert_equal ["Bowling", "games", true], card.values_at("title", "category", "added")
   end
+
+  test "refuses a card above the lowest budget, and allows anything without budgets" do
+    @event.participants.create!(name: "Sam", budget: 8)
+
+    assert suggest(title: "Karting", category: "sports")[:error] # price 10
+
+    @event.participants.update_all(budget: nil)
+    assert suggest(title: "Karting", category: "sports")[:success]
+    assert_equal ["Karting"], @tool.suggestions.pluck("title")
+  end
 end

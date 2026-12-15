@@ -82,4 +82,32 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     get event_path(event)
     assert_select "a.btn", text: "Book", count: 0
   end
+
+  test "removing an activity from the SideKick chat stays in the chat and refreshes its card" do
+    event = create_event
+    bowling = event.activities.create!(title: "Bowling")
+    sign_in event.organizer
+
+    assert_difference -> { event.activities.count }, -1 do
+      delete event_activity_path(event, bowling), params: { from: "chat" }, as: :turbo_stream
+    end
+
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=sidekick_activities]"
+  end
+
+  test "a failed removal from the SideKick chat goes back to the chat with a warning" do
+    event = create_event
+    bowling = event.activities.create!(title: "Bowling")
+    sign_in event.organizer
+
+    # The delete "fails": the transaction is skipped and returns nil.
+    Activity.stub(:transaction, ->(*) {}) do
+      delete event_activity_path(event, bowling), params: { from: "chat" }, as: :turbo_stream
+    end
+
+    assert_redirected_to event_ai_chat_path(event)
+    assert_equal "The activity could not be deleted.", flash[:alert]
+    assert event.activities.exists?(bowling.id)
+  end
 end
