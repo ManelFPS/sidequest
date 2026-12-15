@@ -174,6 +174,45 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside.sidebar a[href=?]", event_ai_chat_path(@event), count: 0
   end
 
+  test "the phone top bar has a SideKick button: a POST until the chat exists, then a link" do
+    sign_in @organizer
+
+    get event_path(@event)
+    assert_select "header.app-topbar form[action=?][method=post] button", event_ai_chat_path(@event),
+                  text: /SideKick/
+
+    AiChat.create!(event: @event)
+    get event_path(@event)
+    assert_select "header.app-topbar a[href=?]", event_ai_chat_path(@event), text: /SideKick/
+    assert_select "header.app-topbar form", count: 0
+  end
+
+  test "no top bar SideKick button on a finalized event or on the SideKick page itself" do
+    AiChat.create!(event: @event)
+    sign_in @organizer
+
+    get event_ai_chat_path(@event)
+    assert_select "header.app-topbar a[href=?]", event_ai_chat_path(@event), count: 0
+
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    get event_path(@event)
+    assert_select "header.app-topbar a[href=?]", event_ai_chat_path(@event), count: 0
+  end
+
+  test "another organizer opening an invite link sees no links to the event's own pages" do
+    AiChat.create!(event: @event)
+    sign_in create_organizer(email: "other@example.com")
+
+    get guest_invitation_path(token: @participant.token)
+
+    assert_response :success
+    assert_select "aside.sidebar a[href=?]", event_path(@event), count: 0
+    assert_select "a[href=?]", event_ai_chat_path(@event), count: 0
+    assert_select "header.app-topbar form[action=?]", event_ai_chat_path(@event), count: 0
+  end
+
   test "the organizer creates an event from the new event page" do
     sign_in @organizer
     group = @event.group
