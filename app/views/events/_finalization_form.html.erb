@@ -5,6 +5,13 @@
     <h5 class="card-title">Make it final</h5>
 
     <% if @event.activities.any? %>
+      <%# Each field: what was just typed (shown again after a validation error), else the
+          group's best pick, else the choice kept after Undo finalize. %>
+      <% suggestion = @event.suggested_plan %>
+      <% suggestion = suggestion.except(:activity, :activity_poll) if @event.selected_activity_id_changed? %>
+      <% suggestion = suggestion.except(:starts_at, :date_poll, :free_count) if @event.scheduled_at_changed? %>
+      <% activity_id = suggestion[:activity]&.id || @event.selected_activity_id %>
+      <% scheduled_at = suggestion[:starts_at] || @event.scheduled_at %>
       <%= simple_form_for @event,
                           url: finalize_event_path(@event),
                           method: :patch do |f| %>
@@ -16,6 +23,7 @@
                     label_method: :title,
                     value_method: :id,
                     include_blank: "Select an activity",
+                    selected: activity_id,
                     required: true %>
 
         <%# Our themed calendar with a time (datepicker controller, time mode). It can't go
@@ -26,7 +34,7 @@
                     as: :string,
                     required: true,
                     input_html: {
-                      value: @event.scheduled_at&.strftime("%Y-%m-%dT%H:%M"),
+                      value: scheduled_at&.strftime("%Y-%m-%dT%H:%M"),
                       data: {
                         controller: "datepicker",
                         datepicker_time_value: true,
@@ -34,6 +42,11 @@
                         datepicker_max_value: "#{@event.latest_date.iso8601}T23:59"
                       }
                     } %>
+
+        <% hint = finalize_suggestion_hint(@event, suggestion) %>
+        <% if hint %>
+          <p class="small bg-body-tertiary border rounded-3 px-3 py-2" id="suggested-plan">✦ <%= hint %></p>
+        <% end %>
 
         <p class="small text-body-secondary">
           Any of the activity ideas, on a day inside the planning window.

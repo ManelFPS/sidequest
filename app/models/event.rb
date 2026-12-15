@@ -71,7 +71,7 @@ class Event < ApplicationRecord
 
   # Undo "finalize" (organizer only, EventsController#reopen). Only the RSVP replies are
   # cleared, since they answered a plan that may change. The chosen activity and time stay
-  # (so "Make it final" is prefilled), and polls reopen with every vote untouched.
+  # (prefilled in "Make it final" when there's no suggestion), and polls reopen with every vote untouched.
   def reopen!
     transaction do
       participants.update_all(rsvp: nil) # skips the "only once the plan is final" rule on purpose
@@ -101,6 +101,21 @@ class Event < ApplicationRecord
     end
 
     groups
+  end
+
+  # What "Make it final" is prefilled with (only a prefill: the organizer decides).
+  # Activity: the winner of the latest activity poll with votes. Time: the winner of the latest
+  # date poll with votes if still ahead and in the window, else the day most people are free
+  # at 19:00. Returns { activity:, activity_poll:, starts_at:, date_poll:, free_count: }, or {}.
+  def suggested_plan
+    plan = {}
+    voted = polls.includes(:poll_responses).order(created_at: :desc).select { |poll| poll.poll_responses.any? }
+
+    if (poll = voted.find(&:activities?)) && (winner = poll_winner(poll))
+      plan.merge!(activity: winner.activity, activity_poll: poll)
+    end
+
+    plan.merge(suggested_time(voted.find(&:dates?)))
   end
 
   # Who the group is still waiting for, while the event is open: { participant => to-dos },
@@ -142,6 +157,34 @@ class Event < ApplicationRecord
   end
 
   private
+
+  # The top option of a poll, if anyone ranked it (none-of-the-above-only polls have none).
+  def poll_winner(poll)
+    top = poll.results.first
+    top[:option] if top && top[:points].positive?
+  end
+
+  def suggested_time(date_poll)
+    poll_time(date_poll) || best_free_time || {}
+  end
+
+  # The date poll's winner, if it's still ahead and inside the window.
+  def poll_time(date_poll)
+    winner = date_poll && poll_winner(date_poll)
+    return unless winner && winner.starts_at > Time.current && selectable_dates.cover?(winner.starts_at.to_date)
+
+    { starts_at: winner.starts_at, date_poll: date_poll }
+  end
+
+  # The day most people are free, at 19:00 (the organizer picks the real time).
+  def best_free_time
+    window = selectable_dates
+    day, count = free_counts.select { |date, _count| window.cover?(date) }.min_by { |date, count| [-count, date] }
+    return unless day
+
+    starts_at = day.in_time_zone.change(hour: 19)
+    { starts_at: starts_at, free_count: count } if starts_at > Time.current
+  end
 
   def rated_participants
     participants.active.where.not(rating: nil)

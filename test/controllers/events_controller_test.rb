@@ -235,6 +235,43 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Everyone has answered and voted/
   end
 
+  test "Make it final is prefilled with the best free day, and says why" do
+    @event.activities.create!(title: "Bowling")
+    @participant.update!(available_dates: "2027-01-14")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "input[name='event[scheduled_at]'][value=?]", "2027-01-14T19:00"
+    assert_select "#suggested-plan", text: /Thu 14 Jan, when 1 of 1 are free\. Pick a time\./
+  end
+
+  test "after Undo finalize, the suggestion beats the old choice" do
+    bowling = @event.activities.create!(title: "Bowling")
+    @participant.update!(available_dates: "2027-01-14")
+    @event.update_columns(selected_activity_id: bowling.id, scheduled_at: Time.zone.local(2027, 1, 12, 20))
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "input[name='event[scheduled_at]'][value=?]", "2027-01-14T19:00"
+    assert_select "select[name='event[selected_activity_id]'] option[selected][value=?]", bowling.id.to_s
+    assert_select "#suggested-plan", text: /Thu 14 Jan/
+  end
+
+  test "what the organizer typed stays after a validation error" do
+    bowling = @event.activities.create!(title: "Bowling")
+    @participant.update!(available_dates: "2027-01-14")
+    sign_in @organizer
+
+    patch finalize_event_path(@event), params: { event: { selected_activity_id: bowling.id,
+                                                          scheduled_at: "2027-02-20T20:00" } }
+
+    assert_response :unprocessable_entity
+    assert_select "input[name='event[scheduled_at]'][value=?]", "2027-02-20T20:00"
+    assert_select "#suggested-plan", count: 0
+  end
+
   test "the organizer creates an event from the new event page" do
     sign_in @organizer
     group = @event.group

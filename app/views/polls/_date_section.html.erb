@@ -11,7 +11,7 @@
   <div data-controller="poll-times" data-poll-times-scope-value="<%= scope %>">
     <p class="small text-body-secondary mb-2">
       Tap the days to offer (<%= window.first.strftime("%d %b") %> – <%= window.last.strftime("%d %b %Y") %>),
-      then set a time for each.
+      then set a time for each (<%= PollsController::DEFAULT_TIME %> if you leave it empty).
     </p>
 
     <%= text_field_tag "#{scope}[days]", days.map(&:iso8601).join(", "),
