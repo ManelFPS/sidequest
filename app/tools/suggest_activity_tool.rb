@@ -12,6 +12,9 @@ class SuggestActivityTool < RubyLLM::Tool
   parameter :location,    description: "Where the activity takes place (venue and/or city)"
   parameter :price,       type: :number, description: "Estimated price per person in euros"
   parameter :reasoning,   description: "Why this activity fits the group's preferences, budgets and availabilities"
+  parameter :category,    description: "Kind of activity (picks its picture): exactly one key from this list, " \
+                                       "the one that best matches what the group will actually do:\n" \
+                                       "#{Activity.category_guide}"
 
   attr_reader :suggestions
 
@@ -23,7 +26,7 @@ class SuggestActivityTool < RubyLLM::Tool
     @suggestions = []
   end
 
-  def execute(title:, description:, location:, price:, reasoning:)
+  def execute(title:, description:, location:, price:, reasoning:, category: nil)
     key = title.downcase
 
     # No duplicate cards within one answer
@@ -49,6 +52,7 @@ class SuggestActivityTool < RubyLLM::Tool
         existing.location.presence || location,
         existing.price || price,
         reasoning,
+        category: existing.category,
         added: true
       )
       return { success: true, message: "Shown '#{existing.title}' as a card. It is already in the event." }
@@ -63,19 +67,21 @@ class SuggestActivityTool < RubyLLM::Tool
       }
     end
 
-    @suggestions << card(title, description, location, price, reasoning, added: false)
+    @suggestions << card(title, description, location, price, reasoning,
+                         category: Activity.category_for(category), added: false)
     { success: true, message: "Shown '#{title}' to the user as a card with an Add button." }
   end
 
   private
 
-  def card(title, description, location, price, reasoning, added:)
+  def card(title, description, location, price, reasoning, category:, added:)
     {
       "title" => title,
       "description" => description,
       "location" => location,
       "price" => price&.to_f,
       "reasoning" => reasoning,
+      "category" => category,
       "added" => added
     }
   end
