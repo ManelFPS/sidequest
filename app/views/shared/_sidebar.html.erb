@@ -5,6 +5,16 @@
           data-bs-toggle="offcanvas" data-bs-target="#app-sidebar" aria-controls="app-sidebar"
           aria-label="Open menu">☰</button>
   <%= render "shared/logo", height: "1.75rem" %>
+
+  <%# Same rule as the dashboard's SideKick card: a GET must not create the chat. %>
+  <% if show_sidekick_topbar_button? %>
+    <% if @event.ai_chat.present? %>
+      <%= link_to "✦ SideKick", event_ai_chat_path(@event), class: "btn btn-sm btn-primary ms-auto" %>
+    <% else %>
+      <%= button_to "✦ SideKick", event_ai_chat_path(@event), method: :post,
+                    class: "btn btn-sm btn-primary", form: { class: "ms-auto" } %>
+    <% end %>
+  <% end %>
 </header>
 
 <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-label="Menu">
@@ -21,7 +31,7 @@
   <nav class="nav flex-column gap-1">
     <%= sidebar_link "My groups", groups_path, icon: "users" %>
 
-    <% if @event&.persisted? %>
+    <% if own_event?(@event) %>
       <%# The line and the event's name keep this apart from "My groups". %>
       <div class="sidebar-section">
         <div class="sidebar-section-label">This event</div>

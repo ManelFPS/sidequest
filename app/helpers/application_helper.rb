@@ -21,6 +21,18 @@ module ApplicationHelper
     end
   end
 
+  # The event-only sidebar links and the top bar's SideKick button are for the event's own
+  # organizer. Guest pages also set @event, and a signed-in organizer can open someone
+  # else's invite link: those pages would refuse them anyway.
+  def own_event?(event)
+    event&.persisted? && event.group.user_id == current_user.id
+  end
+
+  # Phones: SideKick is buried below the dashboard, so the top bar gets a shortcut.
+  def show_sidekick_topbar_button?
+    own_event?(@event) && !@event.final_plan? && controller_name != "ai_chats"
+  end
+
   def show_sidebar?
     user_signed_in? &&
       (!devise_controller? || controller_name == "registrations") && # the profile page
