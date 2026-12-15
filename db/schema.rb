@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_130637) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_133330) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -26,6 +26,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_130637) do
     t.datetime "updated_at", null: false
     t.string "category", default: "other", null: false
     t.string "google_place_id"
+    t.string "booking_url"
     t.index ["event_id"], name: "index_activities_on_event_id"
   end
 

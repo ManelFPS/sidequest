@@ -59,4 +59,27 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_nil event.reload.selected_activity_id
   end
+
+  test "a booking link shows on the idea card and as Book on the final plan, also for guests" do
+    event = create_event
+    sign_in event.organizer
+
+    post event_activities_path(event), params: { activity: { title: "Bowling", booking_url: "bowling.pt/book" } }
+    follow_redirect!
+    assert_select "a[href='https://bowling.pt/book'][rel~=noreferrer]", text: "Book ↗"
+
+    bowling = event.activities.find_by!(title: "Bowling")
+    event.update_columns(status: Event.statuses[:finalized], selected_activity_id: bowling.id,
+                         scheduled_at: Time.zone.local(2027, 1, 15, 20))
+    get event_path(event)
+    assert_select "a.btn[href='https://bowling.pt/book']", text: "Book"
+
+    sam = event.participants.create!(name: "Sam")
+    get guest_invitation_path(token: sam.token)
+    assert_select "a.btn[href='https://bowling.pt/book']", text: "Book"
+
+    bowling.update_columns(booking_url: nil)
+    get event_path(event)
+    assert_select "a.btn", text: "Book", count: 0
+  end
 end
