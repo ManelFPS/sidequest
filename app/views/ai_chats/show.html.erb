@@ -1,4 +1,5 @@
 <%= turbo_stream_from @ai_chat %>
+<%= turbo_stream_from @event %>   <%# ← needed so the chat page receives activity changes %>
 
 <div class="sidekick-page">
   <%= link_to "← #{@event.name}", event_path(@event),
