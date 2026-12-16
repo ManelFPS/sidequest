@@ -1,0 +1,113 @@
+// Glass look: frosted, see-through panels over a softly lit background,
+// and a streak of light that sweeps across buttons on hover.
+// Loaded last, so it layers over the flat colours set elsewhere.
+
+:root,
+[data-bs-theme="dark"] {
+  --sq-glass: #{rgba($sq-surface, .55)};
+  --sq-glass-strong: #{rgba($sq-raised, .7)};
+  --sq-glass-edge: #{rgba($sq-text, .09)};
+  --sq-glass-shine: #{rgba($sq-text, .7)};
+  --sq-glow-1: #{rgba($sq-lime, .13)};
+  --sq-glow-2: #{rgba($sq-teal, .12)};
+  --sq-glow-3: #{rgba($sq-blue, .14)};
+}
+
+[data-bs-theme="light"] {
+  --sq-glass: #{rgba($sq-light-surface, .6)};
+  --sq-glass-strong: #{rgba($sq-light-surface, .72)};
+  --sq-glass-edge: #{rgba($sq-light-surface, .85)};
+  --sq-glass-shine: #{rgba(#fff, .95)};
+  --sq-glow-1: #{rgba($sq-lime, .35)};
+  --sq-glow-2: #{rgba($sq-teal, .22)};
+  --sq-glow-3: #{rgba($sq-blue, .22)};
+}
+
+// The light behind the glass: three soft pools of colour that stay put while
+// the page scrolls, so every panel has something to blur.
+body {
+  background-image:
+    radial-gradient(40rem 32rem at 12% 8%, var(--sq-glow-1), transparent 70%),
+    radial-gradient(36rem 30rem at 92% 30%, var(--sq-glow-2), transparent 70%),
+    radial-gradient(44rem 34rem at 45% 105%, var(--sq-glow-3), transparent 70%);
+  background-attachment: fixed;
+}
+
+// Frosted panels.
+%sq-glass {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 var(--sq-glass-edge), 0 8px 32px rgba(0, 0, 0, .18);
+}
+
+.card,
+.modal-content,
+.dropdown-menu,
+.toast {
+  @extend %sq-glass;
+  --bs-card-bg: var(--sq-glass);
+  --bs-modal-bg: var(--sq-glass-strong);
+  --bs-dropdown-bg: var(--sq-glass-strong);
+  --bs-toast-bg: var(--sq-glass-strong);
+}
+
+.sidebar,
+.app-topbar {
+  @extend %sq-glass;
+  background: var(--sq-glass-strong) !important;
+}
+
+[data-bs-theme="light"] {
+  .card,
+  .modal-content,
+  .dropdown-menu,
+  .sidebar,
+  .app-topbar {
+    box-shadow: inset 0 1px 0 var(--sq-glass-edge), 0 8px 28px rgba($sq-light-text, .07);
+  }
+}
+
+// Shine: a slanted streak of light crosses the button when the pointer
+// (or keyboard focus) arrives. ::before, since Bootstrap uses ::after for
+// the dropdown caret.
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2px auto -2px 0;
+    width: 75%;
+    z-index: -1;
+    background: linear-gradient(100deg, transparent 10%, var(--sq-glass-shine) 50%, transparent 90%);
+    transform: translateX(-140%) skewX(-20deg);
+    pointer-events: none;
+  }
+
+  &:hover::before,
+  &:focus-visible::before {
+    transform: translateX(260%) skewX(-20deg);
+    transition: transform .7s ease;
+  }
+
+  &:hover {
+    box-shadow: 0 0 26px -2px var(--bs-btn-hover-border-color, var(--sq-glass-shine));
+  }
+}
+
+// A brighter streak on the lime buttons, so it reads against the fill.
+.btn-primary { --sq-glass-shine: rgba(255, 255, 255, 1); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  // No blur available: keep panels solid so text stays readable.
+  .card { --bs-card-bg: var(--sq-surface); }
+  .sidebar,
+  .app-topbar { background: var(--bs-tertiary-bg) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover::before,
+  .btn:focus-visible::before { transition: none; transform: translateX(-140%) skewX(-20deg); }
+}

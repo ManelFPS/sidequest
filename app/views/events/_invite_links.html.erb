@@ -29,13 +29,14 @@
                           form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } do %>
               <%= render "shared/icons/refresh" %>
             <% end %>
+            </div>
           </div>
-        </div>
 
-        <% if participant.access_revoked? %>
-          <span class="small text-body-secondary">Link revoked</span>
+          <% if participant.access_revoked? %>
+            <span class="small text-body-secondary">Link revoked</span>
+          <% end %>
         <% end %>
-        </div>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
+  </div>
 </section>
