@@ -13,32 +13,34 @@
     <%= render "events/attendance", event: @event %>
   <% end %>
 
-  <div class="card shadow-sm">
-    <div class="card-body p-4">
-      <h3 class="mb-3">Your response</h3>
-      <p><strong>Event:</strong> <%= @event.name %></p>
-      <p><strong>Budget:</strong> <%= @participant.budget.present? ? money(@participant.budget, @event) : "Not set" %></p>
-      <p><strong>Preferred Location:</strong> <%= @participant.preferred_location.presence || "Not set" %></p>
-      <p><strong>Preferences:</strong> <%= @participant.preferences.presence || "None" %></p>
+  <%# Open event: what's left to do first (polls), then their answers, then ideas.
+      Once the plan is final these no longer matter, so they're hidden. %>
+  <% unless @event.final_plan? %>
+    <%= render "guests/poll_responses/list", event: @event, participant: @participant %>
 
-      <h5 class="mt-4">Your Available Dates</h5>
-      <% if @participant.availabilities.any? %>
-        <ul>
-          <% @participant.availabilities.each do |availability| %>
-            <li><%= l(availability.available_on, format: :long) %></li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="text-muted">No dates selected yet.</p>
-      <% end %>
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="mb-3">Your response</h3>
+        <p><strong>Event:</strong> <%= @event.name %></p>
+        <p><strong>Budget:</strong> <%= @participant.budget.present? ? money(@participant.budget, @event) : "Not set" %></p>
+        <p><strong>Preferred Location:</strong> <%= @participant.preferred_location.presence || "Not set" %></p>
+        <p><strong>Preferences:</strong> <%= @participant.preferences.presence || "None" %></p>
 
-      <% unless @event.final_plan? %>
+        <h5 class="mt-4">Your Available Dates</h5>
+        <% if @participant.availabilities.any? %>
+          <ul>
+            <% @participant.availabilities.each do |availability| %>
+              <li><%= l(availability.available_on, format: :long) %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-muted">No dates selected yet.</p>
+        <% end %>
+
         <%= link_to "Edit My Response", edit_guests_event_participant_path(@event), class: "btn btn-outline-primary mt-3" %>
-      <% end %>
+      </div>
     </div>
-  </div>
 
-  <%= render "guests/activities/suggest", event: @event, participant: @participant unless @event.final_plan? %>
-
-  <%= render "guests/poll_responses/list", event: @event, participant: @participant %>
+    <%= render "guests/activities/suggest", event: @event, participant: @participant %>
+  <% end %>
 </div>

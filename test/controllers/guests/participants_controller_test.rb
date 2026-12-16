@@ -40,6 +40,18 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_guests_event_poll_response_path(@event, poll)
   end
 
+  test "the guest page shows the polls before the guest's answers" do
+    poll = @event.polls.build(question: "Which activity?", kind: :activities)
+    poll.poll_options.build(activity: @event.activities.create!(title: "Bowling"))
+    poll.poll_options.build(activity: @event.activities.create!(title: "Karaoke"))
+    poll.save!
+    post guest_invitation_path(token: @participant.token)
+
+    get guests_event_participant_path(@event)
+
+    assert_operator response.body.index("Which activity?"), :<, response.body.index("Your response")
+  end
+
   test "a guest can remove a saved date" do
     @participant.availabilities.create!(available_on: Date.new(2027, 1, 11))
     post guest_invitation_path(token: @participant.token)
@@ -113,7 +125,7 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Bowling", response.body
     assert_select "h5", "Who's coming"
     assert_select "a", text: "Edit My Response", count: 0
-    assert_select "h3", "Your response"
+    assert_select "h3", text: "Your response", count: 0
   end
 
   test "a guest replies to the final plan and can change their reply" do

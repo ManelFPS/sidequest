@@ -1,7 +1,7 @@
 <%# Polls on the guest's response page. Guests see their own ranking, not the results. %>
 <% polls = event.polls.order(:created_at) %>
 <% if polls.any? && !event.final_plan? %>
-  <div class="card shadow-sm mt-4">
+  <div class="card shadow-sm mb-4">
     <div class="card-body p-4">
       <h3 class="mb-3">Polls</h3>
 
