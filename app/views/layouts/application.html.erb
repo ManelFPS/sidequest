@@ -47,5 +47,24 @@
       <%= render "shared/flashes" unless content_for?(:flashes_in_page) %>
       <%= yield %>
     <% end %>
+    <dialog id="turbo-confirm" class="confirm-dialog">
+      <form method="dialog">
+        <div class="confirm-dialog__icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+          </svg>
+        </div>
+        <h3 class="confirm-dialog__title">Are you sure?</h3>
+        <p class="confirm-dialog__message" data-confirm-message></p>
+
+        <div class="confirm-dialog__actions">
+          <button value="cancel" class="confirm-dialog__btn confirm-dialog__btn--ghost">Cancel</button>
+          <button value="confirm" class="confirm-dialog__btn confirm-dialog__btn--danger" data-confirm-button>
+            Remove
+          </button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

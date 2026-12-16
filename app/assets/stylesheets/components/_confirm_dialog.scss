@@ -1,0 +1,76 @@
+// Uses Bootstrap's theme variables, so it follows light/dark mode automatically
+.confirm-dialog {
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  padding: 28px 24px 20px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 18px;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+
+  &::backdrop {
+    background: rgba(5, 8, 15, 0.55);
+    backdrop-filter: blur(3px);
+  }
+
+  &[open] { animation: confirm-pop .18s ease-out; }
+}
+
+.confirm-dialog__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: rgba(var(--bs-danger-rgb), 0.12);
+  color: var(--bs-danger);
+}
+
+.confirm-dialog__title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--bs-emphasis-color);
+}
+
+.confirm-dialog__message {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bs-secondary-color);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.confirm-dialog__btn {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: filter .15s, background .15s;
+}
+.confirm-dialog__btn--ghost {
+  border: 1px solid var(--bs-border-color);
+  background: transparent;
+  color: var(--bs-body-color);
+  &:hover { background: var(--bs-tertiary-bg); }
+}
+.confirm-dialog__btn--danger {
+  border: none;
+  background: var(--bs-danger);
+  color: #fff;
+  &:hover { filter: brightness(1.1); }
+}
+
+@keyframes confirm-pop {
+  from { opacity: 0; transform: scale(0.95) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
