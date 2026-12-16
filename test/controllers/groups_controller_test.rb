@@ -68,7 +68,7 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
   test "the organizer creates, renames and deletes a group" do
     post groups_path, params: { group: { name: "Uni friends" } }
     group = @organizer.groups.find_by!(name: "Uni friends")
-    assert_redirected_to group_path(group)
+    assert_redirected_to new_group_event_path(group) # straight on to its first event
 
     patch group_path(group), params: { group: { name: "Uni crew" } }
     assert_equal "Uni crew", group.reload.name

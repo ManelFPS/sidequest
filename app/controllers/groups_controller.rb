@@ -21,7 +21,8 @@ class GroupsController < ApplicationController
     @group = current_user.groups.build(group_params)
 
     if @group.save
-      redirect_to @group, notice: "Group created."
+      # A new group is empty: go straight on to planning its first event.
+      redirect_to new_group_event_path(@group), notice: "Group created. Now plan your first event."
     else
       render :new, status: :unprocessable_entity
     end
