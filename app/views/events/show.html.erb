@@ -34,13 +34,6 @@
     <%= render "events/finalized_plan", event: @event %>
     <%= render "events/ratings", event: @event if @event.completed? %>
 
-    <% if @event.finalized? %>
-      <%= button_to "Undo finalize", reopen_event_path(@event),
-                    method: :patch,
-                    class: "btn btn-sm btn-outline-secondary mb-4",
-                    form: { data: { turbo_confirm: "Reopen this event? Voting reopens and everyone's Going / Maybe / Can't replies are cleared. You can finalize again afterwards." } } %>
-    <% end %>
-
     <div class="row g-4 align-items-start">
       <div class="col-lg-6">
         <%# An organizer who joined in replies (RSVP), and later rates it, on the same guest page as everyone else. %>
@@ -59,7 +52,16 @@
     <%# Voting is closed: only show results if there were polls. %>
     <%= render "events/polls_panel", event: @event if @event.polls.any? %>
 
-    <%= render "events/delete_button", event: @event %>
+    <%# Rarely needed, so at the bottom: undo a mistaken finalize, or delete the event. %>
+    <div class="d-flex flex-wrap align-items-center gap-4">
+      <% if @event.finalized? %>
+        <%= button_to "Undo finalize", reopen_event_path(@event),
+                      method: :patch,
+                      class: "btn btn-link link-secondary text-decoration-none px-0",
+                      form: { data: { turbo_confirm: "Reopen this event? Voting reopens and everyone's Going / Maybe / Can't replies are cleared. You can finalize again afterwards." } } %>
+      <% end %>
+      <%= render "events/delete_button", event: @event %>
+    </div>
   <% else %>
     <%# Where the planning stands, each step linking to its card below. %>
     <%= render "events/next_steps", event: @event %>
