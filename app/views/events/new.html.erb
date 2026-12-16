@@ -5,9 +5,10 @@
   <h1 class="mt-2 mb-1">Start with an idea.</h1>
   <p class="text-body-secondary mb-4">New event in <%= @group.name %>. Even a vague idea is enough.</p>
 
+  <%# Both cards as tall as the taller one (the row stretches its columns). %>
   <div class="row g-4">
     <div class="col-lg-7">
-      <section class="card">
+      <section class="card h-100">
         <div class="card-body p-4">
           <p class="small fw-bold text-primary mb-3">NEW EVENT</p>
           <%= render "form" %>
@@ -16,19 +17,20 @@
     </div>
 
     <div class="col-lg-5">
-      <section class="card">
-        <div class="card-body p-4">
+      <section class="card h-100">
+        <div class="card-body p-4 d-flex flex-column">
           <h5 class="card-title mb-3">What happens next</h5>
 
-          <ol class="list-unstyled mb-0 d-flex flex-column gap-3">
+          <%# The four steps spread over the card, joined by a dashed "map trail" (components/_trail.scss). %>
+          <ol class="quest-trail">
             <% [
                  ["Invite friends", "Each friend gets a personal link. No account needed."],
                  ["They answer", "Free days, budget, location and what they like."],
                  ["Ideas & polls", "Ask SideKick for ideas, run activity and date polls."],
                  ["Make it final", "You pick the activity and the time. Everyone sees the plan."]
                ].each_with_index do |(title, text), index| %>
-              <li class="d-flex gap-3">
-                <span class="badge rounded-pill text-bg-primary align-self-start"><%= index + 1 %></span>
+              <li class="quest-trail__step">
+                <span class="quest-trail__dot"><%= index + 1 %></span>
                 <div>
                   <p class="fw-semibold mb-0"><%= title %></p>
                   <p class="small text-body-secondary mb-0"><%= text %></p>
