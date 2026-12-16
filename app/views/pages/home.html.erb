@@ -1,14 +1,20 @@
+<%# Signed out: the landing page with the sign-in card (#36). Signed in: the home dashboard. %>
+<% if user_signed_in? %>
 <div class="container py-4">
 
+<<<<<<< HEAD
   <% if user_signed_in? %>
 
     <section class="rounded-4 mb-4 d-flex align-items-center justify-content-end text-end"
+=======
+    <section class="rounded-4 mb-4 align-items-center"
+>>>>>>> 8b2489b78cdd881df36a43e4018c5512885fd309
             style="
               min-height: 200px;
               padding: 40px;
-              background image:
-                linear-gradient(90def, rgba(28, 5, 75, 0.35), rgba(28, 5, 74, 0.05)),
-                url('<%= asset_path("sidequest_banner.png") %>');
+              background-image:
+                linear-gradient(90deg, rgba(28, 5, 75, 0.35), rgba(28, 5, 74, 0.05)),
+                url('<%= asset_path("sidequest_banner.webp") %>');
               background-size: cover;
               background-position: center top;
               background-repeat: no-repeat;
@@ -17,7 +23,7 @@
       <div class="text-white me-4" style="max-width: 55%%;">
         <h1 class="fw-bold mb-2">
           Welcome back
-          <span style="color: #b7d936;">
+          <span class="home-welcome-name">
             <%= current_user.name.presence || current_user.email.split("@").first %>
           </span>
         </h1>
@@ -63,7 +69,7 @@
         <section>
           <div class="d-flex justify-content-between align-items-center mb-3">
             <h2 class="h4 fw-bold mb-0">Your Groups</h2>
-            <%= link_to "View all ->", groups_path,
+            <%= link_to "View all →", groups_path,
                         class: "text-decoration-none" %>
           </div>
 
@@ -81,7 +87,7 @@
                 <p class="text-body-secondary">
                   You haven't created any groups yet.
                 </p>
-                <%= link_to "Create you first group", new_group_path,
+                <%= link_to "Create your first group", new_group_path,
                             class: "btn btn-primary" %>
               </div>
             </div>
@@ -100,7 +106,7 @@
               position: relative;
               width: 100%;
               aspect-ratio: 1844 / 853;
-              background-image: url('<%= asset_path("inspiration_graphic.png")%>');
+              background-image: url('<%= asset_path("inspiration_graphic.webp")%>');
               background-size: 100% 100%;
               background-repeat: no-repeat;
               background-position: center;
@@ -125,5 +131,7 @@
         </section>
       </div>
     </div>
-  <% end %>
 </div>
+<% else %>
+  <%= render "pages/landing", card: "sign_in" %>
+<% end %>

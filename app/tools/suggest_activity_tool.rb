@@ -10,7 +10,7 @@ class SuggestActivityTool < RubyLLM::Tool
                                        "use exactly their title from the list."
   parameter :description, description: "One or two sentences describing the activity"
   parameter :location,    description: "Where the activity takes place (venue and/or city)"
-  parameter :price,       type: :number, description: "Estimated price per person in euros"
+  parameter :price,       type: :number, description: "Estimated price per person, in the event's currency"
   parameter :reasoning,   description: "Why this activity fits the group's preferences, budgets and availabilities"
   parameter :category,    description: "Kind of activity (picks its picture): exactly one key from this list, " \
                                        "the one that best matches what the group will actually do:\n" \
@@ -18,8 +18,11 @@ class SuggestActivityTool < RubyLLM::Tool
 
   attr_reader :suggestions
 
-  def initialize(event)
+  # new_only: true → the user asked for MORE/NEW ideas, so repeats are refused
+  def initialize(event, already_suggested: [], new_only: false)
     @event = event
+    @already_suggested = already_suggested.map { |t| t.to_s.downcase }
+    @new_only = new_only
     @suggestions = []
   end
 
@@ -31,8 +34,17 @@ class SuggestActivityTool < RubyLLM::Tool
       return { error: "'#{title}' is already shown as a card in this answer." }
     end
 
-    # Already in the event → show it as "added", using the real data
     existing = @event.activities.find_by("LOWER(title) = ?", key)
+
+    # The user wants NEW ideas → refuse anything shown before or already in the event
+    if @new_only && (existing || @already_suggested.include?(key))
+      return {
+        error: "'#{title}' was already suggested or is already in the event. " \
+               "The user asked for NEW ideas – suggest a completely different type of activity."
+      }
+    end
+
+    # Already in the event → show it as "added", using the real data
     if existing
       @suggestions << card(
         existing.title,
@@ -50,8 +62,8 @@ class SuggestActivityTool < RubyLLM::Tool
     min_budget = @event.participants.map(&:budget).compact.min
     if min_budget && price.to_f > min_budget
       return {
-        error: "'#{title}' costs #{price.to_f} € per person, which is above the group's " \
-               "minimum budget of #{min_budget.to_f} €. Suggest a cheaper option instead."
+        error: "'#{title}' costs #{@event.format_money(price)} per person, which is above the group's " \
+               "minimum budget of #{@event.format_money(min_budget)}. Suggest a cheaper option instead."
       }
     end
 
@@ -67,7 +79,7 @@ class SuggestActivityTool < RubyLLM::Tool
       "title" => title,
       "description" => description,
       "location" => location,
-      "price" => price.to_f,
+      "price" => price&.to_f,
       "reasoning" => reasoning,
       "category" => category,
       "added" => added

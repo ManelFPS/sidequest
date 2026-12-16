@@ -1,10 +1,10 @@
 module ActivitiesHelper
-  # Price is euros per person; nil means unknown and 0 means free.
+  # Price is per person, in the event's currency; nil means unknown and 0 means free.
   def activity_price(activity)
     return "Price unknown" if activity.price.nil?
     return "Free" if activity.price.zero?
 
-    "#{number_to_currency(activity.price, unit: '€', strip_insignificant_zeros: true)} per person"
+    "#{money(activity.price, activity.event)} per person"
   end
 
   # The drawing for an activity category. Takes the category string, so it works for a saved

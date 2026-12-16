@@ -41,4 +41,16 @@ class AddActivityToolTest < ActiveSupport::TestCase
       assert add(title: "BOWLING")[:error]
     end
   end
+
+  test "refuses an activity above the lowest budget, and allows anything without budgets" do
+    @event.participants.create!(name: "Sam", budget: 10)
+    @event.participants.create!(name: "Ana", budget: 30)
+
+    assert_no_difference -> { Activity.count } do
+      assert_match(/costs €12 per person, which is above the group's minimum budget of €10/, add[:error])
+    end
+
+    @event.participants.update_all(budget: nil)
+    assert add[:success]
+  end
 end

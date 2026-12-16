@@ -1,4 +1,9 @@
 module ApplicationHelper
+  # Every price and budget: "$12", "€12.50", in the event's currency (symbol first everywhere).
+  def money(amount, event)
+    event.format_money(amount)
+  end
+
   # Every app/assets/images file whose name starts with "avatar" (jpg and gif).
   AVATAR_IMAGES = Dir.children(Rails.root.join("app/assets/images")).grep(/\Aavatar/).sort.freeze
 
@@ -34,8 +39,6 @@ module ApplicationHelper
   end
 
   def show_sidebar?
-    user_signed_in? &&
-      (!devise_controller? || controller_name == "registrations") && # the profile page
-      !(controller_name == "pages" && action_name == "home")
+    user_signed_in? # the profile page
   end
 end

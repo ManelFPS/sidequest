@@ -9,7 +9,11 @@
   <div class="chat-message__content">
     <div class="chat-message__bubble <%= 'chat-message__bubble--cards' if ai_message.suggestions.present? %>">
       <% if ai_message.suggestions.present? %>
-        <%# Cards only – the text would just repeat them %>
+        <% intro = ai_message.content.to_s.split(/\n\s*\n|\n(?=\s*(?:\d+\.|[-*])\s)/).first.to_s.strip %>
+        <% if intro.present? && !intro.match?(/\A\s*(\d+\.|[-*])\s/) %>
+          <div class="chat-suggestions__intro"><%= render_markdown(intro) %></div>
+        <% end %>
+        <%# Intro sentence + cards – the rest of the text would just repeat the cards %>
         <div class="chat-suggestions">
           <% ai_message.suggestions.each_with_index do |suggestion, index| %>
             <div class="chat-suggestion">
@@ -23,8 +27,11 @@
                   <%= suggestion["title"] %> <span class="chat-suggestion__arrow">↗</span>
                 <% end %>
                 <span>
-                  <% if suggestion["location"].present? %>📍 <%= suggestion["location"] %> · <% end %>
-                  <%= number_to_currency(suggestion["price"], unit: "€", format: "%n\u00A0%u", strip_insignificant_zeros: true) %> p.p.
+                  <% if suggestion["location"].present? %>📍 <%= suggestion["location"] %><% end %>
+                  <% if suggestion["price"] %>
+                    <% if suggestion["location"].present? %> · <% end %>
+                    <%= money(suggestion["price"], ai_message.ai_chat.event) %> p.p.
+                  <% end %>
                 </span>
                 <% if suggestion["description"].present? %>
                   <p><%= suggestion["description"] %></p>
