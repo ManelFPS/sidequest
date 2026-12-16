@@ -40,6 +40,22 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=clipboard] button[data-action=?]", "clipboard#copy"
   end
 
+  test "each participant row has Copy, and the other actions in its menu" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "li[data-controller=clipboard]", 1 do
+      assert_select "button[data-action='clipboard#copy']", 1
+      assert_select ".dropdown-menu" do
+        assert_select "a[href=?]", edit_event_participant_path(@event, @participant), text: /Edit/
+        assert_select "form[action=?] button", regenerate_access_event_participant_path(@event, @participant), text: /New link/
+        assert_select "form[action=?] button", revoke_access_event_participant_path(@event, @participant), text: /Revoke link/
+        assert_select "form[action=?] button", event_participant_path(@event, @participant), text: /Remove/
+      end
+    end
+  end
+
   test "the organizer can send an invite link by WhatsApp or email" do
     @event.update_columns(name: "Fish & Chips")
     sign_in @organizer
