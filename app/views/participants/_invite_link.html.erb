@@ -1,27 +1,54 @@
 <%# A participant's invite link with one-click Copy (clipboard_controller.js),
     WhatsApp and Email buttons (ParticipantsHelper).
     Locals: participant, css_class (optional) %>
-<div class="w-100 <%= local_assigns[:css_class] %>" data-controller="clipboard">
-  <div class="input-group input-group-sm">
-    <input type="text" readonly class="form-control"
-           value="<%= guest_invitation_url(token: participant.token) %>"
-           data-clipboard-target="source"
-           aria-label="Invite link for <%= participant.name %>">
-    <button type="button" class="btn btn-outline-primary" data-action="clipboard#copy"
-            aria-label="Copy invite link for <%= participant.name %>">
-      <span data-clipboard-target="idle"><%= render "shared/icons/copy" %> Copy</span>
-      <span data-clipboard-target="done" hidden><%= render "shared/icons/check" %> Copied</span>
-    </button>
-    <%= link_to whatsapp_invite_url(participant), target: "_blank", rel: "noopener",
-                class: "btn btn-outline-primary", title: "Send by WhatsApp",
-                aria: { label: "Send invite link to #{participant.name} by WhatsApp" } do %>
-      <%= render "shared/icons/whatsapp" %>
-    <% end %>
-    <%= link_to email_invite_url(participant),
-                class: "btn btn-outline-primary", title: "Send by email",
-                aria: { label: "Send invite link to #{participant.name} by email" } do %>
-      <%= render "shared/icons/mail" %>
-    <% end %>
-  </div>
-  <span class="visually-hidden" role="status" data-clipboard-target="status"></span>
+<div data-controller="clipboard" class="d-flex align-items-center gap-1">
+
+  <input type="text"
+          readonly
+          class="visually-hidden"
+          value="<%= guest_invitation_url(token: participant.token) %>"
+          data-clipboard-target="source"
+          aria-label="Invite link for <%= participant.name %>">
+
+  <button type="button"
+          class="btn btn-sm btn-outline-secondary py-1 px-2"
+          data-action="clipboard#copy"
+          title="Copy invite link"
+          aria-label="Copy invite link for <%= participant.name %>">
+    <span data-clipboard-target="idle">
+      <%= render "shared/icons/copy" %>
+    </span>
+    <span data-clipboard-target="done" hidden>
+      <%= render "shared/icons/check" %>
+    </span>
+  </button>
+
+  <%= link_to whatsapp_invite_url(participant),
+              target: "_blank",
+              rel: "noopener",
+              class: "btn btn-sm btn-outline-secondary py-1 px-2",
+              title: "Send by Whatsapp",
+              aria: { label: "Send invite to #{participant.name} by Whatsapp" } do %>
+    <%= render "shared/icons/whatsapp" %>
+  <% end %>
+
+  <%= link_to email_invite_url(participant),
+              class: "btn btn-sm btn-outline-secondary py-1 px-2",
+              title: "Send by email",
+              aria: { label: "Send invite by email to #{participant.name}" } do %>
+    <%= render "shared/icons/mail" %>
+  <% end %>
+
+  <details class="d-inline-block">
+    <summary class="small text-body-secondary" style="cursor: pointer;">
+      Show link
+    </summary>
+    <div class="small text-break mt-1">
+      <%= guest_invitation_url(token: participant.token) %>
+    </div>
+  </details>
+
+  <span class="visually-hidden"
+        role="status"
+        data-clipboard-target="status"></span>
 </div>
