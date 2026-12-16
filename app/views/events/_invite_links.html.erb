@@ -1,11 +1,15 @@
 <%# Organizer, finalized events: invite links so guests can still open the final plan.
-    Participants can't be edited any more, but links can be renewed. Locals: event %>
+    Participants can't be edited any more, but links can be renewed. Rarely needed once the
+    plan is final, so folded away by default (fold_controller.js). Locals: event %>
 <% participants = event.participants.order(:name) %>
+<% fold_id = "invite-links-#{event.id}" %>
 
-<section class="card mb-4">
-  <div class="card-body p-3">
-    <h5 class="card-title mb-1">Invite links</h5>
-    <p class="text-body-secondary small mb-3">Send these so everyone can see the final plan. A new link replaces the old one.</p>
+<section class="card mb-4" id="<%= fold_id %>" data-controller="fold">
+  <div class="card-body p-4">
+    <%= fold_toggle "Invite links", count: participants.size, body_id: "#{fold_id}-body", open: false %>
+
+    <div id="<%= fold_id %>-body" data-fold-target="body" hidden>
+    <p class="text-body-secondary small mt-3 mb-3">Send these so everyone can see the final plan. A new link replaces the old one.</p>
 
     <% if participants.empty? %>
       <p class="text-body-secondary small mb-0">No participants.</p>
@@ -33,5 +37,6 @@
         <% end %>
       </div>
     <% end %>
+    </div>
   </div>
 </section>

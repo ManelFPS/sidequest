@@ -29,25 +29,20 @@
   </div>
 
   <% if @event.final_plan? %>
-    <%# Final plan on top, who's coming and invite links side by side, then the closed polls.
+    <%# Final plan on top, then who's coming, the invite links and the closed polls (folded),
+        all full width so the page stays even with any number of guests.
         The cards carry their own bottom margin (they're shared with the guest pages). %>
     <%= render "events/finalized_plan", event: @event %>
     <%= render "events/ratings", event: @event if @event.completed? %>
 
-    <div class="row g-4 align-items-start">
-      <div class="col-lg-6">
-        <%# An organizer who joined in replies (RSVP), and later rates it, on the same guest page as everyone else. %>
-        <% if @event.participants.exists?(user: current_user) %>
-          <%= button_to @event.completed? ? "My rating: how was it?" : "My reply: am I coming?",
-                        join_event_participants_path(@event),
-                        class: "btn btn-sm btn-outline-primary mb-3" %>
-        <% end %>
-        <%= render "events/attendance", event: @event %>
-      </div>
-      <div class="col-lg-6">
-        <%= render "events/invite_links", event: @event %>
-      </div>
-    </div>
+    <%# An organizer who joined in replies (RSVP), and later rates it, on the same guest page as everyone else. %>
+    <% if @event.participants.exists?(user: current_user) %>
+      <%= button_to @event.completed? ? "My rating: how was it?" : "My reply: am I coming?",
+                    join_event_participants_path(@event),
+                    class: "btn btn-sm btn-outline-primary mb-3" %>
+    <% end %>
+    <%= render "events/attendance", event: @event %>
+    <%= render "events/invite_links", event: @event %>
 
     <%# Voting is closed: only show results if there were polls. %>
     <%= render "events/polls_panel", event: @event if @event.polls.any? %>

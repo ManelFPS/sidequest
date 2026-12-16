@@ -38,6 +38,20 @@ module ApplicationHelper
     own_event?(@event) && !@event.final_plan? && controller_name != "ai_chats"
   end
 
+  # The header of a folding section (fold_controller.js): the section's title, an optional
+  # count, and a chevron; clicking it shows or hides the body with id body_id.
+  def fold_toggle(title, body_id:, open:, count: nil, heading: :h5)
+    label = safe_join([
+      content_tag(heading, title, class: "#{heading} card-title mb-0"),
+      (tag.span(count, class: "badge rounded-pill border text-body-secondary fw-medium") if count),
+      tag.span("▾", class: "fold-chevron ms-auto", aria: { hidden: true })
+    ].compact)
+
+    button_tag label, type: "button", class: "fold-toggle",
+                      aria: { expanded: open, controls: body_id },
+                      data: { action: "fold#toggle", fold_target: "toggle" }
+  end
+
   # Invite-link pages (Guests::*): without the sidebar they get a slim header with the logo,
   # so guests see whose app this is.
   def guest_page?

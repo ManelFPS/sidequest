@@ -342,6 +342,31 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "on a final plan, invite links and poll results are folded away with their counts" do
+    bowling = @event.activities.create!(title: "Bowling")
+    poll = @event.polls.build(question: "Which activity?", kind: :activities)
+    poll.poll_options.build(activity: bowling)
+    poll.poll_options.build(activity: @event.activities.create!(title: "Karaoke"))
+    poll.save!
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: bowling.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "h5", "Who's coming" # always open
+    { "invite-links" => ["Invite links", "1"], "poll-results" => ["Poll results", "1"] }.each do |prefix, (title, count)|
+      fold_id = "#{prefix}-#{@event.id}"
+      assert_select "section##{fold_id}[data-controller=fold]" do
+        assert_select "button[aria-expanded=false][aria-controls=?]", "#{fold_id}-body" do
+          assert_select "h5", title
+          assert_select ".badge", count
+        end
+        assert_select "##{fold_id}-body[hidden]"
+      end
+    end
+  end
+
   test "a finalized event shows the plan instead of the participants panel" do
     activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,

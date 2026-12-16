@@ -1,0 +1,33 @@
+// Folding sections (ApplicationHelper#fold_toggle + fold_controller.js): the header is a
+// full-width button with the title, a count and a chevron that turns when open.
+
+.fold-toggle {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 4px;
+    border-radius: .25rem;
+  }
+}
+
+.fold-chevron {
+  color: var(--bs-secondary-color);
+  transition: transform .2s ease;
+}
+
+.fold-toggle[aria-expanded="true"] .fold-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold-chevron { transition: none; }
+}

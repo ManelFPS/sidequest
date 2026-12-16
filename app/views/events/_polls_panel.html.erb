@@ -1,20 +1,31 @@
-<%# Organizer: polls and their ranked results (open and finalized events). Locals: event %>
-<section class="card dashboard-anchor" id="polls">
+<%# Organizer: polls and their ranked results (open and finalized events). On a final plan
+    the results are history, so the card is "Poll results (n)", folded (fold_controller.js).
+    Locals: event %>
+<% polls = event.polls.order(:created_at) %>
+<% final = event.final_plan? %>
+<% fold_id = "poll-results-#{event.id}" %>
+
+<%= tag.section class: "card dashboard-anchor", id: (final ? fold_id : "polls"),
+                data: (final ? { controller: "fold" } : {}) do %>
   <div class="card-body p-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-      <div>
-        <h5 class="card-title mb-1">Polls</h5>
-        <p class="small text-body-secondary mb-0">
-          <%= event.final_plan? ? "Voting closed when the plan was made final." : "Everyone ranks the options. 1st choice = most points." %>
-        </p>
-      </div>
+    <% if final %>
+      <%= fold_toggle "Poll results", count: polls.size, body_id: "#{fold_id}-body", open: false %>
+    <% else %>
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+          <h5 class="card-title mb-1">Polls</h5>
+          <p class="small text-body-secondary mb-0">Everyone ranks the options. 1st choice = most points.</p>
+        </div>
 
-      <% unless event.final_plan? %>
         <%= link_to "New poll", new_event_poll_path(event), class: "btn btn-sm btn-outline-primary" %>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
 
-    <% polls = event.polls.order(:created_at) %>
+    <%= tag.div(id: ("#{fold_id}-body" if final), hidden: final, data: (final ? { fold_target: "body" } : {})) do %>
+    <% if final %>
+      <p class="small text-body-secondary mt-3 mb-3">Voting closed when the plan was made final.</p>
+    <% end %>
+
     <% if polls.any? %>
       <% participant_count = event.participants.active.count %>
 
@@ -72,5 +83,6 @@
         No polls yet. Poll your activity ideas, your possible dates, or both.
       </div>
     <% end %>
+    <% end %>
   </div>
-</section>
+<% end %>
