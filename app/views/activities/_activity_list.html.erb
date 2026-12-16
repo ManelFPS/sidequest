@@ -1,47 +1,35 @@
 <%# Organizer: the event's activity ideas. New activities (e.g. added by SideKick)
     arrive live: Activity#broadcast_to_event_page prepends to #activities and
-    removes #activities_empty, so keep those ids. Locals: event %>
+    removes #activities_empty, so keep those ids. Locals: event
+    The card folds (fold_controller.js): open = full cards, folded = one compact row per
+    idea (activities/_activity_column has both). Open up to VISIBLE_IDEAS ideas. %>
 <%= turbo_stream_from event %>
+<% ideas = event.activities.includes(:suggested_by).order(created_at: :desc).to_a %>
+<% open = ideas.size <= ActivitiesHelper::VISIBLE_IDEAS %>
 
-<section class="card dashboard-anchor" id="ideas">
+<section class="card dashboard-anchor ideas-card" id="ideas" data-fold-open="<%= open %>"
+         data-controller="fold" data-fold-key-value="ideas-<%= event.id %>"
+         data-action="click->fold#click">
   <div class="card-body p-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-3" data-fold-target="header">
       <div>
         <h5 class="card-title mb-1">Activity ideas</h5>
         <p class="small text-body-secondary mb-0">Put the best ones in a poll to let the group vote.</p>
       </div>
 
-      <%= link_to "Add activity", new_event_activity_path(event), class: "btn btn-sm btn-outline-primary" %>
+      <div class="d-flex align-items-start gap-2">
+        <%= link_to "Add activity", new_event_activity_path(event), class: "btn btn-sm btn-outline-primary text-nowrap" %>
+        <%= fold_arrow label: "activity ideas", open: open, controls: "activities" %>
+      </div>
     </div>
 
-    <%# The newest ideas show; older ones fold behind "Show all" (fold_controller.js).
-        Live additions are prepended to #activities, so they always land in view. %>
-    <% ideas = event.activities.includes(:suggested_by).order(created_at: :desc).to_a %>
-    <% shown, more = ideas.first(ActivitiesHelper::VISIBLE_IDEAS), ideas.drop(ActivitiesHelper::VISIBLE_IDEAS) %>
     <div id="activities" class="row g-3">
-      <% shown.each do |activity| %>
+      <% ideas.each do |activity| %>
         <%= render "activities/activity_column", activity: activity %>
       <% end %>
     </div>
 
-    <% if more.any? %>
-      <% fold_id = "more-ideas-#{event.id}" %>
-      <div id="<%= fold_id %>" data-controller="fold">
-        <div id="<%= fold_id %>-body" class="row g-3 mt-0" data-fold-target="body" hidden>
-          <% more.each do |activity| %>
-            <%= render "activities/activity_column", activity: activity %>
-          <% end %>
-        </div>
-        <button type="button" class="btn btn-sm btn-link link-secondary text-decoration-none px-0 mt-2"
-                aria-expanded="false" aria-controls="<%= fold_id %>-body"
-                data-action="fold#toggle" data-fold-target="toggle">
-          <span class="fold-when-closed">Show all <%= ideas.size %> ideas ▾</span>
-          <span class="fold-when-open">Show fewer ▴</span>
-        </button>
-      </div>
-    <% end %>
-
-    <% if event.activities.none? %>
+    <% if ideas.none? %>
       <div id="activities_empty" class="bg-body-tertiary border rounded-3 text-center text-body-secondary small py-4">
         No activities yet. Ask SideKick for ideas, or add one yourself.
       </div>

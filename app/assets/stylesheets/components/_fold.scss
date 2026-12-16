@@ -1,37 +1,71 @@
-// Folding sections (ApplicationHelper#fold_toggle + fold_controller.js): the header is a
-// full-width button with the title, a count and a chevron that turns when open.
+// Folding cards (fold_controller.js, fold_group_controller.js, ApplicationHelper#fold_arrow).
+// The arrow is a mint chevron in the card's top-right corner: down while folded, up when open.
+// A folded card opens wherever you click it; an open one closes from its header.
 
-.fold-toggle {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  width: 100%;
+.fold-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -.25rem -.5rem 0 0; // into the corner, level with the title
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
-  color: inherit;
-  text-align: start;
+  color: $sq-accent;
+
+  svg { transition: transform .2s ease; }
+
+  &[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+  &:hover { background: rgba($sq-accent, .12); }
 
   &:focus-visible {
-    outline: 2px solid var(--bs-link-color);
-    outline-offset: 4px;
-    border-radius: .25rem;
+    outline: 2px solid $sq-accent;
+    outline-offset: 2px;
   }
 }
 
-.fold-chevron {
-  color: var(--bs-secondary-color);
-  transition: transform .2s ease;
+// The hand shows where a click folds: anywhere on a folded card, the header of an open one.
+[data-controller~="fold"][data-fold-open="false"],
+[data-controller~="fold"][data-fold-open="true"] [data-fold-target="header"],
+[data-controller~="fold-group"] [data-fold-group-target="header"] {
+  cursor: pointer;
 }
 
-.fold-toggle[aria-expanded="true"] .fold-chevron {
-  transform: rotate(180deg);
+// Ideas card (activities/_activity_list): full cards when open, one compact row each when
+// folded. Each idea carries both, so ideas SideKick adds live arrive in the right form.
+.ideas-card {
+  &[data-fold-open="true"] .idea-compact { display: none; }
+
+  &[data-fold-open="false"] {
+    .idea-full { display: none; }
+
+    #activities { --bs-gutter-y: .5rem; }
+
+    .idea-column {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+  }
+}
+
+.idea-compact__picture {
+  flex: none;
+  width: 3rem;
+  height: 2.25rem;
+  object-fit: cover;
+  border-radius: .5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fold-chevron { transition: none; }
+  .fold-arrow svg { transition: none; }
 }
 
-// Text for one state only, inside a toggle ("Show all 9 ideas" / "Show fewer").
-[aria-expanded="true"] .fold-when-closed,
-[aria-expanded="false"] .fold-when-open { display: none; }
+[data-bs-theme="light"] .fold-arrow {
+  color: $sq-light-accent;
+
+  &:hover { background: rgba($sq-light-accent, .12); }
+  &:focus-visible { outline-color: $sq-light-accent; }
+}

@@ -267,7 +267,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get event_path(@event)
 
     assert_select "#waiting-for", count: 0
-    assert_select "p", text: /Everyone has answered and voted/
+    assert_select "#participants [data-fold-target=header]", text: /Everyone has answered and voted/
   end
 
   test "Make it final is prefilled with the best free day, and says why" do
@@ -342,7 +342,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the open dashboard folds the long parts: older ideas, the guest list, older polls, the finalize form" do
+  test "the open dashboard folds the long parts: ideas as compact rows, the guest list, older polls, the finalize form" do
     ideas = 5.times.map { |i| @event.activities.create!(title: "Idea #{i}", created_at: i.hours.ago) }
     old_poll, new_poll = 2.times.map do |i|
       poll = @event.polls.build(question: "Poll #{i}", kind: :activities, created_at: (2 - i).hours.ago)
@@ -353,18 +353,34 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get event_path(@event)
 
-    # Ideas: the 4 newest in view, the oldest behind "Show all 5 ideas".
-    assert_select "#activities #column_activity_#{ideas.first.id}"
-    assert_select "#more-ideas-#{@event.id}-body[hidden] #column_activity_#{ideas.last.id}"
-    assert_select "#more-ideas-#{@event.id} button", text: /Show all 5 ideas/
-    # Guests exist, so their list is folded; adding one stays in view.
-    assert_select "#participants-list-#{@event.id}-body[hidden]"
-    assert_select "input[name='participant[name]']"
-    # The newest poll's results are open, older ones folded.
-    assert_select "#poll-#{new_poll.id}-body:not([hidden])"
-    assert_select "#poll-#{old_poll.id}-body[hidden]"
-    # Make it final: folded, the strip's link opens it (fold controller on #make-it-final).
-    assert_select "section#make-it-final[data-controller=fold] #make-it-final-body[hidden]"
+    # Ideas: more than 4, so the card starts folded; each idea has its card and a compact row.
+    assert_select "section#ideas.ideas-card[data-controller=fold][data-fold-open=false]" do
+      assert_select "button.fold-arrow[aria-expanded=false][aria-controls=activities]"
+      assert_select "#column_activity_#{ideas.last.id} .idea-compact", text: /Idea 4/
+      assert_select "#column_activity_#{ideas.last.id} .idea-full"
+    end
+    # Guests exist, so the list and add form fold; the summary line stays in the header.
+    assert_select "section#participants[data-fold-open=false]" do
+      assert_select "[data-fold-target=header]", text: /0 of 1 responded/
+      assert_select "#participants-body[hidden] input[name='participant[name]']"
+    end
+    # Polls: one arrow for all of them; the newest poll's results open, older ones folded.
+    assert_select "section#polls[data-controller=fold-group] button.fold-arrow[data-action='fold-group#toggle']"
+    assert_select "#poll-#{new_poll.id}[data-fold-open=true] #poll-#{new_poll.id}-body:not([hidden])"
+    assert_select "#poll-#{old_poll.id}[data-fold-open=false] #poll-#{old_poll.id}-body[hidden]"
+    # Make it final: folded, scrolls to its bottom when opened.
+    assert_select "section#make-it-final[data-controller=fold][data-fold-scroll-value=true] #make-it-final-body[hidden]"
+  end
+
+  test "with few ideas and no guests yet, the ideas and participants cards start open" do
+    @participant.destroy!
+    @event.activities.create!(title: "Bowling")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "section#ideas[data-fold-open=true]"
+    assert_select "section#participants[data-fold-open=true] #participants-body:not([hidden])"
   end
 
   test "when finalizing fails, the Make it final form comes back open" do
@@ -393,11 +409,9 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", "Who's coming" # always open
     { "invite-links" => ["Invite links", "1"], "poll-results" => ["Poll results", "1"] }.each do |prefix, (title, count)|
       fold_id = "#{prefix}-#{@event.id}"
-      assert_select "section##{fold_id}[data-controller=fold]" do
-        assert_select "button[aria-expanded=false][aria-controls=?]", "#{fold_id}-body" do
-          assert_select "h5", title
-          assert_select ".badge", count
-        end
+      assert_select "section##{fold_id}[data-controller=fold][data-fold-open=false]" do
+        assert_select "[data-fold-target=header] h5", text: /#{title}\s+#{count}/
+        assert_select "button.fold-arrow[aria-expanded=false][aria-controls=?]", "#{fold_id}-body"
         assert_select "##{fold_id}-body[hidden]"
       end
     end

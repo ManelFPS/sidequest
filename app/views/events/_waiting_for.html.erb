@@ -2,12 +2,9 @@
     that open WhatsApp or email with a reminder and that person's own link. Locals: event %>
 <% waiting = event.waiting_on %>
 
-<% if waiting.empty? %>
-  <% if event.participants.active.any? { |participant| participant.user_id != event.group.user_id } %>
-    <p class="small text-success mb-3">Everyone has answered and voted ✓</p>
-  <% end %>
-<% else %>
-  <div class="bg-body-tertiary border rounded-3 p-3 mb-3" id="waiting-for">
+<%# "Everyone has answered and voted ✓" (nothing to wait for) is in the card's summary line. %>
+<% if waiting.any? %>
+  <div class="bg-body-tertiary border rounded-3 p-3 mt-3" id="waiting-for">
     <div class="small fw-semibold mb-2">Still waiting for</div>
     <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
       <% waiting.each do |participant, todos| %>

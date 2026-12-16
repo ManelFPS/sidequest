@@ -38,18 +38,19 @@ module ApplicationHelper
     own_event?(@event) && !@event.final_plan? && controller_name != "ai_chats"
   end
 
-  # The header of a folding section (fold_controller.js): the section's title, an optional
-  # count, and a chevron; clicking it shows or hides the body with id body_id.
-  def fold_toggle(title, body_id:, open:, count: nil, heading: :h5, heading_class: "h5 card-title")
-    label = safe_join([
-      content_tag(heading, title, class: "#{heading_class} mb-0"),
-      (tag.span(count, class: "badge rounded-pill border text-body-secondary fw-medium") if count),
-      tag.span("▾", class: "fold-chevron ms-auto", aria: { hidden: true })
-    ].compact)
+  # The arrow of a folding card (fold_controller.js, or fold_group_controller.js for a card
+  # whose items fold one by one): a mint chevron in the card's top-right corner that points
+  # down while folded and up when open. Clicking the card folds too; the arrow shows the state
+  # and is the keyboard/screen-reader way in. label names what it folds ("Participants").
+  def fold_arrow(label:, open:, controls:, controller: "fold")
+    chevron = tag.svg(tag.polyline(points: "6 9 12 15 18 9"),
+                      viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor",
+                      "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round",
+                      aria: { hidden: true })
 
-    button_tag label, type: "button", class: "fold-toggle",
-                      aria: { expanded: open, controls: body_id },
-                      data: { action: "fold#toggle", fold_target: "toggle" }
+    button_tag chevron, type: "button", class: "fold-arrow", title: "Show or hide",
+                        aria: { label: "Show or hide #{label}", expanded: open, controls: controls },
+                        data: { action: "#{controller}#toggle", "#{controller.underscore}_target": "toggle" }
   end
 
   # Invite-link pages (Guests::*): without the sidebar they get a slim header with the logo,

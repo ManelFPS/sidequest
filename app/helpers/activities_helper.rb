@@ -1,5 +1,5 @@
 module ActivitiesHelper
-  # The open dashboard shows this many of the newest ideas; the rest fold behind "Show all".
+  # The dashboard's Ideas card starts open (full cards) up to this many ideas, folded (compact rows) above.
   VISIBLE_IDEAS = 4
 
   # Price is per person, in the event's currency; nil means unknown and 0 means free.

@@ -1,3 +1,15 @@
-<div id="<%= dom_id(activity, :column) %>" class="col-12 col-md-6">
-  <%= render "activities/activity", activity: activity %>
+<%# One idea in the dashboard's Ideas card: the full card, and the compact row shown while
+    the card is folded (CSS in components/_fold.scss picks one). Also rendered by the live
+    broadcast (Activity#broadcast_to_event_page), so no current_user. Locals: activity %>
+<div id="<%= dom_id(activity, :column) %>" class="idea-column col-12 col-md-6">
+  <div class="idea-full h-100"><%= render "activities/activity", activity: activity %></div>
+
+  <div class="idea-compact d-flex align-items-center gap-3 bg-body-tertiary border rounded-3 px-3 py-2">
+    <%= activity_image_tag activity.category, class: "idea-compact__picture" %>
+    <div class="min-w-0 flex-grow-1">
+      <div class="fw-semibold text-truncate"><%= activity.title %></div>
+      <div class="small text-body-secondary text-truncate"><%= activity_price(activity) %></div>
+    </div>
+    <span class="badge border text-body-secondary fw-medium flex-shrink-0"><%= activity_source_label(activity) %></span>
+  </div>
 </div>

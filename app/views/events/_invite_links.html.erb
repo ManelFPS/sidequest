@@ -4,9 +4,16 @@
 <% participants = event.participants.order(:name) %>
 <% fold_id = "invite-links-#{event.id}" %>
 
-<section class="card mb-4" id="<%= fold_id %>" data-controller="fold">
+<section class="card mb-4" id="<%= fold_id %>" data-controller="fold" data-fold-open="false"
+         data-action="click->fold#click">
   <div class="card-body p-4">
-    <%= fold_toggle "Invite links", count: participants.size, body_id: "#{fold_id}-body", open: false %>
+    <div class="d-flex justify-content-between align-items-start gap-3" data-fold-target="header">
+      <h5 class="card-title mb-0">
+        Invite links
+        <span class="badge rounded-pill border text-body-secondary fw-medium align-middle"><%= participants.size %></span>
+      </h5>
+      <%= fold_arrow label: "invite links", open: false, controls: "#{fold_id}-body" %>
+    </div>
 
     <div id="<%= fold_id %>-body" data-fold-target="body" hidden>
     <p class="text-body-secondary small mt-3 mb-3">Send these so everyone can see the final plan. A new link replaces the old one.</p>
