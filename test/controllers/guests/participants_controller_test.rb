@@ -49,6 +49,7 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
 
     get guests_event_participant_path(@event)
 
+    assert_select "h1", "Weekend trip" # the event's name as the page title
     assert_operator response.body.index("Which activity?"), :<, response.body.index("Your response")
   end
 
@@ -125,7 +126,7 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Bowling", response.body
     assert_select "h5", "Who's coming"
     assert_select "a", text: "Edit my response", count: 0
-    assert_select "h3", text: "Your response", count: 0
+    assert_select "h5", text: "Your response", count: 0
   end
 
   test "a guest replies to the final plan and can change their reply" do

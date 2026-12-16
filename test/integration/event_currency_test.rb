@@ -43,7 +43,7 @@ class EventCurrencyTest < ActionDispatch::IntegrationTest
     post guest_invitation_path(token: sam.token)
     get guests_event_participant_path(@event)
 
-    assert_select "p", text: /Budget:\s*\$30/
+    assert_select "dt + dd", text: "$30" # Budget
   end
 
   test "SideKick's prompt uses the event's currency" do

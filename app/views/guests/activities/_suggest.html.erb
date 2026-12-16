@@ -3,7 +3,7 @@
 <% ideas = event.activities.order(:created_at) %>
 <% left = Activity::GUEST_SUGGESTION_LIMIT - participant.suggested_activities.count %>
 
-<section class="card shadow-sm mt-4" id="suggest-idea">
+<section class="card mt-4" id="suggest-idea">
   <div class="card-body p-4">
     <h5 class="card-title mb-1">Suggest an idea</h5>
     <p class="small text-body-secondary mb-3">

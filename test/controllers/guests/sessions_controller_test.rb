@@ -63,7 +63,7 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to guests_event_participant_path(@event)
     follow_redirect!
-    assert_select "h3", "Your response"
+    assert_select "h5", "Your response"
   end
 
   test "another participant's link in the same browser still shows the invite page" do
