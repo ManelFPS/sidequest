@@ -66,9 +66,11 @@
         </section>
 
         <section class="card flex-grow-1">
-          <div class="card-body p-4">
-            <h5 class="card-title">How voting works</h5>
-            <ul class="small text-body-secondary mb-0 ps-3 d-flex flex-column gap-2">
+          <%# The card grows to end level with the Dates card; the points sit in the middle of the
+              space below the title, a little apart, instead of spreading over all of it. %>
+          <div class="card-body p-4 d-flex flex-column">
+            <h5 class="card-title mb-4">How voting works</h5>
+            <ul class="small text-body-secondary mb-0 ps-3 d-flex flex-column flex-grow-1 justify-content-center gap-3">
               <li>Participants open their invite link and tap the options in order, favourite first.</li>
               <li>A 1st choice gets the most points. They can also pick "None of the above".</li>
               <li>Activity and date polls are ranked separately.</li>
