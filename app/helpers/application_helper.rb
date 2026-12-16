@@ -38,6 +38,12 @@ module ApplicationHelper
     own_event?(@event) && !@event.final_plan? && controller_name != "ai_chats"
   end
 
+  # Invite-link pages (Guests::*): without the sidebar they get a slim header with the logo,
+  # so guests see whose app this is.
+  def guest_page?
+    controller_path.start_with?("guests/")
+  end
+
   def show_sidebar?
     user_signed_in? &&
       (!devise_controller? || controller_name == "registrations") # the profile page

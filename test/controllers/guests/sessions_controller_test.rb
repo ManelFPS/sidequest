@@ -13,6 +13,14 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Sam", response.body
   end
 
+  test "guest pages have a header with the logo; the landing page keeps its own" do
+    get guest_invitation_path(token: @participant.token)
+    assert_select "header img[alt=SideQuest]", 2 # the dark- and light-mode copies
+
+    get root_path
+    assert_select "header img[alt=SideQuest]", 0
+  end
+
   test "an unknown token is rejected" do
     get guest_invitation_path(token: "not-a-real-token")
 
