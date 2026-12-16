@@ -31,13 +31,21 @@
 
       <div class="d-flex flex-column gap-3">
         <% polls.each do |poll| %>
-          <div class="bg-body-tertiary border rounded-3 p-3">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-              <div>
-                <h3 class="h6 fw-bold mb-1"><%= poll.question %></h3>
-                <p class="small text-body-secondary mb-0">
+          <% results = poll.results %>
+          <% leader = results.first if results.first && results.first[:points].positive? %>
+          <%# Each poll's bars fold: the newest is open while voting runs; on a final plan the
+              whole card is already folded, so they're all open inside it. %>
+          <% open = final || poll == polls.last %>
+          <% fold_id = "poll-#{poll.id}" %>
+          <div id="<%= fold_id %>" class="bg-body-tertiary border rounded-3 p-3" data-controller="fold">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="flex-grow-1 min-w-0">
+                <%= fold_toggle poll.question, body_id: "#{fold_id}-body", open: open,
+                                               heading: :h3, heading_class: "h6 fw-bold" %>
+                <p class="small text-body-secondary mb-0 mt-1">
                   <%= poll.dates? ? "Date poll" : "Activity poll" %> ·
                   <%= poll.poll_responses.count %> of <%= participant_count %> voted
+                  <% if leader %>· Leading: <span class="text-body fw-medium"><%= leader[:option].label %></span><% end %>
                 </p>
               </div>
 
@@ -52,7 +60,7 @@
               <% end %>
             </div>
 
-            <% results = poll.results %>
+            <div id="<%= fold_id %>-body" class="mt-3" data-fold-target="body" <%= "hidden" unless open %>>
             <% top_points = results.map { |row| row[:points] }.max.to_i %>
             <% results.each do |row| %>
               <% percent = top_points.zero? ? 0 : row[:points] * 100 / top_points %>
@@ -75,6 +83,7 @@
             <p class="small text-body-secondary mb-0 mt-2">
               None of the above: <%= poll.none_of_the_above_count %>
             </p>
+            </div>
           </div>
         <% end %>
       </div>

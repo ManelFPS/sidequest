@@ -31,3 +31,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fold-chevron { transition: none; }
 }
+
+// Text for one state only, inside a toggle ("Show all 9 ideas" / "Show fewer").
+[aria-expanded="true"] .fold-when-closed,
+[aria-expanded="false"] .fold-when-open { display: none; }

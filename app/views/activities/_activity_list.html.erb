@@ -14,11 +14,32 @@
       <%= link_to "Add activity", new_event_activity_path(event), class: "btn btn-sm btn-outline-primary" %>
     </div>
 
+    <%# The newest ideas show; older ones fold behind "Show all" (fold_controller.js).
+        Live additions are prepended to #activities, so they always land in view. %>
+    <% ideas = event.activities.includes(:suggested_by).order(created_at: :desc).to_a %>
+    <% shown, more = ideas.first(ActivitiesHelper::VISIBLE_IDEAS), ideas.drop(ActivitiesHelper::VISIBLE_IDEAS) %>
     <div id="activities" class="row g-3">
-      <% event.activities.includes(:suggested_by).order(created_at: :desc).each do |activity| %>
+      <% shown.each do |activity| %>
         <%= render "activities/activity_column", activity: activity %>
       <% end %>
     </div>
+
+    <% if more.any? %>
+      <% fold_id = "more-ideas-#{event.id}" %>
+      <div id="<%= fold_id %>" data-controller="fold">
+        <div id="<%= fold_id %>-body" class="row g-3 mt-0" data-fold-target="body" hidden>
+          <% more.each do |activity| %>
+            <%= render "activities/activity_column", activity: activity %>
+          <% end %>
+        </div>
+        <button type="button" class="btn btn-sm btn-link link-secondary text-decoration-none px-0 mt-2"
+                aria-expanded="false" aria-controls="<%= fold_id %>-body"
+                data-action="fold#toggle" data-fold-target="toggle">
+          <span class="fold-when-closed">Show all <%= ideas.size %> ideas ▾</span>
+          <span class="fold-when-open">Show fewer ▴</span>
+        </button>
+      </div>
+    <% end %>
 
     <% if event.activities.none? %>
       <div id="activities_empty" class="bg-body-tertiary border rounded-3 text-center text-body-secondary small py-4">

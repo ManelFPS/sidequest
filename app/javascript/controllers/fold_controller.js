@@ -10,8 +10,15 @@ import { Controller } from "@hotwired/stimulus"
 // sessionStorage under the section's id and applied again after Turbo's morph refresh
 // (forms on the dashboard redirect back and morph the page, which would reset the folds).
 // A link to the section (href="#its-id", e.g. the dashboard's step strip) opens it.
+// data-fold-key-value names the stored state when the id is shared by every quest
+// (e.g. "make-it-final", the strip's anchor): then it's per quest, not for all of them.
+// data-fold-forced-value="true" opens it whatever was stored (e.g. a form with errors).
+//
+// Inside the toggle, .fold-when-open / .fold-when-closed show text for one state only
+// ("Show all 9 ideas" / "Show fewer").
 export default class extends Controller {
   static targets = ["body", "toggle"]
+  static values = { key: String, forced: Boolean }
 
   connect() {
     this.restore = () => this.apply(this.storedOpen() ?? this.isOpen())
@@ -20,7 +27,7 @@ export default class extends Controller {
     }
 
     this.restore()
-    if (window.location.hash === `#${this.element.id}`) this.set(true)
+    if (this.forcedValue || window.location.hash === `#${this.element.id}`) this.set(true)
 
     document.addEventListener("turbo:morph", this.restore)
     document.addEventListener("click", this.openFromLink)
@@ -42,7 +49,7 @@ export default class extends Controller {
 
   apply(open) {
     this.bodyTarget.hidden = !open
-    if (this.hasToggleTarget) this.toggleTarget.setAttribute("aria-expanded", open)
+    this.toggleTargets.forEach((toggle) => toggle.setAttribute("aria-expanded", open))
   }
 
   isOpen() {
@@ -55,6 +62,6 @@ export default class extends Controller {
   }
 
   get storageKey() {
-    return `fold:${this.element.id}`
+    return `fold:${this.keyValue || this.element.id}`
   }
 }

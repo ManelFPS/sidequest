@@ -342,6 +342,42 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "the open dashboard folds the long parts: older ideas, the guest list, older polls, the finalize form" do
+    ideas = 5.times.map { |i| @event.activities.create!(title: "Idea #{i}", created_at: i.hours.ago) }
+    old_poll, new_poll = 2.times.map do |i|
+      poll = @event.polls.build(question: "Poll #{i}", kind: :activities, created_at: (2 - i).hours.ago)
+      ideas.first(2).each { |idea| poll.poll_options.build(activity: idea) }
+      poll.tap(&:save!)
+    end
+    sign_in @organizer
+
+    get event_path(@event)
+
+    # Ideas: the 4 newest in view, the oldest behind "Show all 5 ideas".
+    assert_select "#activities #column_activity_#{ideas.first.id}"
+    assert_select "#more-ideas-#{@event.id}-body[hidden] #column_activity_#{ideas.last.id}"
+    assert_select "#more-ideas-#{@event.id} button", text: /Show all 5 ideas/
+    # Guests exist, so their list is folded; adding one stays in view.
+    assert_select "#participants-list-#{@event.id}-body[hidden]"
+    assert_select "input[name='participant[name]']"
+    # The newest poll's results are open, older ones folded.
+    assert_select "#poll-#{new_poll.id}-body:not([hidden])"
+    assert_select "#poll-#{old_poll.id}-body[hidden]"
+    # Make it final: folded, the strip's link opens it (fold controller on #make-it-final).
+    assert_select "section#make-it-final[data-controller=fold] #make-it-final-body[hidden]"
+  end
+
+  test "when finalizing fails, the Make it final form comes back open" do
+    bowling = @event.activities.create!(title: "Bowling")
+    sign_in @organizer
+
+    patch finalize_event_path(@event), params: { event: { selected_activity_id: bowling.id,
+                                                          scheduled_at: "2027-02-20T20:00" } }
+
+    assert_response :unprocessable_entity
+    assert_select "section#make-it-final[data-fold-forced-value=true] #make-it-final-body:not([hidden])"
+  end
+
   test "on a final plan, invite links and poll results are folded away with their counts" do
     bowling = @event.activities.create!(title: "Bowling")
     poll = @event.polls.build(question: "Which activity?", kind: :activities)

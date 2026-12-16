@@ -28,8 +28,20 @@
     </div>
 
     <%= render "events/waiting_for", event: event %>
-    <%= render "participants/list", event: event %>
+
+    <%# The full list (links, menus) folds away once there are guests; adding stays visible.
+        fold_controller.js remembers it per quest across the dashboard's refreshes. %>
+    <% everyone = event.participants.count %>
+    <% fold_id = "participants-list-#{event.id}" %>
+    <div id="<%= fold_id %>" class="mb-3" data-controller="fold">
+      <%= fold_toggle "Everyone", count: everyone, body_id: "#{fold_id}-body", open: total_count.zero?,
+                                  heading: :h6, heading_class: "h6 fw-semibold" %>
+      <div id="<%= fold_id %>-body" class="mt-3" data-fold-target="body" <%= "hidden" unless total_count.zero? %>>
+        <%= render "participants/list", event: event %>
+        <%= render "participants/copy_from", event: event %>
+      </div>
+    </div>
+
     <%= render "participants/new", event: event %>
-    <%= render "participants/copy_from", event: event %>
   </div>
 </section>
