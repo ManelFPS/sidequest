@@ -91,36 +91,11 @@
 <%# Sidebar %>
       <div class="col-lg-4">
 
-<%# inspiration %>
-        <section
-            class="inspiration-banner mb-4"
-            style="
-              position: relative;
-              width: 100%;
-              aspect-ratio: 1844 / 853;
-              background-image: url('<%= asset_path("inspiration_graphic.webp")%>');
-              background-size: 100% 100%;
-              background-repeat: no-repeat;
-              background-position: center;
-              border-radius: 16px;
-              overflow: hidden;
-            "
-        >
-          <%=link_to groups_path,
-              aria: { label: "Plan an event" },
-              title: "Plan an event",
-              style: "
-                position: absolute;
-                left: 8%;
-                top: 66%;
-                width: 24%;
-                height: 12%;
-                display: block;
-                cursor: pointer;
-              " do %>
-            <span class="visually-hidden">Plan an event</span>
-          <% end %>
-        </section>
+<%# inspiration: the whole picture is the link (its "Plan an event" pill is drawn in the image) %>
+        <%= link_to groups_path, class: "d-block rounded-4 overflow-hidden mb-4" do %>
+          <%= image_tag "inspiration_graphic.webp",
+                        alt: "Need inspiration? Plan an event", class: "d-block w-100 h-auto" %>
+        <% end %>
       </div>
     </div>
 </div>

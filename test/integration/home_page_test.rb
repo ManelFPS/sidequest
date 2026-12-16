@@ -18,6 +18,8 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_select "a.stretched-link[href=?]", event_path(@event), "Friends - Weekend trip"
     assert_select "h2", "Your groups"
     assert_select ".sidebar a.sidebar-link.active", text: "Home"
+    # The whole inspiration picture links to planning an event.
+    assert_select "a[href=?] img[alt=?]", groups_path, "Need inspiration? Plan an event"
   end
 
   test "a finalized event whose day has passed shows as completed" do
