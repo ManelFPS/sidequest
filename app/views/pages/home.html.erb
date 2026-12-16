@@ -5,7 +5,7 @@
     <section class="rounded-4 mb-4 d-flex align-items-center"
               style="
                 min-height: 285px;
-                padding: 40px;
+                padding: clamp(20px, 5vw, 40px);
                 background-image:
                   linear-gradient(90deg, rgba(10, 15, 40, 0.65), rgba(10, 15, 40, 0.05)),
                   url('<%= asset_path("sidequest_banner.png") %>');
@@ -14,7 +14,7 @@
                 background-repeat: no-repeat;
                 border: 1px solid rgba(255, 255, 255, 0.08);
               ">
-      <div class="text-white" style="max-width: 55%; margin-top: 40px;">
+      <div class="text-white w-100" style="max-width: 600px; margin-top: 20px;">
         <% greeting =
         case Time.current.hour
         when 5...12 then "Good morning"
