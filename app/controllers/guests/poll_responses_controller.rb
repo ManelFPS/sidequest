@@ -30,7 +30,14 @@ module Guests
 
     def save_response
       if @response.update(response_params)
-        redirect_to guests_event_participant_path(@event), notice: "Your vote has been saved!", status: :see_other
+        # Next poll still to vote on, or back to their page when everything is done.
+        if (next_poll = @participant.next_poll_to_vote)
+          redirect_to new_guests_event_poll_response_path(@event, next_poll),
+                      notice: "Vote saved. One more poll to go.", status: :see_other
+        else
+          redirect_to guests_event_participant_path(@event), status: :see_other,
+                      notice: "All done ✓ You can change your answers until the plan is final."
+        end
       else
         build_choice_rows
         render :edit, status: :unprocessable_entity

@@ -39,6 +39,14 @@ class Participant < ApplicationRecord
     submitted_at.present?
   end
 
+  # The guest pages walk through what's left to do: after saving the form or a vote,
+  # the next stop is the oldest poll without this person's vote (nil = all done).
+  def next_poll_to_vote
+    return if event.final_plan?
+
+    event.polls.where.not(id: poll_responses.select(:poll_id)).order(:created_at).first
+  end
+
   # Uses the loaded availabilities, so preload them when calling this for many participants.
   def free_on?(date)
     availabilities.any? { |availability| availability.available_on == date }

@@ -28,6 +28,18 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ Date.new(2027, 1, 11), Date.new(2027, 1, 15) ], @participant.availabilities.map(&:available_on)
   end
 
+  test "saving the form goes straight to the first poll still to vote on" do
+    poll = @event.polls.build(question: "Which activity?", kind: :activities)
+    poll.poll_options.build(activity: @event.activities.create!(title: "Bowling"))
+    poll.poll_options.build(activity: @event.activities.create!(title: "Karaoke"))
+    poll.save!
+    post guest_invitation_path(token: @participant.token)
+
+    patch guests_event_participant_path(@event), params: { participant: { name: "Sam", budget: 30 } }
+
+    assert_redirected_to new_guests_event_poll_response_path(@event, poll)
+  end
+
   test "a guest can remove a saved date" do
     @participant.availabilities.create!(available_on: Date.new(2027, 1, 11))
     post guest_invitation_path(token: @participant.token)

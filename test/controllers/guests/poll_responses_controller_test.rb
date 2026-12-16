@@ -45,6 +45,21 @@ class Guests::PollResponsesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", "Change my vote"
   end
 
+  test "after a vote the guest goes on to the next poll, then back to their page when all is done" do
+    date_poll = @event.polls.build(question: "When?", kind: :dates)
+    date_poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 15, 19))
+    date_poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 16, 19))
+    date_poll.save!
+    open_invite
+
+    post guests_event_poll_response_path(@event, @poll), params: { poll_response: { none_of_the_above: "1" } }
+    assert_redirected_to new_guests_event_poll_response_path(@event, date_poll)
+
+    post guests_event_poll_response_path(@event, date_poll), params: { poll_response: { none_of_the_above: "1" } }
+    assert_redirected_to guests_event_participant_path(@event)
+    assert_match "All done", flash[:notice]
+  end
+
   test "a date poll ballot flags days the guest said they're busy" do
     date_poll = @event.polls.build(question: "When?", kind: :dates)
     date_poll.poll_options.build(starts_at: Time.zone.local(2027, 1, 15, 19))
