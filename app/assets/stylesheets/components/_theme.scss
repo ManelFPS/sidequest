@@ -71,7 +71,7 @@ body {
   transition: color .25s ease;
 }
 
-[data-bs-theme="dark"] .theme-toggle__icon--moon { color: $sq-lime; }
+[data-bs-theme="dark"] .theme-toggle__icon--moon { color: $sq-accent; }
 
 [data-bs-theme="light"] {
   .theme-toggle::before {
@@ -117,16 +117,16 @@ body {
 
 [data-bs-theme="light"] {
   // Accent colours used as text: deeper shades, readable on white.
-  .text-primary { color: $sq-light-lime-text !important; }
+  .text-primary { color: $sq-light-accent-text !important; }
   .text-danger { color: $sq-light-red !important; }
   .link-secondary { color: $sq-light-muted !important; }
   .link-danger { color: $sq-light-red !important; }
   .link-light { color: var(--bs-body-color) !important; }
-  .border-primary { border-color: darken($sq-lime, 25%) !important; }
+  .border-primary { border-color: darken($sq-accent, 25%) !important; }
 
   .btn-outline-primary {
-    --bs-btn-color: #{$sq-light-lime-text};
-    --bs-btn-border-color: #{darken($sq-lime, 25%)};
+    --bs-btn-color: #{$sq-light-accent-text};
+    --bs-btn-border-color: #{darken($sq-accent, 25%)};
     --bs-btn-hover-color: #{$sq-base};
   }
 
@@ -146,14 +146,14 @@ body {
     &:hover { background: rgba($sq-light-text, .05); }
 
     &.active {
-      background: #e6f7cc;
-      color: darken($sq-light-lime-text, 6%);
+      background: $sq-light-accent-soft;
+      color: darken($sq-light-accent-text, 6%);
     }
   }
 
   // Landing page and the sign-in / sign-up cards
   .landing-page {
-    .landing-check { background: $sq-light-lime-text; }
+    .landing-check { background: $sq-light-accent-text; }
     .landing-panel { background: $sq-light-raised; border-color: $sq-light-border; }
     .landing-card { box-shadow: 0 1px 2px rgba($sq-light-text, .06), 0 8px 24px rgba($sq-light-text, .06); }
     .form-label { color: $sq-light-muted; }
@@ -171,7 +171,7 @@ body {
 
   // SideKick chat: its own colour variables, plus accent used as text.
   .sidekick {
-    --sk-accent-soft: #e6f7cc;
+    --sk-accent-soft: #{$sq-light-accent-soft};
     --sk-bg: #{$sq-light-base};
     --sk-surface: #{$sq-light-surface};
     --sk-surface-2: #{$sq-light-raised};
@@ -185,7 +185,7 @@ body {
   .sidekick__empty-logo,
   .sidekick__badge,
   .chat-message__bubble a,
-  .chat-message__copy:hover { color: $sq-light-lime-text; }
+  .chat-message__copy:hover { color: $sq-light-accent-text; }
 
   .chat-message__bubble strong { color: $sq-light-text; }
   .chat-retry__btn { color: $sq-base; }
@@ -212,7 +212,7 @@ body {
   }
 
   .flatpickr-months .flatpickr-prev-month:hover svg,
-  .flatpickr-months .flatpickr-next-month:hover svg { fill: $sq-light-lime-text; }
+  .flatpickr-months .flatpickr-next-month:hover svg { fill: $sq-light-accent-text; }
 
   span.flatpickr-weekday { color: $sq-light-muted; }
 

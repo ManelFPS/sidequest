@@ -1,13 +1,14 @@
 .sidekick {
-  --sk-accent: #c4f25a;
-  --sk-accent-text: #0b1120;
-  --sk-accent-soft: rgba(196, 242, 90, .12);
-  --sk-bg: #0b1120;
-  --sk-surface: #111827;
-  --sk-surface-2: #0f172a;
-  --sk-border: #1f2937;
-  --sk-text: #e2e8f0;
-  --sk-muted: #94a3b8;
+  // The app's palette (config/_colors.scss); light mode overrides these in components/_theme.scss.
+  --sk-accent: #{$sq-accent};
+  --sk-accent-text: #{$sq-base};
+  --sk-accent-soft: #{rgba($sq-accent, .12)};
+  --sk-bg: #{$sq-base};
+  --sk-surface: #{$sq-surface};
+  --sk-surface-2: #{$sq-raised};
+  --sk-border: #{$sq-border};
+  --sk-text: #{$sq-text};
+  --sk-muted: #{$sq-muted};
   --sk-radius: 12px;
 
   display: grid;
@@ -56,7 +57,7 @@
   flex-shrink: 0;
   border-radius: 8px;
   background: var(--sk-accent-soft);
-  border: 1px solid rgba(196, 242, 90, .2);
+  border: 1px solid rgba($sq-accent, .2);
   color: var(--sk-accent);
 }
 .sidekick__logo { width: 36px; height: 36px; font-size: 16px; }
@@ -507,8 +508,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #c4f25a;
-  color: #0b1120;
+  background: var(--sk-accent);
+  color: var(--sk-accent-text);
   font-size: 11px;
   font-weight: 700;
 }

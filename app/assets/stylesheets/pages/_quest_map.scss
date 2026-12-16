@@ -92,8 +92,8 @@
     width: 44px;
     height: 44px;
     margin: -22px 0 0 -22px;
-    background: $sq-lime;
-    border-color: $sq-lime;
+    background: $sq-accent;
+    border-color: $sq-accent;
     color: $sq-base;
     animation: quest-pop .45s cubic-bezier(.34, 1.56, .64, 1) var(--at) forwards,
                quest-glow 1.2s ease-out calc(var(--at) + .5s) 1;
@@ -136,7 +136,7 @@
   &:first-child { margin-left: 0; }
 }
 
-.quest-friend-lime { background: $sq-lime; }
+.quest-friend-lime { background: $sq-accent; }
 .quest-friend-teal { background: $sq-teal; }
 .quest-friend-orange { background: $sq-orange; }
 .quest-friend-blue { background: $sq-blue; }
@@ -147,8 +147,8 @@
 @keyframes quest-fade { to { opacity: 1; } }
 
 @keyframes quest-glow {
-  0% { box-shadow: 0 0 0 0 rgba($sq-lime, .55); }
-  100% { box-shadow: 0 0 0 22px rgba($sq-lime, 0); }
+  0% { box-shadow: 0 0 0 0 rgba($sq-accent, .55); }
+  100% { box-shadow: 0 0 0 22px rgba($sq-accent, 0); }
 }
 
 @keyframes quest-gather {
