@@ -21,7 +21,7 @@
     </div>
 
     <% unless @event.final_plan? %>
-      <%= link_to edit_event_path(@event), class: "btn btn-outline-secondary",
+      <%= link_to edit_event_path(@event), class: "btn btn-outline-primary",
                   title: "Edit event", aria: { label: "Edit event" } do %>
         <%= render "shared/icons/pencil" %>
       <% end %>
@@ -40,7 +40,7 @@
         <% if @event.participants.exists?(user: current_user) %>
           <%= button_to @event.completed? ? "My rating: how was it?" : "My reply: am I coming?",
                         join_event_participants_path(@event),
-                        class: "btn btn-sm btn-outline-secondary mb-3" %>
+                        class: "btn btn-sm btn-outline-primary mb-3" %>
         <% end %>
         <%= render "events/attendance", event: @event %>
       </div>

@@ -122,7 +122,7 @@ body {
   .link-secondary { color: $sq-light-muted !important; }
   .link-danger { color: $sq-light-red !important; }
   .link-light { color: var(--bs-body-color) !important; }
-  .border-primary { border-color: darken($sq-accent, 25%) !important; }
+  .border-primary { border-color: $sq-light-accent !important; }
 
   // Buttons by day: the deeper mint of the light-mode logo, navy text.
   .btn-primary {
@@ -161,9 +161,10 @@ body {
   .sidebar-link {
     &:hover { background: rgba($sq-light-text, .05); }
 
+    // The filled pill in the deeper day mint, like the buttons and the logo.
     &.active {
-      background: $sq-light-accent-soft;
-      color: darken($sq-light-accent-text, 6%);
+      background: $sq-light-accent;
+      color: $sq-light-text;
     }
   }
 

@@ -23,7 +23,7 @@
               <% end %>
 
               <%= button_to regenerate_access_event_participant_path(event, participant),
-                            method: :patch, class: "btn btn-sm btn-outline-secondary py-1 px-2",
+                            method: :patch, class: "btn btn-sm btn-outline-primary py-1 px-2",
                             title: "New link", aria: { label: "New link for #{participant.name}" },
                             form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } do %>
                 <%= render "shared/icons/refresh" %>

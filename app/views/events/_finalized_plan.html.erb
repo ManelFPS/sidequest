@@ -67,11 +67,11 @@
               class: "btn btn-sm btn-outline-primary", data: { turbo: false } %>
   <% if activity.location.present? %>
     <%= link_to "Open map", activity_maps_url(activity.title, activity.location),
-                class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener" %>
+                class: "btn btn-sm btn-outline-primary", target: "_blank", rel: "noopener" %>
   <% end %>
   <%# Pasted by the organizer; Activity only allows http(s) links. %>
   <% if activity.booking_url.present? %>
     <%= link_to "Book", activity.booking_url,
-                class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener noreferrer" %>
+                class: "btn btn-sm btn-outline-primary", target: "_blank", rel: "noopener noreferrer" %>
   <% end %>
 </div>

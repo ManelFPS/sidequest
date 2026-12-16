@@ -87,25 +87,27 @@
   color: var(--bs-emphasis-color);
 }
 
+// Links as in the Home mockup: light text, the active one a filled mint pill with navy text.
 .sidebar-link {
   display: flex;
   align-items: center;
-  gap: .6rem;
-  padding: .55rem .6rem;
-  border-radius: .5rem;
-  font-size: .875rem;
-  color: var(--bs-secondary-color);
+  gap: .7rem;
+  padding: .65rem .8rem;
+  border-radius: .75rem;
+  font-size: .95rem;
+  font-weight: 500;
+  color: var(--bs-body-color);
   text-decoration: none;
   transition: background-color .15s, color .15s;
 
   &:hover {
-    background: rgba(255, 255, 255, .04);
-    color: var(--bs-body-color);
+    background: rgba(255, 255, 255, .05);
+    color: var(--bs-emphasis-color);
   }
 
   &.active {
-    background: rgba($sq-accent, .1);
-    color: $sq-accent;
+    background: $sq-accent;
+    color: $sq-base;
     font-weight: 600;
   }
 }
@@ -116,8 +118,9 @@
   align-items: center;
   gap: .75rem;
   padding: .75rem;
+  background: var(--sq-surface); // a raised box, as in the mockup
   border: 1px solid var(--bs-border-color);
-  border-radius: .75rem;
+  border-radius: 1rem;
 }
 
 .sidebar-avatar {
@@ -128,7 +131,7 @@
   display: grid;
   place-items: center;
   background: $sq-accent;
-  color: #0b1120;
+  color: $sq-base;
   font-weight: 700;
   font-size: .85rem;
   object-fit: cover; // the avatar is a photo or GIF: fill the circle without stretching
