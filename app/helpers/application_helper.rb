@@ -39,7 +39,6 @@ module ApplicationHelper
   end
 
   def show_sidebar?
-    user_signed_in? &&
-      (!devise_controller? || controller_name == "registrations") # the profile page
+    user_signed_in? # the profile page
   end
 end
