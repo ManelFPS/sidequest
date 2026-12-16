@@ -4,7 +4,7 @@
 <%# The organizer takes part too: their own dates, preferences and votes. %>
 <% joined = event.participants.exists?(user: current_user) %>
 
-<section class="card">
+<section class="card dashboard-anchor" id="participants">
   <div class="card-body p-4">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
       <div>

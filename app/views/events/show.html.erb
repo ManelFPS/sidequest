@@ -61,6 +61,9 @@
 
     <%= render "events/delete_button", event: @event %>
   <% else %>
+    <%# Where the planning stands, each step linking to its card below. %>
+    <%= render "events/next_steps", event: @event %>
+
     <%# Planning dashboard: who's in and ideas/polls on the left, next actions on the right. %>
     <div class="row g-4">
       <div class="col-lg-8 d-flex flex-column gap-4">

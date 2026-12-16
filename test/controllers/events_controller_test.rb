@@ -8,6 +8,25 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     @participant = @event.participants.create!(name: "Sam")
   end
 
+  test "the open dashboard shows the planning steps, linking to their cards; a final plan doesn't" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "nav[aria-label='Planning steps'] a", 5
+    %w[participants ideas polls make-it-final].each do |anchor|
+      assert_select "nav[aria-label='Planning steps'] a[href='##{anchor}']"
+      assert_select "section##{anchor}"
+    end
+
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    get event_path(@event)
+
+    assert_select "nav[aria-label='Planning steps']", 0
+  end
+
   test "the organizer sees the participants panel with invite links" do
     sign_in @organizer
 

@@ -12,3 +12,9 @@
     scrollbar-width: thin;
   }
 }
+
+// Cards the "next step" strip links to (events/_next_steps): land below the
+// phone's sticky top bar (3.5rem) instead of under it.
+.dashboard-anchor {
+  scroll-margin-top: 4.5rem;
+}
