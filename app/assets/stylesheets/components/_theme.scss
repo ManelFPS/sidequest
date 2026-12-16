@@ -124,10 +124,26 @@ body {
   .link-light { color: var(--bs-body-color) !important; }
   .border-primary { border-color: darken($sq-accent, 25%) !important; }
 
+  // Buttons by day: the deeper mint of the light-mode logo, navy text.
+  .btn-primary {
+    --bs-btn-bg: #{$sq-light-accent};
+    --bs-btn-border-color: #{$sq-light-accent};
+    --bs-btn-hover-bg: #{darken($sq-light-accent, 6%)};
+    --bs-btn-hover-border-color: #{darken($sq-light-accent, 6%)};
+    --bs-btn-active-bg: #{darken($sq-light-accent, 10%)};
+    --bs-btn-active-border-color: #{darken($sq-light-accent, 10%)};
+    --bs-btn-disabled-bg: #{$sq-light-accent};
+    --bs-btn-disabled-border-color: #{$sq-light-accent};
+  }
+
   .btn-outline-primary {
     --bs-btn-color: #{$sq-light-accent-text};
-    --bs-btn-border-color: #{darken($sq-accent, 25%)};
+    --bs-btn-border-color: #{$sq-light-accent};
     --bs-btn-hover-color: #{$sq-base};
+    --bs-btn-hover-bg: #{$sq-light-accent};
+    --bs-btn-hover-border-color: #{$sq-light-accent};
+    --bs-btn-active-bg: #{darken($sq-light-accent, 6%)};
+    --bs-btn-active-border-color: #{darken($sq-light-accent, 6%)};
   }
 
   .btn-outline-secondary {

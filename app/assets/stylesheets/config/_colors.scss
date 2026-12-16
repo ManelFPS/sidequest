@@ -23,13 +23,14 @@ $sq-red: #f07178;      // errors and "Delete"
 
 // Light theme (<html data-bs-theme="light">): the same palette by day.
 // Accents keep their hue but darken where they are used as text, so they
-// stay readable on white. Mint buttons stay $sq-accent in both themes.
+// stay readable on white. Buttons and the logo use a deeper mint by day ($sq-light-accent).
 $sq-light-base: #f4f6fb;
 $sq-light-surface: #ffffff;
 $sq-light-raised: #eef1f8;
 $sq-light-border: #dde2ee;
 $sq-light-text: #0b1126;
 $sq-light-muted: #5b6478;
+$sq-light-accent: #1fc993;       // deeper mint for buttons and the logo by day (matches logo-light.png)
 $sq-light-accent-text: #0b7a59;  // links, active states, text-primary
 $sq-light-accent-soft: #d8f8ec;  // pale mint: active sidebar link, soft highlights
 $sq-light-teal: #1c7466;
