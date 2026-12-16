@@ -15,7 +15,7 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_select "h1", /Welcome back/
     assert_select "section[style*='sidequest_banner'][style*='background-image']"
     assert_select "a.stretched-link", text: /Weekend trip/
-    assert_select "h2", "Your Groups"
+    assert_select "h2", "Your groups"
     assert_select ".sidebar a.sidebar-link.active", text: "Home"
   end
 

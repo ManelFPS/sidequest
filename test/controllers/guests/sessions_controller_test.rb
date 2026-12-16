@@ -52,7 +52,7 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
     post guest_invitation_path(token: @participant.token)
     assert_redirected_to guests_event_participant_path(@event)
     follow_redirect!
-    assert_select "a", "Edit My Response"
+    assert_select "a", "Edit my response"
   end
 
   test "reopening the link in the same browser skips the invite page" do

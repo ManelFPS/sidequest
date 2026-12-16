@@ -62,7 +62,7 @@
 
       <% if stuck %>
         <div class="chat-retry">
-          <span>Sidekick didn't answer this time.</span>
+          <span>SideKick didn't answer this time.</span>
           <%= button_to "Try again", retry_reply_event_ai_chat_path(@event), class: "chat-retry__btn" %>
         </div>
       <% end %>
@@ -91,7 +91,7 @@
                     data: { action: "turbo:submit-start->chat#submitting turbo:submit-end->chat#submitted" } do |f| %>
         <%= f.text_area :content,
                         rows: 1,
-                        placeholder: "Ask Sidekick anything about this event…",
+                        placeholder: "Ask SideKick anything about this event…",
                         class: "sidekick__input",
                         data: { chat_target: "input", action: "keydown->chat#keydown input->chat#resize" } %>
         <%= f.button class: "sidekick__send", data: { chat_target: "send" }, title: "Send" do %>
@@ -109,7 +109,7 @@
 
   <!-- ============ SIDE PANEL ============ -->
   <aside class="sidekick__sidebar">
-    <h2 class="sidekick__sidebar-title">What Sidekick knows</h2>
+    <h2 class="sidekick__sidebar-title">What SideKick knows</h2>
 
     <div class="sidekick__card">
       <h3>Event</h3>

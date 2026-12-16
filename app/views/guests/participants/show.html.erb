@@ -23,10 +23,10 @@
         <h3 class="mb-3">Your response</h3>
         <p><strong>Event:</strong> <%= @event.name %></p>
         <p><strong>Budget:</strong> <%= @participant.budget.present? ? money(@participant.budget, @event) : "Not set" %></p>
-        <p><strong>Preferred Location:</strong> <%= @participant.preferred_location.presence || "Not set" %></p>
+        <p><strong>Preferred location:</strong> <%= @participant.preferred_location.presence || "Not set" %></p>
         <p><strong>Preferences:</strong> <%= @participant.preferences.presence || "None" %></p>
 
-        <h5 class="mt-4">Your Available Dates</h5>
+        <h5 class="mt-4">Your available dates</h5>
         <% if @participant.availabilities.any? %>
           <ul>
             <% @participant.availabilities.each do |availability| %>
@@ -37,7 +37,7 @@
           <p class="text-muted">No dates selected yet.</p>
         <% end %>
 
-        <%= link_to "Edit My Response", edit_guests_event_participant_path(@event), class: "btn btn-outline-primary mt-3" %>
+        <%= link_to "Edit my response", edit_guests_event_participant_path(@event), class: "btn btn-outline-primary mt-3" %>
       </div>
     </div>
 

@@ -124,7 +124,7 @@ class Guests::ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Bowling", response.body
     assert_select "h5", "Who's coming"
-    assert_select "a", text: "Edit My Response", count: 0
+    assert_select "a", text: "Edit my response", count: 0
     assert_select "h3", text: "Your response", count: 0
   end
 
