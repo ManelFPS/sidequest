@@ -1,6 +1,6 @@
 <%# One event on the group page. Open events show the planning progress, finalized
     ones the plan. Locals: event (participants, polls, selected_activity preloaded),
-    show_group (optional: My groups' "Upcoming events" lists events of every group). %>
+    show_group (optional: Home's "Upcoming events" lists events of every group). %>
 <% title = if local_assigns[:show_group]
              "#{event.group.name} - #{event.selected_activity&.title || event.name}"
            else

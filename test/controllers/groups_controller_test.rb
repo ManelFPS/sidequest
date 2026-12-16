@@ -18,8 +18,8 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", "Friends"
     assert_match "1 event", response.body
     assert_match "Weekend trip", response.body
-    # Upcoming events come from every group, so each row names its group.
-    assert_select "a.stretched-link[href=?]", event_path(@event), "Friends - Weekend trip"
+    # Upcoming events are on Home, not here.
+    assert_select "h5", text: "Upcoming events", count: 0
     assert_select "h5", "Climbing crew"
     assert_select "a[href=?]", new_group_event_path(empty_group), "New event →"
     assert_select ".sidebar-user-name", "Organizer" # the user's name, not their email

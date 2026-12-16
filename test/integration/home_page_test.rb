@@ -14,7 +14,8 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", /Welcome back/
     assert_select "section[style*='sidequest_banner'][style*='background-image']"
-    assert_select "a.stretched-link", text: /Weekend trip/
+    # Upcoming events come from every group, so each row names its group.
+    assert_select "a.stretched-link[href=?]", event_path(@event), "Friends - Weekend trip"
     assert_select "h2", "Your groups"
     assert_select ".sidebar a.sidebar-link.active", text: "Home"
   end
