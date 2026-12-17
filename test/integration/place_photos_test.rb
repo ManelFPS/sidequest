@@ -32,7 +32,7 @@ class PlacePhotosTest < ActionDispatch::IntegrationTest
       assert_nil GooglePlaces.new.find_place_id("Belém Tower, Lisbon")
       assert_nil GooglePlaces.new.photo("abc")
     end
-    assert_no_enqueued_jobs { @activity.update!(title: "Jerónimos") }
+    assert_no_enqueued_jobs(only: PlaceLookupJob) { @activity.update!(title: "Jerónimos") }
   end
 
   test "a failed request gives nil instead of an error" do
@@ -43,13 +43,13 @@ class PlacePhotosTest < ActionDispatch::IntegrationTest
 
   test "changing the title or location looks the place up again; other changes don't" do
     assert_enqueued_with(job: PlaceLookupJob) { @activity.update!(location: "Belém, Lisbon") }
-    assert_no_enqueued_jobs { @activity.update!(price: 5) }
+    assert_no_enqueued_jobs(only: PlaceLookupJob) { @activity.update!(price: 5) }
   end
 
   test "an activity without a location isn't looked up and loses its old place" do
     @activity.update_column(:google_place_id, "old")
 
-    assert_no_enqueued_jobs { @activity.update!(location: "") }
+    assert_no_enqueued_jobs(only: PlaceLookupJob) { @activity.update!(location: "") }
     assert_nil @activity.reload.google_place_id
   end
 

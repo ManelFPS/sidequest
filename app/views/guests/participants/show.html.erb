@@ -1,4 +1,11 @@
 <% content_for :meta_title, @event.name %>
+<%# Reloads by itself when the organizer adds a poll or an idea, or finalizes (Event#live_stream);
+    morph keeps the scroll position. The forms (answers, ballot) are other pages, so nothing
+    half-typed is lost. %>
+<% content_for :head do %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<%= turbo_stream_from(*@event.live_stream) %>
 <div class="container py-4" style="max-width: 650px;">
   <%# The organizer filling in their own response gets a way back to the dashboard. %>
   <% if user_signed_in? && @participant.user_id == current_user.id %>

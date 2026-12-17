@@ -1,5 +1,7 @@
 class Event < ApplicationRecord
   belongs_to :group
+  # Live refresh: finalize, undo finalize and edits reload the open dashboard and guest pages.
+  after_commit :refresh_live_pages
 
   has_one :organizer, through: :group, source: :user
 
@@ -41,6 +43,20 @@ class Event < ApplicationRecord
   validate :scheduled_date_within_range, if: :final_plan?
   # Only when finalizing: once the day has passed, the event must still be savable.
   validate :scheduled_at_not_in_the_past, if: -> { finalized? && will_save_change_to_status? }
+
+  # The stream that tells pages showing this quest to reload themselves (Turbo "refresh"): the
+  # organizer's dashboard and the guests' quest page subscribe (turbo_stream_from *event.live_stream).
+  # A refresh carries no data, so each page reloads with its own login or invite session. Kept
+  # apart from the event's own stream (idea cards), so the SideKick chat page doesn't reload.
+  def live_stream
+    [self, :live]
+  end
+
+  # Turbo merges refreshes that come close together into one and skips the page whose own
+  # request caused it.
+  def refresh_live_pages
+    broadcast_refresh_later_to(live_stream)
+  end
 
   def currency_symbol
     CURRENCIES.fetch(currency, "€")

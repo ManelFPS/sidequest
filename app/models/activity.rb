@@ -67,6 +67,8 @@ class Activity < ApplicationRecord
   end
 
   belongs_to :event
+  # Live refresh (Event#live_stream): the open dashboard and guest pages reload themselves. Ideas (also by guests or SideKick).
+  after_commit -> { event&.refresh_live_pages }
   # Ideas guests add from their invite page (Guests::ActivitiesController).
   belongs_to :suggested_by, class_name: "Participant", optional: true
 

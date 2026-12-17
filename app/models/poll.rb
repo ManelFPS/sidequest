@@ -1,5 +1,7 @@
 class Poll < ApplicationRecord
   belongs_to :event
+  # Live refresh (Event#live_stream): the open dashboard and guest pages reload themselves. New or deleted polls.
+  after_commit -> { event&.refresh_live_pages }
 
   has_many :poll_options, dependent: :destroy
   has_many :poll_responses, dependent: :destroy
