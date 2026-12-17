@@ -1,4 +1,5 @@
 # Demo data for one organizer: 6 New York groups and 12 events at every stage, in dollars.
+# The live demo is in "SideQuest Crew", with the team (Nicole, Duc, Mujtaba) as guests.
 # Used by db/seeds.rb (development) and `bin/rails demo:reset` (the demo account on Heroku).
 #
 # Rerunnable: it first deletes the organizer's groups (and everything in them), then builds
@@ -24,12 +25,12 @@ class DemoData
   def reset!
     ActiveRecord::Base.transaction do
       @user.groups.destroy_all
-      build_nyc_crew
-      build_college_friends
-      build_work_lunch_club
-      build_family
-      build_climbing_buddies
-      build_board_game_nights
+      build_sidequest_crew
+      build_roommates
+      build_cousins
+      build_run_club
+      build_meeple_and_mayhem
+      build_book_snobs
     end
     self
   end
@@ -38,140 +39,156 @@ class DemoData
 
   # --- The groups ---------------------------------------------------------------------
 
-  # The live demo event (finalized on stage) and the completed event that's shown.
-  def build_nyc_crew
-    crew = group("NYC Crew", "city", "Friends from the city: dinners, games and weekend plans.")
+  # The team's group: the live demo event (Nicole answers on the phone, then it's finalized on
+  # stage) and the completed event that's shown. A new event created live in this group can
+  # reuse the team with "Copy guests from…".
+  def build_sidequest_crew
+    crew = group("SideQuest Crew", "friends", "Four developers, one bootcamp, one app.")
 
-    @live_event = event(crew, "Holiday hangout", "One last get-together before the new year!",
+    @live_event = event(crew, "We shipped it! 🎉", "SideQuest is live. Time to celebrate properly.",
                         from: 2, to: 16)
-    alex = guest(@live_event, "Alex", budget: 60, likes: "Bowling, escape rooms, burgers", days: [3, 4, 10])
-    jordan = guest(@live_event, "Jordan", budget: 50, likes: "Food markets, comedy, live music", days: [3, 10, 11])
-    sam = guest(@live_event, "Sam", budget: 80, likes: "Museums, long walks, board games", days: [4, 10])
-    guest(@live_event, "Priya") # answers live, on the phone
-    walk = idea(@live_event, "Walk the High Line", "High Line", 0, "outdoors",
-                "Stroll the old elevated railway from Chelsea to Hudson Yards.")
+    duc = guest(@live_event, "Duc", budget: 50,
+                likes: "Escape rooms, anything competitive, ramen after", days: [3, 4, 10])
+    mujtaba = guest(@live_event, "Mujtaba", budget: 60,
+                    likes: "Karaoke, street food, staying out late", days: [3, 10, 11])
+    me = organizer_joins(@live_event, budget: 80, likes: "Puzzles, good food, no clubs please", days: [4, 10])
+    guest(@live_event, "Nicole") # answers live, on the phone
+    escape = idea(@live_event, "Escape room at The Escape Game", "The Escape Game", 45, "escape_room",
+                  "60 minutes to break out together. We debug for a living, how hard can it be?",
+                  booking_url: "https://theescapegame.com/nyc/")
+    karaoke = idea(@live_event, "Private karaoke room at Sing Sing", "Sing Sing Karaoke, St. Marks Place", 30,
+                   "karaoke", "A room of our own, a mic each, zero shame.")
     food = idea(@live_event, "Food crawl at Chelsea Market", "Chelsea Market", 25, "food",
                 "Tacos, dumplings and dessert: everyone picks a stall.")
-    escape = idea(@live_event, "Escape room at The Escape Game", "The Escape Game", 45, "escape_room",
-                  "60 minutes to solve the room together.", booking_url: "https://theescapegame.com/nyc/")
-    activity_poll(@live_event, [escape, food, walk],
-                  alex => [escape, food], jordan => [food, escape, walk], sam => [escape, walk])
+    activity_poll(@live_event, [escape, karaoke, food],
+                  duc => [escape, karaoke], mujtaba => [karaoke, escape, food], me => [escape, food])
     date_poll(@live_event, [3, 4, 10],
-              alex => [3, 4], jordan => [10, 3], sam => [10, 4])
+              duc => [3, 4], mujtaba => [10, 3], me => [10, 4])
 
-    @shown_event = past_event(crew, "Comedy night", "Laughs downtown, then late-night slices.", days_ago: 10) do |e|
-      people = %w[Alex Jordan Sam Priya Chris].map { |name| guest(e, name, budget: 40, likes: "Comedy, pizza") }
-      show = idea(e, "Late show at the Comedy Cellar", "Comedy Cellar", 25, "comedy",
-                  "The famous basement club in Greenwich Village.")
-      pizza = idea(e, "Slices at Joe's Pizza", "Joe's Pizza, Greenwich Village", 5, "food", "Classic New York slices.")
-      activity_poll(e, [show, pizza], people[0] => [show, pizza], people[1] => [show], people[2] => [pizza, show])
-      finalize(e, show, day: 2, hour: 21)
-      rsvp(people, %i[going going going going maybe])
+    @shown_event = past_event(crew, "Kickoff karaoke night", "Week one done. Let's sing about it.",
+                              days_ago: 10) do |e|
+      people = %w[Nicole Duc Mujtaba].map { |name| guest(e, name, budget: 40, likes: "Karaoke, dumplings") }
+      people << organizer_joins(e, budget: 40, likes: "Karaoke")
+      sing = idea(e, "Karaoke at Sing Sing", "Sing Sing Karaoke, St. Marks Place", 30, "karaoke",
+                  "Two hours, one room, all the power ballads.")
+      dumplings = idea(e, "Dumplings at Vanessa's", "Vanessa's Dumpling House, Lower East Side", 10, "food",
+                       "Cheap, fast and very good.")
+      activity_poll(e, [sing, dumplings], people[0] => [sing, dumplings], people[1] => [sing], people[2] => [sing])
+      finalize(e, sing, day: 2, hour: 21)
+      rsvp(people, %i[going going going going])
       lambda {
-        rate(people, [[5, "Best night out in ages, the last comic was unreal."],
-                      [4, "Great show. Next time let's sit closer to the stage."],
+        rate(people, [[5, "Never letting anyone forget that duet."],
+                      [4, "Great night. Next time we book the bigger room."],
                       [5, nil],
-                      [4, "Loved it! The pizza after was the best part."]])
+                      [4, "My voice is gone and I regret nothing."]])
       }
     end
   end
 
-  def build_college_friends
-    college = group("College Friends", "study", "The old dorm gang, together again.")
+  def build_roommates
+    flat = group("Roommates of Apt 5B", "dinner", "Bushwick flat: house dinners and too many plants.")
 
-    past_event(college, "Reunion brunch", "Catching up over pancakes.", days_ago: 30) do |e|
-      people = %w[Maya Leo Nina Omar Tess].map { |name| guest(e, name, budget: 45, likes: "Brunch, coffee") }
-      brunch = idea(e, "Brunch at Jack's Wife Freda", "Jack's Wife Freda, SoHo", 35, "cafe",
-                    "Shakshuka and rosewater waffles.")
-      finalize(e, brunch, day: 1, hour: 11)
-      rsvp(people, %i[going going going going not_going])
-      -> { rate(people, [[5, "So good to see everyone again!"], [5, nil], [4, "Long wait for a table, worth it."]]) }
-    end
+    dinner = event(flat, "Rooftop dinner before Lena moves out", "She's off to Berlin. We're not crying, you are.",
+                   from: 3, to: 9)
+    people = [guest(dinner, "Aisha", budget: 45, likes: "Vegetarian, hates early mornings, anything with live jazz"),
+              guest(dinner, "Tomás", budget: 40, likes: "Tacos, mezcal, loud places"),
+              guest(dinner, "Hana", budget: 50, likes: "Korean BBQ, rooftops, early nights"),
+              guest(dinner, "Lena", budget: 60, likes: "Wherever, it's my goodbye!"),
+              guest(dinner, "Kwame", budget: 35, likes: "Pizza, board games")]
+    roof = idea(dinner, "Dinner at Westlight", "Westlight, Williamsburg", 55, "drinks",
+                "Rooftop bar with the whole skyline.", booking_url: "https://www.westlightnyc.com/")
+    idea(dinner, "Pizza at Roberta's", "Roberta's, Bushwick", 25, "food", "Around the corner, wood-fired and loud.")
+    finalize(dinner, roof, day: 2, hour: 20)
+    rsvp(people, [:going, :going, :maybe, :going, nil])
 
-    event(college, "Spring break trip", "Somewhere warm? Ideas welcome.", from: 60, to: 75)
-  end
-
-  def build_work_lunch_club
-    work = group("Work Lunch Club", "work", "Monthly team lunches away from our desks.")
-
-    lunch = event(work, "December team lunch", "Last lunch of the year: the company pays the drinks.", from: 3, to: 9)
-    people = %w[Dana Raj Ellie Marcus Ken].map { |name| guest(lunch, name, budget: 40, likes: "Italian, tacos") }
-    carmines = idea(lunch, "Family-style dinner at Carmine's", "Carmine's, Times Square", 35, "food",
-                    "Huge Italian platters to share.", booking_url: "https://www.carminesnyc.com/")
-    idea(lunch, "Tacos at Los Tacos No. 1", "Los Tacos No. 1, Chelsea Market", 15, "food", "Quick and loved by all.")
-    finalize(lunch, carmines, day: 2, hour: 12, minute: 30)
-    rsvp(people, [:going, :going, :maybe, :not_going, nil])
-
-    past_event(work, "November team lunch", "Burgers in the park.", days_ago: 25) do |e|
-      team = %w[Dana Raj Ellie].map { |name| guest(e, name, budget: 30, likes: "Burgers") }
-      shack = idea(e, "Lunch at Shake Shack", "Shake Shack, Madison Square Park", 15, "food", "The original Shack.")
-      finalize(e, shack, day: 1, hour: 12, minute: 30)
-      rsvp(team, %i[going going going])
-      -> { rate(team, [[4, "Quick and tasty."]]) }
+    past_event(flat, "Friendsgiving potluck", "Everyone brings one dish. Tomás brings two.", days_ago: 25) do |e|
+      people = %w[Aisha Tomás Hana Lena].map { |name| guest(e, name, budget: 20, likes: "Home cooking") }
+      potluck = idea(e, "Potluck on the roof", nil, 0, "food", "Folding tables, fairy lights, too much pie.")
+      finalize(e, potluck, day: 1, hour: 18)
+      rsvp(people, %i[going going going going])
+      -> { rate(people, [[5, "Best Friendsgiving yet."], [5, nil], [4, "Someone has to bring less mac and cheese."]]) }
     end
   end
 
-  def build_family
-    family = group("Family", "family", "Family plans and birthdays.")
+  def build_cousins
+    family = group("Cousins & Co.", "family", "The cousins' chat, minus the 400 unread messages.")
 
-    birthday = event(family, "Grandma's 80th birthday", "A big dinner for a big birthday!", from: 7, to: 21)
-    guest(birthday, "Mom", budget: 100, likes: "Italian, somewhere quiet", days: [8, 14])
-    guest(birthday, "Dad", budget: 100, likes: "Anything with a view", days: [8, 15])
-    %w[Lucy Ben Sophie].each { |name| guest(birthday, name) } # still to answer: the Nudge box
-    idea(birthday, "Dinner at Carmine's", "Carmine's, Upper West Side", 40, "food", "Grandma's favourite.")
+    birthday = event(family, "Abuela Rosa's 80th", "A big dinner for a big birthday. Keep it a surprise!",
+                     from: 7, to: 21)
+    guest(birthday, "Marisol", budget: 100, likes: "Somewhere Abuela can hear herself think", days: [8, 14])
+    guest(birthday, "Diego", budget: 90, likes: "Live music, a dance floor, Latin food", days: [8, 15])
+    %w[Carla Andrés Sofi].each { |name| guest(birthday, name) } # still to answer: the Nudge box
+    idea(birthday, "Dinner at Carmine's", "Carmine's, Upper West Side", 40, "food",
+         "Family-style Italian, Abuela's favourite.")
     idea(birthday, "Harbor cruise with Circle Line", "Circle Line, Pier 83", 45, "trip",
          "See the Statue of Liberty from the water.")
 
-    past_event(family, "Thanksgiving dinner", "Everyone brings one dish.", days_ago: 20) do |e|
-      people = %w[Mom Dad Lucy Ben].map { |name| guest(e, name, budget: 20, likes: "Turkey, pie") }
-      dinner = idea(e, "Thanksgiving at home", nil, 0, "food", "Turkey at Mom and Dad's.")
+    past_event(family, "Thanksgiving at Tía Carmen's", "Turkey, pernil and the usual arguments.", days_ago: 20) do |e|
+      people = %w[Marisol Diego Carla Andrés].map { |name| guest(e, name, budget: 20, likes: "Pernil, flan") }
+      dinner = idea(e, "Thanksgiving at Tía Carmen's", nil, 0, "food", "Bring a dish and a folding chair.")
       finalize(e, dinner, day: 1, hour: 16)
       rsvp(people, %i[going going going going])
-      -> { rate(people, [[5, "Best turkey yet!"], [5, nil]]) }
+      -> { rate(people, [[5, "Tía's flan should be illegal."], [5, nil]]) }
     end
   end
 
-  def build_climbing_buddies
-    climbing = group("Climbing Buddies", "sports", "Bouldering, hikes and anything outdoors.")
+  def build_run_club
+    runners = group("Prospect Park Run Club", "sports", "Sunday miles, then bagels. Mostly the bagels.")
 
-    bouldering = event(climbing, "Saturday bouldering", "Indoor or outdoor, as long as we climb.", from: 4, to: 18)
-    kai = guest(bouldering, "Kai", budget: 40, likes: "Bouldering, hiking", days: [5, 12])
-    zoe = guest(bouldering, "Zoe", budget: 45, likes: "Climbing, yoga", days: [5, 6])
-    luis = guest(bouldering, "Luis", budget: 50, likes: "Hiking, trail running", days: [12])
-    guest(bouldering, "Mia")
-    gym = idea(bouldering, "Bouldering at Brooklyn Boulders", "Brooklyn Boulders, Gowanus", 35, "sports",
-               "Day pass plus shoe rental.")
-    hike = idea(bouldering, "Hike Breakneck Ridge", "Breakneck Ridge, Hudson Valley", 15, "outdoors",
-                "Steep scramble with river views; train from Grand Central.")
-    movement = idea(bouldering, "Climbing at Movement Gowanus", "Movement Gowanus, Brooklyn", 38, "sports",
-                    "Big walls and a good café.", suggested_by: zoe)
-    activity_poll(bouldering, [gym, hike, movement], kai => [gym, hike], luis => [hike, movement, gym])
+    long_run = event(runners, "Long run + bagels", "10 miles, any pace, carbs guaranteed.", from: 4, to: 18)
+    yuki = guest(long_run, "Yuki", budget: 25, likes: "Trail runs, oat milk lattes", days: [5, 12])
+    ines = guest(long_run, "Inês", budget: 30, likes: "Hills, yoga, everything bagels", days: [5, 6])
+    rafa = guest(long_run, "Rafa", budget: 35, likes: "Long and slow, lox and cream cheese", days: [12])
+    guest(long_run, "Priyanka")
+    loop_run = idea(long_run, "Two loops of Prospect Park", "Prospect Park, Grand Army Plaza entrance", 0,
+                    "outdoors", "Meet at the arch, 6.7 miles of rolling hills.")
+    bridge = idea(long_run, "Brooklyn Bridge sunrise run", "Brooklyn Bridge", 0, "outdoors",
+                  "Over the bridge and back while the city wakes up.")
+    bagels = idea(long_run, "Bagels at Ess-a-Bagel", "Ess-a-Bagel, Midtown East", 12, "food",
+                  "The reward. Non-negotiable.", suggested_by: ines)
+    activity_poll(long_run, [loop_run, bridge, bagels], yuki => [loop_run, bagels], rafa => [bagels, bridge, loop_run])
 
-    skating = event(climbing, "Ice skating night", "Skating under the lights, hot chocolate after.", from: 2, to: 12)
-    skaters = %w[Kai Zoe Luis Mia].map { |name| guest(skating, name, budget: 30, likes: "Skating") }
-    rink = idea(skating, "Ice skating at Bryant Park", "Bryant Park, Midtown", 20, "winter",
-                "Free entry, skate rental extra.")
-    finalize(skating, rink, day: 4, hour: 20)
-    rsvp(skaters, [:going, :going, :maybe, nil])
+    lights = event(runners, "Holiday lights run in Dyker Heights", "Easy pace, headlamps, hot chocolate after.",
+                   from: 2, to: 12)
+    joggers = %w[Yuki Inês Rafa Priyanka].map { |name| guest(lights, name, budget: 20, likes: "Holiday lights") }
+    dyker = idea(lights, "Dyker Heights Christmas lights", "Dyker Heights, Brooklyn", 0, "winter",
+                 "The most over-the-top houses in the city.")
+    finalize(lights, dyker, day: 4, hour: 19)
+    rsvp(joggers, [:going, :going, :maybe, nil])
   end
 
-  def build_board_game_nights
-    games = group("Board Game Nights", "games", "Strategy games, snacks and trash talk.")
+  def build_meeple_and_mayhem
+    games = group("Meeple & Mayhem", "games", "Strategy games, snacks and a little trash talk.")
 
-    night = event(games, "Game night in January", "New year, new games.", from: 20, to: 40)
-    guest(night, "Theo", budget: 20, likes: "Strategy games", days: [21, 28])
+    night = event(games, "Game night in January", "New year, new grudges.", from: 20, to: 40)
+    guest(night, "Theo", budget: 20, likes: "Heavy euro games, no party games please", days: [21, 28])
     %w[Ava Finn].each { |name| guest(night, name) }
     idea(night, "Board games at The Uncommons", "The Uncommons, Greenwich Village", 10, "games",
          "Hundreds of games and good coffee.")
     idea(night, "Board games at Hex & Co.", "Hex & Co., Upper West Side", 10, "games", "Cozy café with a huge library.")
 
-    past_event(games, "Catan tournament", "Winner picks the next game.", days_ago: 14) do |e|
+    past_event(games, "Catan grudge match", "Theo still owes everyone wood.", days_ago: 14) do |e|
       players = %w[Theo Ava Finn].map { |name| guest(e, name, budget: 15, likes: "Catan") }
-      catan = idea(e, "Catan at The Uncommons", "The Uncommons, Greenwich Village", 10, "games", "Bring your A-game.")
+      catan = idea(e, "Catan at The Uncommons", "The Uncommons, Greenwich Village", 10, "games", "Winner picks the next game.")
       finalize(e, catan, day: 1, hour: 19)
       rsvp(players, %i[going going going])
       nil
     end
+  end
+
+  def build_book_snobs
+    books = group("The Book Snobs", "study", "One book a month. Opinions mandatory, finishing optional.")
+
+    past_event(books, "Wine & 'Piranesi'", "Bring the book, your theory and a bottle.", days_ago: 30) do |e|
+      people = %w[Noor Gabe Ottilie Sam Wren].map { |name| guest(e, name, budget: 30, likes: "Wine, slow evenings") }
+      cafe = idea(e, "Housing Works Bookstore Café", "Housing Works Bookstore Café, SoHo", 20, "cafe",
+                  "Books floor to ceiling, wine by the glass.")
+      finalize(e, cafe, day: 1, hour: 19)
+      rsvp(people, %i[going going going going not_going])
+      -> { rate(people, [[5, "Best discussion we've had."], [5, nil], [4, "Nobody else had finished it."]]) }
+    end
+
+    event(books, "Book swap picnic in Central Park", "Bring two books, leave with two others.", from: 60, to: 75)
   end
 
   # --- Building blocks ----------------------------------------------------------------
@@ -195,6 +212,15 @@ class DemoData
       preferences: (likes if answered),
       preferred_location: (CITY if answered),
       submitted_at: (Time.current if answered),
+      available_dates: Array(days).map { |offset| (@today + offset).iso8601 }.join(", ")
+    )
+  end
+
+  # The organizer taking part, as "Join in" does (ParticipantsController#join): shows as "(you)".
+  def organizer_joins(event, budget:, likes:, days: nil)
+    event.participants.create!(
+      user: @user, name: @user.name.presence || @user.email.split("@").first,
+      budget: budget, preferences: likes, preferred_location: CITY, submitted_at: Time.current,
       available_dates: Array(days).map { |offset| (@today + offset).iso8601 }.join(", ")
     )
   end
