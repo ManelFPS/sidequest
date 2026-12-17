@@ -23,6 +23,21 @@ class AiChatResponderTest < ActiveSupport::TestCase
     assert_includes prompt, "Never invent venue names."
   end
 
+  test "with no guest locations, a city named in the chat counts; a known location is used as is" do
+    event = create_event
+    chat = AiChat.create!(event: event)
+    question = chat.ai_messages.create!(role: "user", content: "3 ideas in Madrid")
+    responder = AiChatResponder.new(chat)
+
+    assert_includes responder.send(:question_with_live_data, question),
+                    "Location: unknown – if the user named a city or area in this chat, use that"
+    assert_includes responder.send(:system_prompt), "the user hasn't named a city or area in\nthis chat"
+
+    event.participants.create!(name: "Sam", preferred_location: "Lisbon")
+    responder = AiChatResponder.new(chat.reload)
+    assert_includes responder.send(:question_with_live_data, question), "Location: Lisbon (preferred by 1)"
+  end
+
   test "date questions don't force activity cards, activity requests do" do
     responder = AiChatResponder.new(AiChat.create!(event: create_event))
 
