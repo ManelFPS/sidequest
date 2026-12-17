@@ -113,6 +113,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     # The ticket shows the activity's icon tile ("other" = violet sparkles).
     assert_select ".quest-ticket .icon-tile--band.icon-tile--violet[title=Other]"
+    assert_select ".icon-tile--md[title=Other]" # the header shows the chosen idea's icon
     assert_match "Going (1)", response.body
     assert_match "No reply yet (1)", response.body
     assert_select "span", text: "(free that day)", count: 1
@@ -369,6 +370,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section#polls[data-controller=fold-group] button.fold-arrow[data-action='fold-group#toggle']"
     assert_select "#poll-#{new_poll.id}[data-fold-open=true] #poll-#{new_poll.id}-body:not([hidden])"
     assert_select "#poll-#{old_poll.id}[data-fold-open=false] #poll-#{old_poll.id}-body[hidden]"
+    # Header: still planning, so the violet calendar tile.
+    assert_select ".icon-tile--md.icon-tile--violet[title=?]", "Still planning"
     # Make it final: folded, scrolls to its bottom when opened.
     assert_select "section#make-it-final[data-controller=fold][data-fold-scroll-value=true] #make-it-final-body[hidden]"
   end

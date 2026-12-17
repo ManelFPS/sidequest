@@ -9,15 +9,20 @@
               class: "link-secondary text-decoration-none small" %>
 
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-2 mb-4">
-    <div>
-      <div class="d-flex align-items-center gap-3">
-        <h1 class="mb-0"><%= @event.name %></h1>
-        <%= event_status_badge(@event) %>
-      </div>
+    <%# The quest's icon tile (calendar while planning, the idea's icon once final), as on
+        Home's cards and the group page rows. %>
+    <div class="d-flex align-items-center gap-3 min-w-0">
+      <%= quest_icon_tile(@event, size: :md) %>
+      <div class="min-w-0">
+        <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
+          <h1 class="mb-0"><%= @event.name %></h1>
+          <%= event_status_badge(@event) %>
+        </div>
 
-      <% if @event.description.present? %>
-        <p class="text-body-secondary mt-2 mb-0"><%= @event.description %></p>
-      <% end %>
+        <% if @event.description.present? %>
+          <p class="text-body-secondary mt-1 mb-0"><%= @event.description %></p>
+        <% end %>
+      </div>
     </div>
 
     <% unless @event.final_plan? %>
