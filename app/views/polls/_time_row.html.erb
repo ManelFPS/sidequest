@@ -1,10 +1,10 @@
 <%# One picked day of a date poll, with its time. Also rendered empty (day: nil) inside
     a <template> for poll_times_controller.js to copy. Locals: scope, day, time %>
 <div class="row g-2 align-items-center" data-day="<%= day&.iso8601 %>">
-  <div class="col-5 col-sm-4 fw-medium" data-label><%= day&.strftime("%a %d %b") %></div>
+  <div class="col-5 col-sm-4 fw-medium" data-label><%= day&.strftime("%a %-d %b") %></div>
   <div class="col-7 col-sm-5">
     <%= time_field_tag (day ? "#{scope}[times][#{day.iso8601}]" : nil), time,
                        id: nil, class: "form-control",
-                       aria: { label: day ? "Time on #{day.strftime('%a %d %b')}" : nil } %>
+                       aria: { label: day ? "Time on #{day.strftime('%a %-d %b')}" : nil } %>
   </div>
 </div>

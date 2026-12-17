@@ -73,7 +73,7 @@
                               method: :delete,
                               class: "btn btn-sm btn-link link-danger text-decoration-none",
                               title: "Delete", aria: { label: "Delete poll: #{poll.question}" },
-                              form: { data: { turbo_confirm: "Delete this poll and all its votes?" } } do %>
+                              form: { data: { turbo_confirm: "Delete this poll and all its votes?", confirm_button: "Delete" } } do %>
                   <%= render "shared/icons/trash" %>
                 <% end %>
               <% end %>

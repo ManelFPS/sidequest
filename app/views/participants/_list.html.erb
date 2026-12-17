@@ -75,7 +75,7 @@
                   <li>
                     <%= button_to revoke_access_event_participant_path(event, participant),
                                   method: :patch, class: "dropdown-item d-flex align-items-center gap-2",
-                                  form: { data: { turbo_confirm: "#{participant.name}'s invite link will stop working. Continue?" } } do %>
+                                  form: { data: { turbo_confirm: "#{participant.name}'s invite link will stop working. Continue?", confirm_button: "Revoke" } } do %>
                       <%= render "shared/icons/ban" %> Revoke link
                     <% end %>
                   </li>
@@ -95,7 +95,7 @@
 
         <div class="small text-muted mt-1">
           <% if participant.availabilities.any? %>
-            Available: <%= participant.availabilities.map { |a| l(a.available_on, format: :short) }.join(", ") %>
+            Available: <%= participant.availabilities.map { |a| a.available_on.strftime("%a %-d %b") }.join(", ") %>
           <% else %>
             No dates yet
           <% end %>

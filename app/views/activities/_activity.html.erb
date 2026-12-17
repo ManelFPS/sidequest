@@ -46,7 +46,7 @@
                     method: :delete,
                     class: "btn btn-sm btn-link link-danger text-decoration-none",
                     title: "Delete", aria: { label: "Delete #{activity.title}" },
-                    form: { data: { turbo_confirm: "Delete this idea?" } } do %>
+                    form: { data: { turbo_confirm: "Delete this idea?", confirm_button: "Delete" } } do %>
         <%= render "shared/icons/trash" %>
       <% end %>
     </div>

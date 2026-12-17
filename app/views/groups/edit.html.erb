@@ -16,7 +16,7 @@
       <%= button_to group_path(@group),
                     method: :delete,
                     class: "btn btn-link link-danger text-decoration-none px-0",
-                    form: { data: { turbo_confirm: "Delete this group and all its quests? This can't be undone." } } do %>
+                    form: { data: { turbo_confirm: "Delete this group and all its quests? This can't be undone.", confirm_button: "Delete" } } do %>
         <%= render "shared/icons/trash" %> Delete group
       <% end %>
     </div>

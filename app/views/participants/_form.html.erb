@@ -14,7 +14,7 @@
 
   <h5 class="mt-4 mb-1">Available dates</h5>
   <p class="text-body-secondary small mb-2">
-    Tap every day that works for you, between <%= l(window.first, format: :long) %> and <%= l(window.last, format: :long) %>.
+    Tap every day that works for you, between <%= window.first.strftime("%-d %B %Y") %> and <%= window.last.strftime("%-d %B %Y") %>.
     Tap a day again to remove it.
   </p>
 

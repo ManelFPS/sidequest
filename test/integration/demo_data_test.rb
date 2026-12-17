@@ -23,6 +23,10 @@ class DemoDataTest < ActiveSupport::TestCase
     assert live.participants.exists?(user: user) # the organizer joined in and voted
     assert_equal [3, 3], live.polls.map { |poll| poll.poll_responses.count }
     assert_equal "Escape room at The Escape Game", live.suggested_plan[:activity].title
+    # Group cards show the newest quest, and Home the most recently active groups first:
+    # the Crew must show the live quest, not the karaoke night, and come first.
+    assert_equal live, crew.events.max_by(&:created_at)
+    assert_equal crew, user.groups.max_by { |group| group.events.maximum(:created_at) }
 
     # A new event made live in the Crew can copy the team from the karaoke night (or the live event).
     new_event = crew.events.create!(name: "Live", earliest_date: Date.current + 3, latest_date: Date.current + 9)

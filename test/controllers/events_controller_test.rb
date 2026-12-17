@@ -342,6 +342,19 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]:has(input[name=_method][value=delete])", event_path(@event) do
       assert_select "button", "Delete quest"
     end
+    assert_select "form[data-confirm-button=Delete]" # the pop-up's button says Delete, not Remove
+  end
+
+  test "the open dashboard counts guests only, the same in the step strip and the Guests card" do
+    sign_in @organizer
+    @event.participants.create!(name: "Organizer", user: @organizer, submitted_at: Time.current) # joined in
+
+    get event_path(@event)
+
+    assert_select "nav[aria-label='Planning steps']", text: /1 guest/
+    assert_select "nav[aria-label='Planning steps']", text: /0 of 1/
+    assert_match "0 of 1 responded", response.body
+    assert_select ".badge", "Planning" # not our internal status name, "Collecting"
   end
 
   test "another organizer cannot see the event" do

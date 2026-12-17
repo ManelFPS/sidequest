@@ -1,6 +1,6 @@
 <%# Landing card: sign in. Devise's sessions#create checks the password. Locals: user %>
 <h2 class="landing-card-title">Welcome back</h2>
-<p class="text-body-secondary mb-4">Sign in to plan your next sidequest.</p>
+<p class="text-body-secondary mb-4">Sign in to plan your next quest.</p>
 
 <%= simple_form_for(user, as: :user, url: user_session_path) do |f| %>
   <%= f.input :email,
