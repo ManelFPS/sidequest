@@ -40,7 +40,9 @@
   --bs-offcanvas-width: 260px;
   display: flex;
   flex-direction: column;
-  padding: 1.5rem 1rem 1rem;
+  padding: 1.5rem 1rem 0;
+  font-family: $pixel-font;
+  overflow: hidden auto;
   background: var(--bs-tertiary-bg) !important;
 
   @include media-breakpoint-up(lg) {
@@ -58,7 +60,7 @@
 }
 
 .sidebar-tagline {
-  font-size: .7rem;
+  font-size: .9rem;
   color: var(--bs-secondary-color);
   margin-top: .25rem;
 }
@@ -69,81 +71,108 @@
 .sidebar-section {
   margin: .5rem .5rem .5rem;
   padding-top: 1.15rem;
-  border-top: 1px solid var(--bs-border-color);
+  // The quest trail: a row of 3px dots.
+  background: repeating-linear-gradient(90deg, var(--bs-secondary-color) 0 3px, transparent 3px 9px) top / 100% 3px no-repeat;
 }
 
 .sidebar-section-label {
-  font-size: .65rem;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-size: .9rem;
   color: var(--bs-secondary-color);
 }
 
 .sidebar-section-title {
   margin-top: .2rem;
-  font-size: .95rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--bs-emphasis-color);
 }
 
-// Links as in the Home mockup: light text, the active one a filled mint pill with navy text.
+// Game-menu links: light text, the active one filled mint with navy text and a planted flag.
+// The shadows extend the fill 3px on each side but not at the corners, which notches them.
 .sidebar-link {
   display: flex;
   align-items: center;
   gap: .7rem;
-  padding: .65rem .8rem;
-  border-radius: .75rem;
-  font-size: .95rem;
+  margin: 3px;
+  padding: .4rem .6rem;
+  --fill: transparent;
+  background: var(--fill);
+  box-shadow: 0 -3px var(--fill), 0 3px var(--fill), -3px 0 var(--fill), 3px 0 var(--fill);
+  font-size: 1.05rem;
   font-weight: 500;
   color: var(--bs-body-color);
   text-decoration: none;
-  transition: background-color .15s, color .15s;
+
+  &:focus-visible { outline: 3px solid var(--bs-link-color); outline-offset: 5px; }
 
   &:hover {
-    background: rgba(255, 255, 255, .05);
+    --fill: rgba(255, 255, 255, .07);
     color: var(--bs-emphasis-color);
   }
 
   &.active {
-    background: $sq-accent;
+    --fill: #{$sq-accent};
     color: $sq-base;
     font-weight: 600;
   }
 }
+
+.sidebar-link-flag { margin-left: auto; }
 
 .sidebar-user {
   margin-top: auto; // pushes the card to the bottom
   display: flex;
   align-items: center;
   gap: .75rem;
-  padding: .75rem;
-  background: var(--sq-surface); // a raised box, as in the mockup
-  border: 1px solid var(--bs-border-color);
-  border-radius: 1rem;
+  padding: .6rem;
+  // A game dialogue box standing on the landscape's ground, with notched corners.
+  --edge: var(--bs-body-color);
+  position: relative;
+  margin-inline: 3px;
+  margin-bottom: 1rem;
+  background: var(--sq-surface);
+  box-shadow: 0 -3px var(--edge), 0 3px var(--edge), -3px 0 var(--edge), 3px 0 var(--edge);
+  isolation: isolate;
+
+  // The ground goes on behind the box, down to the sidebar's bottom edge.
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: -3px calc(-1rem - 3px) -1rem;
+    background: var(--px-ground);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--sq-surface);
+    box-shadow: inherit;
+  }
 }
 
 .sidebar-avatar {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border-radius: 50%;
   display: grid;
   place-items: center;
   background: $sq-accent;
   color: $sq-base;
   font-weight: 700;
   font-size: .85rem;
-  object-fit: cover; // the avatar is a photo or GIF: fill the circle without stretching
+  object-fit: cover; // the avatar is a photo or GIF: fill the square without stretching
 }
 
 .sidebar-user-name {
-  font-size: .8rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
 .sidebar-user-meta {
-  font-size: .7rem;
+  font-size: .9rem;
   color: var(--bs-secondary-color);
 
   a {
@@ -155,3 +184,13 @@
 }
 
 .min-w-0 { min-width: 0; }
+
+// The theme switch in the sidebar: square, like everything else here.
+// (Two classes, to win over .theme-toggle in _theme.scss, which is imported later.)
+.theme-toggle.theme-toggle--pixel {
+  grid-template-columns: repeat(2, 33px);
+  border: 3px solid var(--bs-border-color);
+  border-radius: 0;
+
+  &::before { width: 33px; border-radius: 0; }
+}

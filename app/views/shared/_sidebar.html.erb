@@ -54,8 +54,10 @@
 
   <div class="sidebar-theme">
     <span>Theme</span>
-    <%= render "shared/theme_toggle" %>
+    <%= render "shared/theme_toggle", css_class: "theme-toggle--pixel", pixel: true %>
   </div>
+
+  <%= render "shared/sidebar_world" %>
 
   <%# Accounts made before sign-up asked for a name may not have one. %>
   <% display_name = current_user.name.presence || current_user.email.split("@").first.capitalize %>

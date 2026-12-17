@@ -1,5 +1,6 @@
 <%# The light/dark switch (styles: components/_theme.scss, logic: theme_controller.js).
-    Locals: css_class (optional, extra classes such as "theme-toggle--corner") %>
+    Locals: css_class (optional, extra classes such as "theme-toggle--corner"),
+            pixel (optional: pixel-art sun and moon, for the sidebar) %>
 <button type="button"
         class="theme-toggle <%= local_assigns[:css_class] %>"
         role="switch"
@@ -8,6 +9,6 @@
         title="Switch light and dark theme"
         data-controller="theme"
         data-action="theme#toggle">
-  <span class="theme-toggle__icon theme-toggle__icon--sun"><%= render "shared/icons/sun" %></span>
-  <span class="theme-toggle__icon theme-toggle__icon--moon"><%= render "shared/icons/moon" %></span>
+  <span class="theme-toggle__icon theme-toggle__icon--sun"><%= local_assigns[:pixel] ? pixel_art("sun") : render("shared/icons/sun") %></span>
+  <span class="theme-toggle__icon theme-toggle__icon--moon"><%= local_assigns[:pixel] ? pixel_art("moon") : render("shared/icons/moon") %></span>
 </button>

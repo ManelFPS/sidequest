@@ -98,11 +98,12 @@ body {
   justify-content: space-between;
   gap: .75rem;
   margin: auto .25rem .75rem; // margin-top auto: sits with the user card at the bottom
-  font-size: .8rem;
+  padding-top: .75rem; // keeps clear of the menu on short screens
+  font-size: .9rem;
   font-weight: 500;
   color: var(--bs-secondary-color);
 
-  + .sidebar-user { margin-top: 0; }
+  ~ .sidebar-user { margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -159,11 +160,11 @@ body {
 
   // Sidebar
   .sidebar-link {
-    &:hover { background: rgba($sq-light-text, .05); }
+    &:hover { --fill: #{rgba($sq-light-text, .06)}; }
 
     // The filled pill in the deeper day mint, like the buttons and the logo.
     &.active {
-      background: $sq-light-accent;
+      --fill: #{$sq-light-accent};
       color: $sq-light-text;
     }
   }

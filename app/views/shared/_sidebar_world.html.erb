@@ -1,0 +1,9 @@
+<%# The pixel landscape at the bottom of the sidebar: the quest trail up to the flag.
+    Day or night follows the theme. Drawings: config/pixel_art; styles: components/_sidebar_world.scss %>
+<div class="sidebar-world" aria-hidden="true">
+  <div class="sidebar-world-scene">
+    <%= pixel_art "world_sun", css_class: "sidebar-world-sun" %>
+    <%= pixel_art "world_moon", css_class: "sidebar-world-moon" %>
+    <%= pixel_art "world", css_class: "sidebar-world-land" %>
+  </div>
+</div>
