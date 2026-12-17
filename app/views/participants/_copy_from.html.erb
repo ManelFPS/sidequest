@@ -4,7 +4,7 @@
 
 <% if sources.any? %>
   <%= form_with url: copy_event_participants_path(event), method: :post, class: "mt-1" do |f| %>
-    <%= f.label :from_event_id, "Or copy guests from another event in #{event.group.name}",
+    <%= f.label :from_event_id, "Or copy guests from another quest in #{event.group.name}",
                 class: "form-label small text-body-secondary mb-1" %>
     <div class="row g-2">
       <div class="col">

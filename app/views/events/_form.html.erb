@@ -1,6 +1,6 @@
 <%# Shared by events/new and events/edit. %>
 <%= simple_form_for(@event.persisted? ? @event : [@group, @event]) do |f| %>
-  <%= f.input :name, label: "Event name", placeholder: "e.g. Dinner, a hike, game night" %>
+  <%= f.input :name, label: "Quest name", placeholder: "e.g. Dinner, a hike, game night" %>
 
   <%= f.input :description,
               label: "Description (optional)",
@@ -27,8 +27,8 @@
   <%= f.input :currency,
               collection: Event::CURRENCIES.map { |code, symbol| ["#{symbol} #{code}", code] },
               include_blank: false,
-              hint: "Prices and budgets for this event. Amounts aren't converted if you change it later.",
+              hint: "Prices and budgets for this quest. Amounts aren't converted if you change it later.",
               wrapper_html: { class: "col-sm-6 px-0" } %>
 
-  <%= f.submit @event.persisted? ? "Save changes" : "Create event", class: "btn btn-primary" %>
+  <%= f.submit @event.persisted? ? "Save changes" : "Create quest", class: "btn btn-primary" %>
 <% end %>

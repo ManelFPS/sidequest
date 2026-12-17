@@ -8,7 +8,7 @@
         <div class="card-body p-4 d-flex flex-column">
           <h5 class="card-title mb-3">The idea</h5>
 
-          <%= f.input :title, label: "Activity name", placeholder: "e.g. Bowling, a picnic, an escape room" %>
+          <%= f.input :title, label: "Idea name", placeholder: "e.g. Bowling, a picnic, an escape room" %>
 
           <%= f.input :description,
                       label: "Description (optional)",
@@ -37,7 +37,7 @@
 
           <%# At the bottom of the card, also when the picker card next to it is taller. %>
           <div class="mt-auto pt-2">
-            <%= f.submit @activity.persisted? ? "Save changes" : "Add activity", class: "btn btn-primary" %>
+            <%= f.submit @activity.persisted? ? "Save changes" : "Add idea", class: "btn btn-primary" %>
           </div>
         </div>
       </section>
@@ -46,7 +46,7 @@
     <div class="col-lg-6">
       <section class="card h-100">
         <div class="card-body p-4 d-flex flex-column">
-          <%= render "activities/category_picker", f: f, hint: "Picks the icon on the activity card.",
+          <%= render "activities/category_picker", f: f, hint: "Picks the icon on the idea card.",
                                                   legend_class: "h5 card-title mb-1", fill: true %>
         </div>
       </section>

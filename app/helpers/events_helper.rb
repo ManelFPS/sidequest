@@ -32,7 +32,7 @@ module EventsHelper
     polls = event.polls.count
 
     steps = [
-      { label: "Invite", detail: pluralize(guest_count, "person", plural: "people"),
+      { label: "Invite", detail: pluralize(guest_count, "guest"),
         state: guest_count.positive? ? :done : :todo, anchor: "participants" },
       { label: "Answers", detail: "#{answered} of #{guest_count}",
         state: if answered.zero? then :todo elsif answered == guest_count then :done else :partial end,

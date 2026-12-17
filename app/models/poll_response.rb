@@ -22,16 +22,16 @@ class PollResponse < ApplicationRecord
   def poll_is_open
     return if poll.nil? || poll.open?
 
-    errors.add(:base, "Voting is closed for this event")
+    errors.add(:base, "Voting is closed for this quest")
   end
 
   def participant_can_vote
     return if poll.nil? || participant.nil?
 
     if participant.event_id != poll.event_id
-      errors.add(:participant, "isn't invited to this event")
+      errors.add(:participant, "isn't invited to this quest")
     elsif participant.access_revoked?
-      errors.add(:participant, "no longer has access to this event")
+      errors.add(:participant, "no longer has access to this quest")
     end
   end
 

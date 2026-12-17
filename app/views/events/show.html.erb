@@ -27,7 +27,7 @@
 
     <% unless @event.final_plan? %>
       <%= link_to edit_event_path(@event), class: "btn btn-outline-primary",
-                  title: "Edit event", aria: { label: "Edit event" } do %>
+                  title: "Edit quest", aria: { label: "Edit quest" } do %>
         <%= render "shared/icons/pencil" %>
       <% end %>
     <% end %>
@@ -58,7 +58,7 @@
         <%= button_to "Undo finalize", reopen_event_path(@event),
                       method: :patch,
                       class: "btn btn-link link-secondary text-decoration-none px-0",
-                      form: { data: { turbo_confirm: "Reopen this event? Voting reopens and everyone's Going / Maybe / Can't replies are cleared. You can finalize again afterwards." } } %>
+                      form: { data: { turbo_confirm: "Reopen this quest? Voting reopens and everyone's Going / Maybe / Can't replies are cleared. You can finalize again afterwards." } } %>
       <% end %>
       <%= render "events/delete_button", event: @event %>
     </div>

@@ -62,7 +62,7 @@
               <div class="flex-grow-1 min-w-0">
                 <h3 class="h6 fw-bold mb-0"><%= poll.question %></h3>
                 <p class="small text-body-secondary mb-0 mt-1">
-                  <%= poll.dates? ? "Date poll" : "Activity poll" %> ·
+                  <%= poll.dates? ? "Date poll" : "Idea poll" %> ·
                   <%= poll.poll_responses.count %> of <%= participant_count %> voted
                   <% if leader %>· Leading: <span class="text-body fw-medium"><%= leader[:option].label %></span><% end %>
                 </p>
@@ -109,7 +109,7 @@
       </div>
     <% else %>
       <div class="bg-body-tertiary border rounded-3 text-center text-body-secondary small py-4">
-        No polls yet. Poll your activity ideas, your possible dates, or both.
+        No polls yet. Poll your ideas, your possible dates, or both.
       </div>
     <% end %>
     <% end %>

@@ -110,7 +110,7 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to event_ai_chat_path(event)
-    assert_equal "The activity could not be deleted.", flash[:alert]
+    assert_equal "The idea could not be deleted.", flash[:alert]
     assert event.activities.exists?(bowling.id)
   end
 end

@@ -36,7 +36,7 @@ class ParticipantsController < ApplicationController
 
   def update
     if @participant.update(participant_params)
-      redirect_to @event, notice: "Participant updated."
+      redirect_to @event, notice: "Guest updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -44,7 +44,7 @@ class ParticipantsController < ApplicationController
 
   def destroy
     @participant.destroy
-    redirect_to @event, status: :see_other, notice: "Participant removed."
+    redirect_to @event, status: :see_other, notice: "Guest removed."
   end
 
   def regenerate_access
@@ -67,7 +67,7 @@ class ParticipantsController < ApplicationController
     if participant.nil?
       if @event.final_plan?
         return redirect_to event_path(@event), status: :see_other,
-                                               alert: "You didn't join this event before it was finalized."
+                                               alert: "You didn't join this quest before it was finalized."
       end
 
       participant = @event.participants.create!(
@@ -98,7 +98,7 @@ class ParticipantsController < ApplicationController
     return unless @event.final_plan?
 
     redirect_to event_path(@event),
-                alert: "This event has already been finalized.",
+                alert: "This quest has already been finalized.",
                 status: :see_other
   end
 

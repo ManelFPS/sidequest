@@ -3,7 +3,7 @@
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
       <h1 class="mb-1">My groups</h1>
-      <p class="text-body-secondary mb-0">Each group keeps your events for the same crew.</p>
+      <p class="text-body-secondary mb-0">Each group keeps your quests for the same crew.</p>
     </div>
     <%= link_to "New group", new_group_path, class: "btn btn-primary" %>
   </div>
@@ -20,13 +20,13 @@
     <section class="card mb-4">
       <div class="card-body p-4">
         <h5 class="card-title">No groups yet</h5>
-        <p class="text-body-secondary">Create a group for a crew of friends, then plan events in it.</p>
+        <p class="text-body-secondary">Create a group for a crew of friends, then plan quests in it.</p>
         <%= link_to "New group", new_group_path, class: "btn btn-primary" %>
       </div>
     </section>
   <% end %>
 
   <p class="small text-body-secondary bg-body-secondary border rounded-4 px-4 py-3 mb-0">
-    Groups are containers for your events. Friends don’t need an account: you invite them per event.
+    Groups are containers for your quests. Friends don’t need an account: you invite them per quest.
   </p>
 </div>

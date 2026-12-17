@@ -2,7 +2,7 @@
     can re-render events/show with validation errors. The form is folded (fold_controller.js)
     so the right column fits the screen; the suggestion stays visible above it. It opens
     from the step strip's link, and by itself when finalizing failed (to show the errors).
-    When the organizer opens it, the page scrolls to its bottom ("Finalize event"). %>
+    When the organizer opens it, the page scrolls to its bottom ("Finalize quest"). %>
 <% ready = @event.activities.any? %>
 <% failed = @event.errors.any? %>
 <% fold_data = { controller: "fold", action: "click->fold#click", fold_open: failed,
@@ -35,11 +35,11 @@
         <%= f.error_notification %>
 
         <%= f.input :selected_activity_id,
-                    label: "Activity",
+                    label: "Idea",
                     collection: @event.activities.order(:title),
                     label_method: :title,
                     value_method: :id,
-                    include_blank: "Select an activity",
+                    include_blank: "Select an idea",
                     selected: activity_id,
                     required: true %>
 
@@ -61,19 +61,19 @@
                     } %>
 
         <p class="small text-body-secondary">
-          Any of the activity ideas, on a day inside the planning window.
+          Any of the ideas, on a day inside the planning window.
           Not everyone has to have answered.
         </p>
 
-        <%= f.submit "Finalize event",
+        <%= f.submit "Finalize quest",
                      class: "btn btn-primary w-100",
-                     data: { turbo_confirm: "Finalize this event? Voting closes and everyone sees the plan." } %>
+                     data: { turbo_confirm: "Finalize this quest? Voting closes and everyone sees the plan." } %>
       <% end %>
       </div>
     <% else %>
       <h5 class="card-title">Make it final</h5>
       <p class="small text-body-secondary mb-0">
-        Add at least one activity idea before finalizing the event.
+        Add at least one idea before finalizing the quest.
       </p>
     <% end %>
   </div>

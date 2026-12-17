@@ -8,7 +8,7 @@
     <div>
       <h1 class="mb-1"><%= @group.name %></h1>
       <p class="text-body-secondary mb-0">
-        <%= @events.any? ? "#{pluralize(@events.size, "event")} in this group" : "No events in this group yet" %>
+        <%= @events.any? ? "#{pluralize(@events.size, "quest")} in this group" : "No quests in this group yet" %>
       </p>
     </div>
     <div class="d-flex gap-2">
@@ -16,13 +16,13 @@
                   title: "Edit group", aria: { label: "Edit group" } do %>
         <%= render "shared/icons/pencil" %>
       <% end %>
-      <%= link_to "New event", new_group_event_path(@group), class: "btn btn-primary" %>
+      <%= link_to "New quest", new_group_event_path(@group), class: "btn btn-primary" %>
     </div>
   </div>
 
   <section class="card">
     <div class="card-body p-4">
-      <h5 class="card-title mb-3">All events</h5>
+      <h5 class="card-title mb-3">All quests</h5>
 
       <% if @events.any? %>
         <div class="d-flex flex-column gap-3">
@@ -32,7 +32,7 @@
         </div>
       <% else %>
         <p class="text-body-secondary">Start with an idea, even a vague one. You can change everything later.</p>
-        <%= link_to "New event", new_group_event_path(@group), class: "btn btn-primary" %>
+        <%= link_to "New quest", new_group_event_path(@group), class: "btn btn-primary" %>
       <% end %>
     </div>
   </section>

@@ -14,7 +14,7 @@
      else
        participants = event.participants.reject(&:access_revoked?)
        ["Possible dates: #{event.earliest_date.strftime("%-d %b")} – #{event.latest_date.strftime("%-d %b")}",
-        pluralize(participants.size, "participant"),
+        pluralize(participants.size, "guest"),
         "#{participants.count(&:submitted?)} responded",
         (pluralize(event.polls.size, "poll") if event.polls.any?)]
      end %>

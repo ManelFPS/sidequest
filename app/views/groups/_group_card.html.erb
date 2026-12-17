@@ -9,7 +9,7 @@
       <%= link_to group.name, group_path(group), class: "stretched-link link-light text-decoration-none" %>
     </h5>
     <p class="small text-body-secondary mb-3">
-      <%= group.events.any? ? pluralize(group.events.size, "event") : "No events yet" %>
+      <%= group.events.any? ? pluralize(group.events.size, "quest") : "No quests yet" %>
     </p>
 
     <div class="d-flex justify-content-between align-items-center gap-2 border-top pt-3 mt-auto">
@@ -19,7 +19,7 @@
       <% else %>
         <span class="fw-medium">Start the first one</span>
         <%# Above the card's stretched link, so it stays clickable on its own. %>
-        <%= link_to "New event →", new_group_event_path(group),
+        <%= link_to "New quest →", new_group_event_path(group),
                     class: "badge rounded-pill border text-body-secondary fw-medium text-decoration-none position-relative z-2" %>
       <% end %>
     </div>

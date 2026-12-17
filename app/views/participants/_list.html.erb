@@ -5,7 +5,7 @@
 <% participants = event.participants.includes(:availabilities).order(:created_at) %>
 
 <% if participants.empty? %>
-  <p class="text-muted">No participants yet.</p>
+  <p class="text-muted">No guests yet.</p>
 <% else %>
   <ul class="list-group mb-3">
     <% participants.each do |participant| %>

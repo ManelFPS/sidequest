@@ -16,12 +16,12 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h5", "Friends"
-    assert_match "1 event", response.body
+    assert_match "1 quest", response.body
     assert_match "Weekend trip", response.body
     # Upcoming events are on Home, not here.
     assert_select "h5", text: "Upcoming events", count: 0
     assert_select "h5", "Climbing crew"
-    assert_select "a[href=?]", new_group_event_path(empty_group), "New event →"
+    assert_select "a[href=?]", new_group_event_path(empty_group), "New quest →"
     assert_select ".sidebar-user-name", "Organizer" # the user's name, not their email
     # Phones: the ☰ button opens the sidebar as a slide-in menu.
     assert_select "button[data-bs-toggle=offcanvas][data-bs-target='#app-sidebar']"
@@ -50,10 +50,10 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Friends"
-    assert_match "Possible dates: 10 Jan – 20 Jan · 2 participants · 1 responded", response.body
+    assert_match "Possible dates: 10 Jan – 20 Jan · 2 guests · 1 responded", response.body
     assert_select "a.stretched-link[href=?]", event_path(@event), "Weekend trip" # the whole row links to it
     assert_select ".icon-tile--sm.icon-tile--violet[title=?]", "Still planning" # open: the calendar tile
-    assert_select "a[href=?]", new_group_event_path(@group), "New event"
+    assert_select "a[href=?]", new_group_event_path(@group), "New quest"
   end
 
   test "the group page shows the plan of a finalized event" do

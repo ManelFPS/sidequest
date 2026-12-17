@@ -96,7 +96,7 @@ class Participant < ApplicationRecord
 
   def rating_only_once_completed
     if !event&.completed?
-      errors.add(:rating, "can only be given once the event has happened")
+      errors.add(:rating, "can only be given once the quest has happened")
     elsif rsvp_not_going?
       errors.add(:rating, "is only for people who went")
     end

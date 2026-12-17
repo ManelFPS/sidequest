@@ -10,13 +10,13 @@ class EventsHelperTest < ActionView::TestCase
     steps = planning_steps(@event)
 
     assert_equal "Invite", steps.find { |step| step[:next] }[:label]
-    assert_equal "0 people", steps.first[:detail]
+    assert_equal "0 guests", steps.first[:detail]
   end
 
   test "the organizer's own participant doesn't count as a guest" do
     @event.participants.create!(name: "Organizer", user: @event.group.user)
 
-    assert_equal "0 people", planning_steps(@event).first[:detail]
+    assert_equal "0 guests", planning_steps(@event).first[:detail]
   end
 
   test "once every step has started, Make it final is next, even if not everyone answered" do

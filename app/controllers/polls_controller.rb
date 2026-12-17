@@ -3,7 +3,7 @@
 # a section left empty is skipped; if any poll is invalid, nothing is saved.
 class PollsController < ApplicationController
   DEFAULT_QUESTIONS = {
-    activities: "Which activity do you prefer?",
+    activities: "Which idea do you prefer?",
     dates: "When suits you best?"
   }.freeze
 
@@ -30,7 +30,7 @@ class PollsController < ApplicationController
     polls << @date_poll if @date_days.any?
 
     if polls.empty?
-      flash.now[:alert] = "Pick at least two activities or two days."
+      flash.now[:alert] = "Pick at least two ideas or two days."
       return render :new, status: :unprocessable_entity
     end
 
@@ -40,7 +40,7 @@ class PollsController < ApplicationController
     if all_valid && @missing_times.empty?
       Poll.transaction { polls.each(&:save!) }
       created = polls.one? ? "Poll created." : "#{polls.size} polls created."
-      redirect_to_event notice: "#{created} Participants can now vote from their invite link."
+      redirect_to_event notice: "#{created} Guests can now vote from their invite link."
     else
       render :new, status: :unprocessable_entity
     end
@@ -122,6 +122,6 @@ class PollsController < ApplicationController
   def ensure_event_open
     return unless @event.final_plan?
 
-    redirect_to_event alert: "This event has already been finalized."
+    redirect_to_event alert: "This quest has already been finalized."
   end
 end

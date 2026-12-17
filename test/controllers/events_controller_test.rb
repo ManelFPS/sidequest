@@ -33,7 +33,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get event_path(@event)
 
     assert_response :success
-    assert_select "h5", "Participants"
+    assert_select "h5", "Guests"
     assert_match "0 of 1 responded", response.body
     assert_match "Sam", response.body
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
@@ -152,7 +152,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in @organizer
     patch reopen_event_path(@event)
-    assert_equal "Only a finalized event can be reopened.", flash[:alert]
+    assert_equal "Only a finalized quest can be reopened.", flash[:alert]
 
     @event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
     sign_in create_organizer(email: "other@example.com")
@@ -472,7 +472,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     patch event_path(@event), params: { event: { name: "Renamed" } }
     follow_redirect!
-    assert_select ".alert[data-controller=auto-dismiss]", text: /Event updated successfully/
+    assert_select ".alert[data-controller=auto-dismiss]", text: /Quest updated/
 
     activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,

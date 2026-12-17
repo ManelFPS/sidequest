@@ -7,7 +7,7 @@
     space is shared between above and below the tiles instead of all under them) %>
 <% chosen = f.object.category.presence || "other" %>
 <fieldset class="<%= local_assigns[:fill] ? "d-flex flex-column flex-grow-1 mb-0" : "mb-3" %>">
-  <legend class="<%= local_assigns[:legend_class] || "form-label fs-6 mb-1" %>">Kind of activity</legend>
+  <legend class="<%= local_assigns[:legend_class] || "form-label fs-6 mb-1" %>">Kind of idea</legend>
   <% if local_assigns[:hint] %>
     <p class="form-text mt-0 mb-2"><%= hint %></p>
   <% end %>

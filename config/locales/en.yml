@@ -29,3 +29,21 @@
 
 en:
   hello: "Hello world"
+
+  # Users see "quest", "idea" and "guest" for events, activities and participants (decided
+  # 16-17 Dec); the code keeps its names. These rename the fields in error messages,
+  # e.g. "Idea must belong to this quest" instead of "Selected activity must belong…".
+  activerecord:
+    models:
+      event: "Quest"
+      activity: "Idea"
+      participant: "Guest"
+    attributes:
+      event:
+        selected_activity: "Idea"
+        selected_activity_id: "Idea"
+        scheduled_at: "Date and time"
+      poll_option:
+        activity: "Idea"
+      poll_response:
+        participant: "Guest"

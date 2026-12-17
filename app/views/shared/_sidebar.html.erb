@@ -35,7 +35,7 @@
     <% if own_event?(@event) %>
       <%# The line and the event's name keep this apart from "My groups". %>
       <div class="sidebar-section">
-        <div class="sidebar-section-label">This event</div>
+        <div class="sidebar-section-label">This quest</div>
         <div class="sidebar-section-title text-truncate" title="<%= @event.name %>"><%= @event.name %></div>
       </div>
       <%= sidebar_link "Overview", event_path(@event), icon: "calendar" %>
