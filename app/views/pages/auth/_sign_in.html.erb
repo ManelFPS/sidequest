@@ -8,9 +8,16 @@
               autofocus: true,
               placeholder: "you@example.com",
               input_html: { autocomplete: "email" } %>
-  <%= f.input :password,
-              required: false,
-              input_html: { autocomplete: "current-password" } %>
+  <%= f.input :password, required: false do %>
+    <div class="password-line" data-controller="password-line">
+      <%= f.input_field :password,
+                        required: false,
+                        class: "form-control",
+                        autocomplete: "current-password",
+                        data: { password_line_target: "input", action: "input->password-line#type scroll->password-line#draw" } %>
+      <%= render "pages/auth/password_line" %>
+    </div>
+  <% end %>
 
   <p class="mb-4">
     <%= link_to "Forgot password?", new_user_password_path, class: "small fw-medium text-decoration-none" %>
