@@ -1,11 +1,11 @@
-<%# One upcoming quest on Home: a coloured band (PagesHelper#quest_card_band) with the status,
+<%# One upcoming quest on Home: a coloured band (PagesHelper#quest_icon_tile) with the status,
     then name, group, date and participants. The whole card is the link (stretched-link).
     Locals: event (group, participants and selected_activity preloaded) %>
 <% participants = event.participants.reject(&:access_revoked?) %>
 
 <article class="quest-card card h-100 position-relative overflow-hidden">
   <div class="position-relative">
-    <%= quest_card_band(event) %>
+    <%= quest_icon_tile(event) %>
     <span class="quest-card__status"><%= event_status_badge(event) %></span>
   </div>
 

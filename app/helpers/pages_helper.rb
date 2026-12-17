@@ -18,13 +18,13 @@ module PagesHelper
     end
   end
 
-  # The coloured band on top of an upcoming quest card: the chosen idea's icon tile once the
-  # plan is final, a violet calendar while the group is still planning.
-  def quest_card_band(event)
+  # A quest's icon tile: the chosen idea's icon once the plan is final, a violet calendar while
+  # the group is still planning. size: :band (Home's quest cards), :sm (group page rows).
+  def quest_icon_tile(event, size: :band)
     activity = event.selected_activity
-    return activity_icon_tile(activity.category, size: :band) if event.final_plan? && activity
+    return activity_icon_tile(activity.category, size: size) if event.final_plan? && activity
 
-    tag.span render("shared/icons/calendar"), class: "icon-tile icon-tile--violet icon-tile--band",
+    tag.span render("shared/icons/calendar"), class: "icon-tile icon-tile--violet icon-tile--#{size}",
                                               title: "Still planning"
   end
 

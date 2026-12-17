@@ -52,6 +52,7 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Friends"
     assert_match "Possible dates: 10 Jan – 20 Jan · 2 participants · 1 responded", response.body
     assert_select "a.stretched-link[href=?]", event_path(@event), "Weekend trip" # the whole row links to it
+    assert_select ".icon-tile--sm.icon-tile--violet[title=?]", "Still planning" # open: the calendar tile
     assert_select "a[href=?]", new_group_event_path(@group), "New event"
   end
 
@@ -63,6 +64,7 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     get group_path(@group)
 
     assert_match "Fri 15 Jan · 19:00 · Bowling · 0 going", response.body
+    assert_select ".icon-tile--sm[title=Other]" # final: the chosen idea's icon
   end
 
   test "the organizer creates, renames and deletes a group" do
