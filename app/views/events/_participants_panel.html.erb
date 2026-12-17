@@ -19,9 +19,12 @@
         <h5 class="card-title mb-0">Participants</h5>
 
         <div class="d-flex align-items-start gap-2">
-          <%= button_to joined ? "My response & votes" : "Join in: add my dates & vote",
+          <%# Short on purpose (it shares the header with the title and the arrow, also on phones);
+              the tooltip says what it does. %>
+          <%= button_to joined ? "My answers" : "Join in",
                         join_event_participants_path(event),
-                        class: "btn btn-sm btn-outline-primary" %>
+                        class: "btn btn-sm btn-outline-primary text-nowrap",
+                        title: joined ? "Your dates, preferences and votes" : "Add your own dates and preferences, and vote too" %>
           <%= fold_arrow label: "participants", open: open, controls: "participants-body" %>
         </div>
       </div>
