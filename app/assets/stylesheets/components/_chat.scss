@@ -150,7 +150,7 @@
   > :last-child { margin-bottom: 0; }
   ul, ol { margin: 0 0 10px; padding-left: 20px; }
   li { margin-bottom: 4px; }
-  strong { font-weight: 600; color: #fff; }
+  strong { font-weight: 600; color: var(--sk-text); } // was white: invisible in light mode
   a { color: var(--sk-accent); }
   code {
     padding: 2px 6px;
@@ -334,7 +334,7 @@
 }
 .sidekick__error {
   margin: 0 0 8px;
-  color: #f87171;
+  color: $sq-red;
   font-size: 13px;
 
   &:empty {
@@ -397,7 +397,7 @@
 .chat-suggestion__icon--add {
   border: none;
   background: var(--sk-accent);
-  color: var(--sk-accent-text); // dark on lime: white was hard to read
+  color: var(--sk-accent-text); // dark on mint: white was hard to read
   cursor: pointer;
   transition: transform .15s, filter .15s;
 
@@ -405,8 +405,8 @@
   &:active { transform: scale(0.95); }
 }
 .chat-suggestion__icon--added {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent);
 }
 .chat-suggestion__title {
   font-weight: 700;
@@ -542,9 +542,9 @@
   transition: background .15s, color .15s, border-color .15s;
 
   &:hover {
-    border-color: #ef4444;
-    background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
+    border-color: $sq-red;
+    background: rgba($sq-red, .12);
+    color: $sq-red;
   }
 
   &:focus-visible {
@@ -553,10 +553,10 @@
   }
 }
 /* a different soft colour per participant, like the design */
-.sidekick__people li:nth-child(5n+2) .sidekick__initial { background: #7dd3c0; }
-.sidekick__people li:nth-child(5n+3) .sidekick__initial { background: #f4a261; }
-.sidekick__people li:nth-child(5n+4) .sidekick__initial { background: #a5b4fc; }
-.sidekick__people li:nth-child(5n+5) .sidekick__initial { background: #e9d38a; }
+.sidekick__people li:nth-child(5n+2) .sidekick__initial { background: $sq-teal; }
+.sidekick__people li:nth-child(5n+3) .sidekick__initial { background: $sq-orange; }
+.sidekick__people li:nth-child(5n+4) .sidekick__initial { background: $sq-blue; }
+.sidekick__people li:nth-child(5n+5) .sidekick__initial { background: $sq-pink; }
 
 .sidekick__person-name { flex: 1; }
 .sidekick__person-budget { color: var(--sk-muted); }

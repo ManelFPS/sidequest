@@ -66,7 +66,7 @@
 .confirm-dialog__btn--danger {
   border: none;
   background: var(--bs-danger);
-  color: #fff;
+  color: $sq-text;
   &:hover { filter: brightness(1.1); }
 }
 
