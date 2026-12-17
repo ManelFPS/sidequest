@@ -8,18 +8,18 @@ class HomePageTest < ActionDispatch::IntegrationTest
     sign_in @event.organizer
   end
 
-  test "shows the greeting banner, upcoming quests as cards, the inspiration card and groups" do
+  test "shows the greeting banner, upcoming quests as cards and groups" do
     get root_path
 
     assert_response :success
     assert_select ".home-banner h1", /Good (morning|afternoon|evening),/
     # One group: "Create a SideQuest" goes straight to its new quest form.
     assert_select ".home-banner a[href=?]", new_group_event_path(@event.group), text: "+ Create a SideQuest"
-    # Each upcoming quest is a card linking to it, naming its group; the inspiration card follows.
+    # Each upcoming quest is a card linking to it, naming its group.
     assert_select ".quest-card a.stretched-link[href=?]", event_path(@event), text: "Weekend trip"
     assert_select ".quest-card", text: /Friends · 10 – 20 Jan/
     assert_select ".quest-card .icon-tile--violet[title=?]", "Still planning"
-    assert_select ".home-inspiration a[href=?]", new_group_event_path(@event.group), text: "Plan a quest →"
+    assert_select ".home-inspiration", count: 0 # taken off Home on 17 Dec
     assert_select "h2", "Your groups"
     assert_select ".group-band--card .group-band__name", "Friends" # Home's group cards: the name on the band
     assert_select "a[href=?]", group_path(@event.group), text: "View group →"
