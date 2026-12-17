@@ -1,17 +1,19 @@
-# Demo data for one organizer: 6 New York groups and 12 events at every stage, in dollars.
-# The live demo is in "SideQuest Crew", with the team (Nicole, Duc, Mujtaba) as guests.
+# Demo data for one organizer: 6 New York groups and 11 events at every stage, in dollars.
+# The live demo is in "Le Wagon Crew", with the team (Nicole, Duc, Mujtaba) as guests.
 # Used by db/seeds.rb (development) and `bin/rails demo:reset` (the demo account on Heroku).
 #
 # Rerunnable: it first deletes the organizer's groups (and everything in them), then builds
 # everything again through the normal models and validations. All dates are relative to
-# today, so running it again the morning of the demo gives a fresh state.
+# today (except the live quest's fixed week, LIVE_WEEK), so running it again the morning of
+# the demo gives a fresh state.
 #
 # Past events can't be made directly (availability and "Make it final" refuse past dates),
 # so they're planned in the future first and then moved back with move_into_past!.
 class DemoData
   CITY = "New York".freeze
+  LIVE_WEEK = (Date.new(2027, 1, 11)..Date.new(2027, 1, 17)).freeze
 
-  attr_reader :live_event, :shown_event
+  attr_reader :live_event
 
   def self.reset!(user)
     new(user).reset!
@@ -30,7 +32,7 @@ class DemoData
       build_run_club
       build_meeple_and_mayhem
       build_book_snobs
-      build_sidequest_crew # last: its live quest is the newest, so Home shows this group first
+      build_le_wagon_crew # last: its quest is the newest, so Home shows this group first
     end
     self
   end
@@ -39,50 +41,22 @@ class DemoData
 
   # --- The groups ---------------------------------------------------------------------
 
-  # The team's group: the live demo event (Nicole answers on the phone, then it's finalized on
-  # stage) and the completed event that's shown. A new event created live in this group can
-  # reuse the team with "Copy guests from…".
-  def build_sidequest_crew
-    crew = group("SideQuest Crew", "friends", "Four developers, one bootcamp, one app.")
+  # The team's group for the live demo: one quest, guests invited, nothing answered yet.
+  # The story: we tried to meet up twice without SideQuest and it never happened; now we all
+  # happen to be in New York the same week. Nicole, Duc and Mujtaba answer and vote from their
+  # own links during the presentation; the organizer joins in live. No other quests: as a
+  # group, we haven't used SideQuest before.
+  def build_le_wagon_crew
+    crew = group("Le Wagon Crew", "friends", "Bootcamp friends, scattered around the world.")
 
-    @live_event = event(crew, "We shipped it! 🎉", "SideQuest is live. Time to celebrate properly.",
-                        from: 2, to: 16)
-    duc = guest(@live_event, "Duc", budget: 50,
-                likes: "Escape rooms, anything competitive, ramen after", days: [3, 4, 10])
-    mujtaba = guest(@live_event, "Mujtaba", budget: 60,
-                    likes: "Karaoke, street food, staying out late", days: [3, 10, 11])
-    me = organizer_joins(@live_event, budget: 80, likes: "Puzzles, good food, no clubs please", days: [4, 10])
-    guest(@live_event, "Nicole") # answers live, on the phone
-    escape = idea(@live_event, "Escape room at The Escape Game", "The Escape Game", 45, "escape_room",
-                  "60 minutes to break out together. We debug for a living, how hard can it be?",
-                  booking_url: "https://theescapegame.com/nyc/")
-    karaoke = idea(@live_event, "Private karaoke room at Sing Sing", "Sing Sing Karaoke, St. Marks Place", 30,
-                   "karaoke", "A room of our own, a mic each, zero shame.")
-    food = idea(@live_event, "Food crawl at Chelsea Market", "Chelsea Market", 25, "food",
-                "Tacos, dumplings and dessert: everyone picks a stall.")
-    activity_poll(@live_event, [escape, karaoke, food],
-                  duc => [escape, karaoke], mujtaba => [karaoke, escape, food], me => [escape, food])
-    date_poll(@live_event, [3, 4, 10],
-              duc => [3, 4], mujtaba => [10, 3], me => [10, 4])
-
-    @shown_event = past_event(crew, "Kickoff karaoke night", "Week one done. Let's sing about it.",
-                              days_ago: 10) do |e|
-      people = %w[Nicole Duc Mujtaba].map { |name| guest(e, name, budget: 40, likes: "Karaoke, dumplings") }
-      people << organizer_joins(e, budget: 40, likes: "Karaoke")
-      sing = idea(e, "Karaoke at Sing Sing", "Sing Sing Karaoke, St. Marks Place", 30, "karaoke",
-                  "Two hours, one room, all the power ballads.")
-      dumplings = idea(e, "Dumplings at Vanessa's", "Vanessa's Dumpling House, Lower East Side", 10, "food",
-                       "Cheap, fast and very good.")
-      activity_poll(e, [sing, dumplings], people[0] => [sing, dumplings], people[1] => [sing], people[2] => [sing])
-      finalize(e, sing, day: 2, hour: 21)
-      rsvp(people, %i[going going going going])
-      lambda {
-        rate(people, [[5, "Never letting anyone forget that duet."],
-                      [4, "Great night. Next time we book the bigger room."],
-                      [5, nil],
-                      [4, "My voice is gone and I regret nothing."]])
-      }
-    end
+    # Fixed week (not relative to today): the story says 11–17 January.
+    # location isn't shown anywhere; SideKick reads it first, so it knows the city from the
+    # first question, whatever the guests type.
+    @live_event = crew.events.create!(name: "Same Crew, Bigger Apple",
+                                      description: "Painting the town red – New York Edition",
+                                      currency: "USD", location: CITY,
+                                      earliest_date: LIVE_WEEK.first, latest_date: LIVE_WEEK.last)
+    %w[Nicole Duc Mujtaba].each { |name| guest(@live_event, name) }
   end
 
   def build_roommates
@@ -212,15 +186,6 @@ class DemoData
       preferences: (likes if answered),
       preferred_location: (CITY if answered),
       submitted_at: (Time.current if answered),
-      available_dates: Array(days).map { |offset| (@today + offset).iso8601 }.join(", ")
-    )
-  end
-
-  # The organizer taking part, as "Join in" does (ParticipantsController#join): shows as "(you)".
-  def organizer_joins(event, budget:, likes:, days: nil)
-    event.participants.create!(
-      user: @user, name: @user.name.presence || @user.email.split("@").first,
-      budget: budget, preferences: likes, preferred_location: CITY, submitted_at: Time.current,
       available_dates: Array(days).map { |offset| (@today + offset).iso8601 }.join(", ")
     )
   end
