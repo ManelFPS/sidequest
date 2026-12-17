@@ -36,7 +36,7 @@
                                    placeholder: "https://…", hint: "Shown as a Book button on the final plan." %>
 
           <%# At the bottom of the card, also when the picker card next to it is taller. %>
-          <div class="mt-auto pt-2">
+          <div class="mt-auto pt-3 form-actions">
             <%= f.submit @activity.persisted? ? "Save changes" : "Add idea", class: "btn btn-primary" %>
           </div>
         </div>
