@@ -1,0 +1,276 @@
+// The little people in the finalize pop-up (shared/_confirm_crew). The dialog's data-scene says
+// what they play: "cancel" or "confirm". Every limb turns around its own joint; a negative
+// angle swings it forward.
+
+$crew-cancel: 1.6s;
+$crew-confirm: 2s;
+$crew-goodbye: 2.3s;
+$crew-goodbye-at: 1.55s; // the last runner is out by then
+$crew-stride: .22s; // one step; a round is two
+
+.crew { display: none; }
+
+.confirm-dialog--crew {
+  .crew {
+    display: block;
+    width: calc(100% + 48px); // to the dialog's edges, where the runners disappear
+    height: 124px;
+    margin: 4px -24px -12px; // feet may dip over the buttons' edge when they lean or fall
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+}
+
+.crew-shadow { fill: rgba(#000, .22); }
+
+.crew-man--leader { transform: translateX(189px); }
+.crew-man--friend-1 { transform: translateX(-80px); }
+.crew-man--friend-2 { transform: translateX(-140px); }
+.crew-man--goodbye { transform: translateX(480px); }
+.crew-heart { fill: $sq-pink; opacity: 0; }
+
+.crew-bubble {
+  fill: var(--bs-emphasis-color);
+  opacity: 0;
+  transform-origin: 330px 22px; // the tip, next to the head
+
+  text { fill: var(--bs-body-bg); font: 700 14px $headings-font-family; }
+}
+
+// Waiting: turned to the left, a hand held out to the buttons, breathing.
+.crew-man--leader .crew-turn { transform: scaleX(-1); }
+.crew-arm--near { transform: rotate(8deg); }
+.crew-arm--far { transform: rotate(-62deg); }
+.crew-forearm { transform: rotate(-14deg); }
+.crew-leg--near { transform: rotate(5deg); }
+.crew-leg--far { transform: rotate(-5deg); }
+
+.confirm-dialog--crew:not([data-scene]) {
+  .crew-head { animation: crew-breathe 2.4s ease-in-out infinite alternate; }
+  .crew-arm--far { animation: crew-reach 1.2s ease-in-out infinite alternate; }
+}
+
+@keyframes crew-breathe { to { transform: translateY(1.5px); } }
+@keyframes crew-reach { to { transform: rotate(-74deg); } }
+
+// Cancel: wind up, slap the button, wobble, fall flat on the face.
+.confirm-dialog[data-scene="cancel"] {
+  .crew-man--leader {
+    .crew-body { animation: crew-fall $crew-cancel both; }
+    .crew-arm--far { animation: crew-press-arm $crew-cancel both; }
+    .crew-arm--near { animation: crew-flail $crew-cancel both; }
+    .crew-leg--near { animation: crew-trip $crew-cancel both; }
+    .crew-shadow { animation: crew-fall-shadow $crew-cancel both; }
+  }
+
+  .confirm-dialog__btn--ghost { animation: crew-button $crew-cancel both; }
+}
+
+@keyframes crew-fall {
+  0% { transform: none; }
+  14% { transform: rotate(-9deg); animation-timing-function: ease-in; }
+  26%, 32% { transform: rotate(24deg); animation-timing-function: ease-out; }
+  42% { transform: rotate(-6deg); animation-timing-function: ease-in-out; }
+  50% { transform: rotate(7deg); animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+  70% { transform: translateY(-15px) rotate(91deg); animation-timing-function: ease-out; }
+  77% { transform: translateY(-20px) rotate(83deg); animation-timing-function: ease-in; }
+  84%, 100% { transform: translateY(-15px) rotate(91deg); }
+}
+
+@keyframes crew-press-arm {
+  0% { transform: rotate(-62deg); }
+  14% { transform: rotate(-150deg); animation-timing-function: ease-in; }
+  26%, 32% { transform: rotate(-38deg); }
+  44% { transform: rotate(-120deg); }
+  56% { transform: rotate(-60deg); }
+  70%, 100% { transform: rotate(-165deg); }
+}
+
+@keyframes crew-flail {
+  0%, 30% { transform: rotate(8deg); }
+  42% { transform: rotate(80deg); }
+  52% { transform: rotate(-60deg); }
+  70%, 100% { transform: rotate(-150deg); }
+}
+
+@keyframes crew-trip {
+  0%, 50% { transform: rotate(5deg); }
+  66% { transform: rotate(48deg); }
+  78% { transform: rotate(14deg); }
+  84%, 100% { transform: rotate(5deg); }
+}
+
+@keyframes crew-fall-shadow {
+  0%, 50% { transform: none; }
+  70%, 100% { transform: translateX(-56px) scaleX(2.4); }
+}
+
+@keyframes crew-button {
+  0%, 22%, 44%, 100% { transform: none; }
+  27%, 33% { transform: translateY(4px) scale(.97); }
+}
+
+// Done: turn around, a hop and a wave, and off they go with two friends.
+.confirm-dialog[data-scene="confirm"] {
+  .crew-man--leader {
+    animation: crew-leave-leader $crew-confirm both;
+
+    .crew-turn { animation: crew-turn .2s both; }
+    .crew-body { animation: crew-hop .7s both, crew-bob ($crew-stride * .5) .75s infinite alternate ease-in-out; }
+    .crew-arm--near { animation: crew-wave .75s both, crew-run-arm $crew-stride .75s infinite alternate ease-in-out; }
+  }
+
+  .crew-man--friend-1 { animation: crew-leave-friend-1 $crew-confirm both; }
+  .crew-man--friend-2 { animation: crew-leave-friend-2 $crew-confirm both; }
+
+  .crew-body { animation: crew-bob ($crew-stride * .5) infinite alternate ease-in-out; }
+  .crew-arm--near { animation: crew-run-arm $crew-stride infinite alternate ease-in-out; }
+  .crew-arm--far { animation: crew-run-arm $crew-stride infinite alternate-reverse ease-in-out; }
+  .crew-leg--near { animation: crew-run-leg ($crew-stride * 2) infinite linear; }
+  .crew-leg--far { animation: crew-run-leg-far ($crew-stride * 2) infinite linear; }
+  .crew-leg--near .crew-shin { animation: crew-run-shin ($crew-stride * 2) infinite linear; }
+  .crew-leg--far .crew-shin { animation: crew-run-shin-far ($crew-stride * 2) infinite linear; }
+  .crew-forearm { transform: rotate(-85deg); }
+
+  // The leader starts running once the friends are there.
+  .crew-man--leader {
+    .crew-arm--far,
+    .crew-leg--near,
+    .crew-leg--far,
+    .crew-leg--near .crew-shin,
+    .crew-leg--far .crew-shin { animation-delay: .75s; }
+  }
+
+  // Leaning in from the right corner: hand to the mouth, blow, "See you soon!", and gone.
+  .crew-man--goodbye {
+    animation: crew-peek $crew-goodbye $crew-goodbye-at both;
+
+    .crew-turn { transform: scaleX(-1); }
+    .crew-body { animation: none; transform: rotate(30deg); }
+    .crew-arm--far { animation: none; transform: rotate(20deg); }
+    .crew-leg,
+    .crew-leg .crew-shin { animation: none; }
+    .crew-arm--near { animation: crew-kiss-arm $crew-goodbye $crew-goodbye-at both; }
+    .crew-arm--near .crew-forearm { animation: crew-kiss-hand $crew-goodbye $crew-goodbye-at both; }
+  }
+
+  .crew-heart {
+    @for $i from 0 to 3 {
+      &:nth-of-type(#{$i + 1}) { animation: crew-heart-#{$i} 1.2s ($crew-goodbye-at + .78s + $i * .14s) both ease-out; }
+    }
+  }
+
+  .crew-bubble { animation: crew-say $crew-goodbye $crew-goodbye-at both; }
+  .confirm-dialog__btn--danger { animation: crew-button-done .35s both; }
+}
+
+@keyframes crew-peek {
+  0%, 100% { transform: translateX(480px); }
+  13% { transform: translateX(388px); }
+  17%, 90% { transform: translateX(394px); }
+}
+
+@keyframes crew-kiss-arm {
+  0%, 15% { transform: rotate(-30deg); }
+  23%, 31% { transform: rotate(-90deg); }
+  38%, 70% { transform: rotate(-125deg); }
+  90%, 100% { transform: rotate(-100deg); }
+}
+@keyframes crew-kiss-hand {
+  0%, 15% { transform: rotate(-20deg); }
+  23%, 31% { transform: rotate(-88deg); }
+  38%, 70% { transform: rotate(-5deg); }
+  90%, 100% { transform: rotate(-20deg); }
+}
+
+// Three hearts float from the hand to the left, each on its own path.
+@each $i, $x, $y, $size in (0, 150px, 58px, 1.7), (1, 190px, 82px, 1.2), (2, 225px, 50px, 1) {
+  @keyframes crew-heart-#{$i} {
+    0% { opacity: 0; transform: translate(332px, 52px) scale(.3); }
+    15% { opacity: 1; }
+    50% { transform: translate(($x + 332px) * .5, $y + 8px) scale($size) rotate(-12deg); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translate($x, $y) scale($size) rotate(10deg); }
+  }
+}
+
+@keyframes crew-say {
+  0%, 38% { opacity: 0; transform: scale(.3); }
+  45% { opacity: 1; transform: scale(1.06); }
+  49%, 88% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: scale(.6); }
+}
+
+@keyframes crew-turn { from { transform: scaleX(-1); } to { transform: none; } }
+
+@keyframes crew-hop {
+  0%, 25%, 100% { transform: none; }
+  40% { transform: translateY(-9px); }
+  55% { transform: none; }
+  70% { transform: translateY(-6px); }
+  85% { transform: none; }
+}
+
+@keyframes crew-wave {
+  0% { transform: rotate(8deg); }
+  25%, 55%, 85% { transform: rotate(-175deg); }
+  40%, 70% { transform: rotate(-130deg); }
+  100% { transform: rotate(-55deg); }
+}
+
+@keyframes crew-bob { from { transform: rotate(9deg); } to { transform: translateY(-5px) rotate(9deg); } }
+@keyframes crew-run-arm { from { transform: rotate(-55deg); } to { transform: rotate(62deg); } }
+
+// The far leg is half a round behind the near one.
+@keyframes crew-run-leg {
+  0%, 100% { transform: rotate(-48deg); }
+  50% { transform: rotate(40deg); }
+  75% { transform: rotate(-12deg); }
+}
+@keyframes crew-run-leg-far {
+  0%, 100% { transform: rotate(40deg); }
+  25% { transform: rotate(-12deg); }
+  50% { transform: rotate(-48deg); }
+}
+
+@keyframes crew-run-shin {
+  0%, 100% { transform: rotate(22deg); }
+  25% { transform: rotate(6deg); }
+  50% { transform: rotate(38deg); }
+  72% { transform: rotate(98deg); }
+}
+@keyframes crew-run-shin-far {
+  0%, 100% { transform: rotate(38deg); }
+  22% { transform: rotate(98deg); }
+  50% { transform: rotate(22deg); }
+  75% { transform: rotate(6deg); }
+}
+
+@keyframes crew-leave-leader {
+  0%, 38% { transform: translateX(189px); animation-timing-function: ease-in; }
+  52% { transform: translateX(225px); }
+  100% { transform: translateX(590px); }
+}
+@keyframes crew-leave-friend-1 {
+  0%, 8% { transform: translateX(-80px); }
+  42% { transform: translateX(131px); }
+  52% { transform: translateX(173px); }
+  100% { transform: translateX(538px); }
+}
+@keyframes crew-leave-friend-2 {
+  0%, 8% { transform: translateX(-140px); }
+  42% { transform: translateX(79px); }
+  52% { transform: translateX(121px); }
+  100% { transform: translateX(486px); }
+}
+
+@keyframes crew-button-done {
+  0%, 100% { transform: none; }
+  45% { transform: translateY(3px) scale(.97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crew,
+  .crew * { animation: none !important; }
+}

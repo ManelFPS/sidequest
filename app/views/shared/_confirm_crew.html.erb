@@ -1,0 +1,30 @@
+<%# The little people in the "Finalize this quest?" pop-up (layouts/application). The first one
+    waits on top of the buttons. Cancel: they press it and fall over. Done: two friends join
+    and all three run off; then one peeks back in (goodbye) with a kiss. Played by application.js, moved by components/_confirm_crew.scss. %>
+<svg class="crew" viewBox="0 0 378 124" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <defs>
+    <radialGradient id="crew-head" cx=".4" cy=".32" r=".72"><stop offset=".25" stop-color="#fff"/><stop offset=".7" stop-color="#dfe2ea"/><stop offset="1" stop-color="#a3a9bb"/></radialGradient>
+    <linearGradient id="crew-near"><stop offset="0" stop-color="#b9becd"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#b4bacb"/></linearGradient>
+    <linearGradient id="crew-far"><stop offset="0" stop-color="#9299ad"/><stop offset=".5" stop-color="#ccd0db"/><stop offset="1" stop-color="#959cb0"/></linearGradient>
+  </defs>
+  <% %w[friend-2 friend-1 leader goodbye].each do |who| %>
+    <g class="crew-man crew-man--<%= who %>">
+      <g transform="translate(0 110) scale(.8)"><ellipse class="crew-shadow" rx="24" ry="2.5"/><g class="crew-turn"><g class="crew-body">
+        <%# Drawn facing right, feet at 0,0. Each limb hangs from its own joint. %>
+        <g transform="translate(5 -80)"><%= render "shared/confirm_crew_arm", side: "far" %></g>
+        <g transform="translate(4 -46)"><%= render "shared/confirm_crew_leg", side: "far" %></g>
+        <g transform="translate(-4 -46)"><%= render "shared/confirm_crew_leg", side: "near" %></g>
+        <path fill="url(#crew-near)" d="M-9-84C-14-74-14-54-11.5-46-9-37 10-37 13-47 17-58 12-74 9-84 7-90-7-90-9-84Z"/>
+        <g class="crew-head"><circle cx="1" cy="-103" r="17" fill="url(#crew-head)"/></g>
+        <g transform="translate(-3 -80)"><%= render "shared/confirm_crew_arm", side: "near" %></g>
+      </g></g></g>
+    </g>
+  <% end %>
+  <% 3.times do %>
+    <path class="crew-heart" d="M0 5C-9-1-6-8-2-7-1-6.7 0-5 0-5 0-5 1-6.7 2-7 6-8 9-1 0 5Z"/>
+  <% end %>
+  <g class="crew-bubble">
+    <path d="M208 4H310a12 12 0 0 1 12 12l10 6-11.5 1A12 12 0 0 1 310 32H208a12 12 0 0 1-12-12V16a12 12 0 0 1 12-12Z"/>
+    <text x="259" y="23" text-anchor="middle">See you soon!</text>
+  </g>
+</svg>
