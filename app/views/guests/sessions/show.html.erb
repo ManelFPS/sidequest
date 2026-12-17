@@ -1,3 +1,4 @@
+<% content_for :meta_title, "You're invited to #{@event.name}" %>
 <div class="container py-4" style="max-width: 650px;">
   <% if @event.final_plan? %>
     <%# Opening the link (GET) doesn't start a session, so the plan is shown here directly. %>

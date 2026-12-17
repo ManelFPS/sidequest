@@ -1,3 +1,4 @@
+<% content_for :meta_title, "New poll for #{@event.name}" %>
 <div class="container py-4">
   <%= link_to "← #{@event.name}", event_path(@event),
               class: "link-secondary text-decoration-none small" %>

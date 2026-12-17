@@ -1,3 +1,4 @@
+<% content_for :meta_title, "Vote: #{@poll.question}" %>
 <div class="container py-4" style="max-width: 650px;">
   <%= link_to "← My response", guests_event_participant_path(@event),
               class: "d-inline-block link-secondary text-decoration-none small mb-3" %>

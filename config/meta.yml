@@ -1,0 +1,6 @@
+# Default <title>, description and share image (Open Graph), used by MetaTagsHelper.
+# A page can override them with content_for :meta_title / :meta_description.
+meta_product_name: "SideQuest"
+meta_title: "SideQuest – Plan less. Meet more."
+meta_description: "Plan a day out with friends without the endless group chat: everyone shares their dates, budget and ideas, votes, and you make it final."
+meta_image: "/images/og-image.png" # in public/, 1200×630 (Facebook's recommended size)

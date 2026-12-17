@@ -1,3 +1,4 @@
+<% content_for :meta_title, "SideKick for #{@event.name}" %>
 <%= turbo_stream_from @ai_chat %>
 <%= turbo_stream_from @event %>   <%# ← needed so the chat page receives activity changes %>
 
