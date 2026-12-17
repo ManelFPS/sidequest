@@ -5,7 +5,7 @@ class PagesController < ApplicationController
     return unless user_signed_in?
 
     current_user.events.complete_past! # same as My groups: past plans show as Completed
-    @groups = current_user.groups.includes(:events).order(:name)
+    @groups = current_user.groups.includes(:events, :photo).order(:name)
 
     @upcoming_events = current_user.events
                                    .where("latest_date >= ? OR scheduled_at >= ?", Date.current, Time.current)

@@ -28,21 +28,23 @@ class ActivityTest < ActiveSupport::TestCase
     assert_nothing_raised { event.activities.create!(title: "Bowling") }
   end
 
-  test "the category defaults to other and must be one we have a picture for" do
+  test "the category defaults to other and must be one of ours" do
     event = create_event
 
     assert_equal "other", event.activities.create!(title: "Bowling").category
     assert_not event.activities.new(title: "Bowling", category: "spaceflight").valid?
   end
 
-  test "every category has a label, a hint for SideKick and a drawing that exists" do
+  test "every category has a label, a hint for SideKick, an icon and a tone" do
+    tones = %w[mint blue amber plum violet teal]
     Activity::CATEGORIES.each do |key, category|
       assert category[:label].present?, key
       assert category[:hint].present?, key
-      assert Rails.root.join("app/assets/images", category[:picture]).exist?, key
+      assert_includes tones, category[:tone], key
+      assert Rails.root.join("app/views/shared/icons/categories/_#{key}.html.erb").exist?, key
     end
 
-    assert_includes Activity.category_guide, "music: concerts, karaoke"
+    assert_includes Activity.category_guide, "escape_room: escape rooms"
   end
 
   test "a booking link gets https:// when typed without it, and must be a web link" do

@@ -8,17 +8,52 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     @participant = @event.participants.create!(name: "Sam")
   end
 
+  test "the open dashboard shows the planning steps, linking to their cards; a final plan doesn't" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "nav[aria-label='Planning steps'] a", 5
+    %w[participants ideas polls make-it-final].each do |anchor|
+      assert_select "nav[aria-label='Planning steps'] a[href='##{anchor}']"
+      assert_select "section##{anchor}"
+    end
+
+    activity = @event.activities.create!(title: "Bowling")
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    get event_path(@event)
+
+    assert_select "nav[aria-label='Planning steps']", 0
+  end
+
   test "the organizer sees the participants panel with invite links" do
     sign_in @organizer
 
     get event_path(@event)
 
     assert_response :success
-    assert_select "h5", "Participants"
+    assert_select "h5", "Guests"
     assert_match "0 of 1 responded", response.body
     assert_match "Sam", response.body
     assert_select "input[value=?]", guest_invitation_url(token: @participant.token)
     assert_select "[data-controller=clipboard] button[data-action=?]", "clipboard#copy"
+  end
+
+  test "each participant row has Copy, and the other actions in its menu" do
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "li[data-controller=clipboard]", 1 do
+      assert_select "button[data-action='clipboard#copy']", 1
+      assert_select ".dropdown-menu" do
+        assert_select "a[href=?]", edit_event_participant_path(@event, @participant), text: /Edit/
+        assert_select "form[action=?] button", regenerate_access_event_participant_path(@event, @participant), text: /New link/
+        assert_select "form[action=?] button", revoke_access_event_participant_path(@event, @participant), text: /Revoke link/
+        assert_select "form[action=?] button", event_participant_path(@event, @participant), text: /Remove/
+      end
+    end
   end
 
   test "the organizer can send an invite link by WhatsApp or email" do
@@ -76,8 +111,9 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get event_path(@event)
 
-    # The plan card shows the activity's picture ("other" = the friends drawing).
-    assert_select "img.activity-picture-banner[src*='friends']"
+    # The ticket shows the activity's icon tile ("other" = violet sparkles).
+    assert_select ".quest-ticket .icon-tile--band.icon-tile--violet[title=Other]"
+    assert_select ".icon-tile--md[title=Other]" # the header shows the chosen idea's icon
     assert_match "Going (1)", response.body
     assert_match "No reply yet (1)", response.body
     assert_select "span", text: "(free that day)", count: 1
@@ -116,7 +152,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in @organizer
     patch reopen_event_path(@event)
-    assert_equal "Only a finalized event can be reopened.", flash[:alert]
+    assert_equal "Only a finalized quest can be reopened.", flash[:alert]
 
     @event.update!(status: :finalized, selected_activity: bowling, scheduled_at: Time.zone.local(2027, 1, 15, 19))
     sign_in create_organizer(email: "other@example.com")
@@ -232,7 +268,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get event_path(@event)
 
     assert_select "#waiting-for", count: 0
-    assert_select "p", text: /Everyone has answered and voted/
+    assert_select "#participants [data-fold-target=header]", text: /Everyone has answered and voted/
   end
 
   test "Make it final is prefilled with the best free day, and says why" do
@@ -307,6 +343,84 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "the open dashboard folds the long parts: ideas as compact rows, the guest list, older polls, the finalize form" do
+    ideas = 5.times.map { |i| @event.activities.create!(title: "Idea #{i}", created_at: i.hours.ago) }
+    old_poll, new_poll = 2.times.map do |i|
+      poll = @event.polls.build(question: "Poll #{i}", kind: :activities, created_at: (2 - i).hours.ago)
+      ideas.first(2).each { |idea| poll.poll_options.build(activity: idea) }
+      poll.tap(&:save!)
+    end
+    sign_in @organizer
+
+    get event_path(@event)
+
+    # Ideas: more than 4, so the card starts folded; each idea has its card and a compact row.
+    assert_select "section#ideas.ideas-card[data-controller=fold][data-fold-open=false]" do
+      assert_select "button.fold-arrow[aria-expanded=false][aria-controls=activities]"
+      assert_select "#column_activity_#{ideas.last.id} .idea-compact", text: /Idea 4/
+      assert_select "#column_activity_#{ideas.last.id} .idea-full"
+    end
+    # Guests exist, so the list and add form fold; the summary line stays in the header.
+    assert_select "section#participants[data-fold-open=false]" do
+      assert_select "[data-fold-target=header]", text: /0 of 1 responded/
+      assert_select "#participants-body[hidden] input[name='participant[name]']"
+    end
+    # Polls: newest on top; one arrow for all of them; the newest poll's results open, older ones folded.
+    assert_select "#polls-list [data-controller=fold]:first-child#poll-#{new_poll.id}"
+    assert_select "section#polls[data-controller=fold-group] button.fold-arrow[data-action='fold-group#toggle']"
+    assert_select "#poll-#{new_poll.id}[data-fold-open=true] #poll-#{new_poll.id}-body:not([hidden])"
+    assert_select "#poll-#{old_poll.id}[data-fold-open=false] #poll-#{old_poll.id}-body[hidden]"
+    # Header: still planning, so the violet calendar tile.
+    assert_select ".icon-tile--md.icon-tile--violet[title=?]", "Still planning"
+    # Make it final: folded, scrolls to its bottom when opened.
+    assert_select "section#make-it-final[data-controller=fold][data-fold-scroll-value=true] #make-it-final-body[hidden]"
+  end
+
+  test "with few ideas and no guests yet, the ideas and participants cards start open" do
+    @participant.destroy!
+    @event.activities.create!(title: "Bowling")
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "section#ideas[data-fold-open=true]"
+    assert_select "section#participants[data-fold-open=true] #participants-body:not([hidden])"
+  end
+
+  test "when finalizing fails, the Make it final form comes back open" do
+    bowling = @event.activities.create!(title: "Bowling")
+    sign_in @organizer
+
+    patch finalize_event_path(@event), params: { event: { selected_activity_id: bowling.id,
+                                                          scheduled_at: "2027-02-20T20:00" } }
+
+    assert_response :unprocessable_entity
+    assert_select "section#make-it-final[data-fold-forced-value=true] #make-it-final-body:not([hidden])"
+  end
+
+  test "on a final plan, invite links and poll results are folded away with their counts" do
+    bowling = @event.activities.create!(title: "Bowling")
+    poll = @event.polls.build(question: "Which activity?", kind: :activities)
+    poll.poll_options.build(activity: bowling)
+    poll.poll_options.build(activity: @event.activities.create!(title: "Karaoke"))
+    poll.save!
+    @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: bowling.id,
+                          scheduled_at: Time.zone.local(2027, 1, 15, 19))
+    sign_in @organizer
+
+    get event_path(@event)
+
+    assert_select "h5", "Who's coming" # always open
+    { "invite-links" => ["Invite links", "1"], "poll-results" => ["Poll results", "1"] }.each do |prefix, (title, count)|
+      fold_id = "#{prefix}-#{@event.id}"
+      assert_select "section##{fold_id}[data-controller=fold][data-fold-open=false]" do
+        assert_select "[data-fold-target=header] h5", text: /#{title}\s+#{count}/
+        assert_select "button.fold-arrow[aria-expanded=false][aria-controls=?]", "#{fold_id}-body"
+        assert_select "##{fold_id}-body[hidden]"
+      end
+    end
+  end
+
   test "a finalized event shows the plan instead of the participants panel" do
     activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,
@@ -358,7 +472,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     patch event_path(@event), params: { event: { name: "Renamed" } }
     follow_redirect!
-    assert_select ".alert[data-controller=auto-dismiss]", text: /Event updated successfully/
+    assert_select ".alert[data-controller=auto-dismiss]", text: /Quest updated/
 
     activity = @event.activities.create!(title: "Bowling")
     @event.update_columns(status: Event.statuses[:finalized], selected_activity_id: activity.id,

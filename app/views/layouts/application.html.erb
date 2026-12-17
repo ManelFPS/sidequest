@@ -42,7 +42,15 @@
         </main>
       </div>
     <% else %>
-      <%= render "shared/theme_toggle", css_class: "theme-toggle--corner" %>
+      <% if guest_page? %>
+        <%# Guests: logo and theme switch in a slim header, as wide as the guest pages' content. %>
+        <header class="container d-flex justify-content-between align-items-center pt-3" style="max-width: 650px;">
+          <%= render "shared/logo", height: "2rem" %>
+          <%= render "shared/theme_toggle" %>
+        </header>
+      <% else %>
+        <%= render "shared/theme_toggle", css_class: "theme-toggle--corner" %>
+      <% end %>
       <%# The landing page shows flashes inside its card instead. %>
       <%= render "shared/flashes" unless content_for?(:flashes_in_page) %>
       <%= yield %>

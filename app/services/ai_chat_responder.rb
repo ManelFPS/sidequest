@@ -14,6 +14,9 @@ class AiChatResponder
   ADD_REQUEST = /\badd\b|\bremove\b|\bdelete\b|hinzuf|entfern|lösch/i
   # Messages asking which activities fit the budget → show ALL fitting activities
   FIT_REQUEST = /\b(fit|fits|afford|affordable)\b|within (the |our )?budget|passen|leisten/i
+  # …unless they ask for new suggestions ("Suggest 3 activities that fit everyone's budget",
+  # the first quick question): then only the new cards, not the ideas already in the event.
+  SUGGEST_REQUEST = /\b(suggest|recommend|propose|find|give me)\b|vorschlag|empfiehl/i
   # Messages asking for more/new ideas → the tool refuses repeats
   MORE_REQUEST = /\b(more|new|other|another|different|else)\b|mehr|neue|andere/i
 
@@ -101,6 +104,8 @@ class AiChatResponder
       as many participants as possible are available.
       Reply in the language the [User message] is written in
       (English unless it is clearly another language).
+      In your replies, use the app's words: the event is a "quest",
+      activities are "ideas" and participants are "guests" (lowercase in sentences).
 
       RECOMMENDING AND ADDING ACTIVITIES
       You have three tools: suggestion, add and remove (see REMOVING ACTIVITIES below).
@@ -339,7 +344,7 @@ class AiChatResponder
   end
 
   def asks_what_fits?(text)
-    text.match?(FIT_REQUEST) && text.match?(/activit|budget|aktivit/i)
+    text.match?(FIT_REQUEST) && text.match?(/activit|budget|aktivit|ideas?/i) && !text.match?(SUGGEST_REQUEST)
   end
 
   def wants_new_ideas?(text)

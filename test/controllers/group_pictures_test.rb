@@ -1,6 +1,6 @@
 require "test_helper"
 
-# Groups show a ready-made picture or the organizer's own photo.
+# Groups show a ready-made picture (a band in its tone with its icon) or the organizer's own photo.
 class GroupPicturesTest < ActionDispatch::IntegrationTest
   setup do
     @organizer = create_organizer
@@ -10,8 +10,10 @@ class GroupPicturesTest < ActionDispatch::IntegrationTest
 
   test "the organizer picks a ready-made picture, shown on My groups and the group page" do
     get new_group_path
-    Group::PICTURES.each do |picture| # each option shows its image file
-      assert_select "input[type=radio][value=#{picture}] + label img[src*='groups/#{picture}']"
+    Group::PICTURES.each do |picture| # each option shows its band, and the preview to swap in
+      tone = Group::PICTURE_TONES[picture]
+      assert_select "input[type=radio][value=#{picture}] + label .group-band--option.icon-tile--#{tone} svg"
+      assert_select "input[type=radio][value=#{picture}] + label template[data-picture-picker-band]"
     end
     assert_select "input[type=radio][value=friends][checked]"
 
@@ -19,9 +21,9 @@ class GroupPicturesTest < ActionDispatch::IntegrationTest
     assert_equal "beach", @group.reload.picture
 
     get groups_path
-    assert_select "img.group-picture[src*='groups/beach']"
+    assert_select ".group-band--card.icon-tile--blue[style*='--band-pattern']"
     get group_path(@group)
-    assert_select "img.group-picture--banner[src*='groups/beach']"
+    assert_select ".group-band--banner.icon-tile--blue"
 
     patch group_path(@group), params: { group: { picture: "unknown" } }
     assert_response :unprocessable_entity
@@ -34,12 +36,12 @@ class GroupPicturesTest < ActionDispatch::IntegrationTest
     assert @group.reload.photo
 
     get groups_path
-    assert_select "img.group-picture[src*='/photo']"
+    assert_select ".group-band--photo img.group-band__photo[src*='/photo']"
     get edit_group_path(@group)
     assert_select "input[type=radio][checked]", 0
 
     # The resized photo really loads.
-    get css_select("img.group-picture--banner").first["src"]
+    get css_select(".group-band--banner img.group-band__photo").first["src"]
     assert_response :success
     assert_equal "image/webp", response.media_type
     assert_equal [1280, 480], Vips::Image.new_from_buffer(response.body, "").size
@@ -50,7 +52,7 @@ class GroupPicturesTest < ActionDispatch::IntegrationTest
     patch group_path(@group), params: { group: { picture: "beach" } }
     assert_not @group.reload.photo
     get group_path(@group)
-    assert_select "img.group-picture--banner[src*='groups/beach']"
+    assert_select ".group-band--banner.icon-tile--blue"
   end
 
   test "a photo that isn't an image or is too big is refused" do

@@ -1,4 +1,4 @@
-// Bootstrap variables, set to the SideQuest prototype theme.
+// Bootstrap variables, set to the SideQuest theme (Home mockup, 16 Dec).
 // The layout sets <html data-bs-theme="dark"> or "light" (the user's pick, see
 // components/_theme.scss): the "-dark" variables below are dark mode, the
 // plain ones light mode.
@@ -12,7 +12,7 @@ $font-size-base: 1rem;
 $btn-font-weight: 600;
 
 // Theme colours (btn-primary, text-bg-success, alert-danger...)
-$primary: $sq-lime;
+$primary: $sq-accent;
 $secondary: $sq-muted;
 $success: $sq-teal;
 $info: $sq-blue;
@@ -27,8 +27,8 @@ $body-secondary-color-dark: $sq-muted;   // text-body-secondary, text-muted
 $body-secondary-bg-dark: $sq-surface;    // bg-body-secondary
 $body-tertiary-bg-dark: $sq-raised;      // bg-body-tertiary
 $border-color-dark: $sq-border;
-$link-color-dark: $sq-lime;
-$link-hover-color-dark: lighten($sq-lime, 10%);
+$link-color-dark: $sq-accent;
+$link-hover-color-dark: lighten($sq-accent, 10%);
 
 // Light mode: page, text, borders
 $body-bg: $sq-light-base;
@@ -37,8 +37,8 @@ $body-secondary-color: $sq-light-muted;
 $body-secondary-bg: $sq-light-surface;
 $body-tertiary-bg: $sq-light-raised;
 $border-color: $sq-light-border;
-$link-color: $sq-light-lime-text;
-$link-hover-color: darken($sq-light-lime-text, 8%);
+$link-color: $sq-light-accent-text;
+$link-hover-color: darken($sq-light-accent-text, 8%);
 
 // Components: CSS variables, so they follow the theme (set in components/_theme.scss)
 $card-bg: var(--sq-surface);
@@ -51,10 +51,13 @@ $list-group-bg: var(--sq-raised);
 $list-group-border-color: var(--sq-border);
 $progress-bg: var(--sq-border);
 
-// Rounded corners: 12px buttons and inputs, 18px cards (as in the prototype)
+// Rounded corners (Home mockup, 16 Dec): pill-shaped buttons, 12px inputs, 16px cards
 $border-radius-sm: .5rem;
 $border-radius: .75rem;
-$border-radius-lg: 1.125rem;
+$border-radius-lg: 1rem;
 $border-radius-xl: 1.5rem;
 $border-radius-xxl: 2rem;
 $card-border-radius: $border-radius-lg;
+$btn-border-radius: 50rem;
+$btn-border-radius-sm: 50rem;
+$btn-border-radius-lg: 50rem;

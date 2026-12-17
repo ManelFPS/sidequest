@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 const DAY = 24 * 60 * 60 * 1000
-const COLOURS = ["#b9f06b", "#6fcdbe", "#f2a46f", "#8fa3f5", "#dcc57f"]
+// The icon-tile palette (config/_colors.scss): mint, violet, pink, amber, blue.
+const COLOURS = ["#5ff2c0", "#9a8cfe", "#f47ab8", "#fec572", "#8fa3f5"]
 
 // The final plan's ticket (events/_finalized_plan): a live countdown, and a flip with
 // confetti the first time this browser opens it. Without JavaScript it's a plain ticket.

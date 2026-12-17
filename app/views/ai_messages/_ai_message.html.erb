@@ -18,7 +18,7 @@
           <% ai_message.suggestions.each_with_index do |suggestion, index| %>
             <div class="chat-suggestion">
               <%# Older cards have no category: the helper shows "other". %>
-              <%= activity_image_tag suggestion["category"], class: "chat-suggestion__picture" %>
+              <%= activity_icon_tile suggestion["category"], size: :sm %>
               <div class="chat-suggestion__info">
                 <%= link_to activity_maps_url(suggestion["title"], suggestion["location"]),
                             target: "_blank", rel: "noopener",
@@ -43,7 +43,7 @@
 
               <% if suggestion["added"] %>
                 <span class="chat-suggestion__icon chat-suggestion__icon--added"
-                      title="Added to activities" aria-label="Added to activities">
+                      title="Added to ideas" aria-label="Added to ideas">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 6 9 17l-5-5"/>
@@ -53,8 +53,8 @@
                 <%= button_to add_suggestion_event_ai_chat_path(ai_message.ai_chat.event_id),
                               params: { message_id: ai_message.id, index: index },
                               class: "chat-suggestion__icon chat-suggestion__icon--add",
-                              title: "Add to activities",
-                              aria: { label: "Add #{suggestion['title']} to activities" } do %>
+                              title: "Add to ideas",
+                              aria: { label: "Add #{suggestion['title']} to ideas" } do %>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 5v14"/><path d="M5 12h14"/>

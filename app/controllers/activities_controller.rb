@@ -11,7 +11,7 @@ class ActivitiesController < ApplicationController
     @activity = @event.activities.build(activity_params)
 
     if @activity.save
-      redirect_to event_path(@event), notice: "Activity added successfully."
+      redirect_to event_path(@event), notice: "Idea added."
     else
       render :new, status: :unprocessable_entity
     end
@@ -22,7 +22,7 @@ class ActivitiesController < ApplicationController
 
   def update
     if @activity.update(activity_params)
-      redirect_to_event notice: "Activity updated successfully."
+      redirect_to_event notice: "Idea updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -41,7 +41,7 @@ class ActivitiesController < ApplicationController
     if params[:from] == "chat"
       unless deleted
         return redirect_to event_ai_chat_path(@event), status: :see_other,
-                                                       alert: "The activity could not be deleted."
+                                                       alert: "The idea could not be deleted."
       end
 
       render turbo_stream: turbo_stream.replace(
@@ -53,9 +53,9 @@ class ActivitiesController < ApplicationController
     end
 
     if deleted
-      redirect_to_event notice: "Activity deleted successfully."
+      redirect_to_event notice: "Idea deleted."
     else
-      redirect_to_event alert: "The activity could not be deleted."
+      redirect_to_event alert: "The idea could not be deleted."
     end
   end
 
@@ -87,6 +87,6 @@ class ActivitiesController < ApplicationController
   def ensure_event_open
     return unless @event.final_plan?
 
-    redirect_to_event alert: "This event has already been finalized."
+    redirect_to_event alert: "This quest has already been finalized."
   end
 end

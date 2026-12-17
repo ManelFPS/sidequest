@@ -91,7 +91,7 @@ class PollsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_match "Pick at least two activities or two days.", response.body
+    assert_match "Pick at least two ideas or two days.", response.body
   end
 
   test "the new poll page shows how many participants are free each day" do

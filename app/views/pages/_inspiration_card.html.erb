@@ -1,0 +1,9 @@
+<%# Home's "Need inspiration?" card (4th place among the upcoming quests). Ours, not the
+    mockup's SideKick card: SideKick belongs to one quest, so this starts a new one.
+    Locals: groups %>
+<article class="home-inspiration h-100 position-relative">
+  <p class="small fw-semibold mb-2">✦ Need inspiration?</p>
+  <h3 class="home-inspiration__title">A new adventure starts with an idea.</h3>
+  <p class="small mb-4">Start a quest and ask SideKick for ideas your group will love.</p>
+  <%= link_to "Plan a quest →", create_sidequest_path(groups), class: "btn btn-dark rounded-pill mt-auto align-self-start stretched-link" %>
+</article>

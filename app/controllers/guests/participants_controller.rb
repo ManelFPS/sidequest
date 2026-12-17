@@ -24,7 +24,13 @@ module Guests
 
     def update
       if @participant.update(guest_participant_params.merge(submitted_at: Time.current))
-        redirect_to guests_event_participant_path(@event), notice: "Your availability and preferences have been saved!"
+        # Straight on to the first poll still to vote on, if there is one.
+        if (poll = @participant.next_poll_to_vote)
+          redirect_to new_guests_event_poll_response_path(@event, poll),
+                      notice: "Saved! Now rank the options.", status: :see_other
+        else
+          redirect_to guests_event_participant_path(@event), notice: "Your availability and preferences have been saved!"
+        end
       else
         render :edit, status: :unprocessable_entity
       end
@@ -58,7 +64,7 @@ module Guests
       return if @event.completed?
 
       redirect_to guests_event_participant_path(@event),
-                  alert: "You can rate it once the event has happened.", status: :see_other
+                  alert: "You can rate it once the quest has happened.", status: :see_other
     end
 
     def rating_params

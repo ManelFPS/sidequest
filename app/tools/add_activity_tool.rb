@@ -8,7 +8,7 @@ class AddActivityTool < RubyLLM::Tool
   parameter :location,    description: "Where the activity takes place (venue and/or city)"
   parameter :price,       type: :number, description: "Estimated price per person, in the event's currency"
   parameter :reasoning,   description: "Why this activity fits the group's preferences, budgets and availabilities"
-  parameter :category,    description: "Kind of activity (picks its picture): exactly one key from this list, " \
+  parameter :category,    description: "Kind of activity (picks its icon): exactly one key from this list, " \
                                        "the one that best matches what the group will actually do:\n" \
                                        "#{Activity.category_guide}"
 

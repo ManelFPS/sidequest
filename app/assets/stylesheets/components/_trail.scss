@@ -1,0 +1,51 @@
+// "What happens next" on New quest (events/new): numbered steps joined by a dashed
+// mint line, like the trail in the logo. The steps spread over the card's height:
+// every step but the last grows, and its line runs from its dot down to the next one.
+
+.quest-trail {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quest-trail__step {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+
+  &:not(:last-child) {
+    flex: 1 0 auto;
+    padding-bottom: 1.25rem;
+
+    // The trail: from below this dot to just above the next one.
+    &::before {
+      content: "";
+      position: absolute;
+      left: calc(1rem - 1px);
+      top: 2.5rem;
+      bottom: .5rem;
+      border-left: 2px dashed rgba($sq-accent, .55);
+    }
+  }
+}
+
+.quest-trail__dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: $sq-accent;
+  color: $sq-base;
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+[data-bs-theme="light"] {
+  .quest-trail__step:not(:last-child)::before { border-left-color: rgba($sq-light-accent, .7); }
+  .quest-trail__dot { background: $sq-light-accent; }
+}

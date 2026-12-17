@@ -115,7 +115,7 @@ export default class extends Controller {
     this.locked = false
     this.sendTarget.disabled = false
     this.inputTarget.readOnly = false
-    this.inputTarget.placeholder = "Ask Sidekick anything about this event…"
+    this.inputTarget.placeholder = "Ask SideKick anything about this quest…"
     this.inputTarget.focus()
   }
 

@@ -1,6 +1,6 @@
 <%# Also re-rendered live by Activity#broadcast_to_event_page when SideKick (or the organizer) adds an activity. %>
 <div class="sidekick__card" id="sidekick_activities">
-  <h3>Activities <span class="sidekick__count"><%= event.activities.size %></span></h3>
+  <h3>Ideas <span class="sidekick__count"><%= event.activities.size %></span></h3>
   <% if event.activities.any? %>
     <ul class="sidekick__activities">
       <% event.activities.order(:created_at).each do |activity| %>
@@ -10,9 +10,9 @@
                           method: :delete,
                           params: { from: "chat" },
                           class: "sidekick__delete",
-                          title: "Remove activity",
+                          title: "Remove idea",
                           aria: { label: "Remove #{activity.title}" },
-                          form: { data: { turbo_confirm: "\"#{activity.title}\" will be removed from the event.", confirm_button: "Remove" } } do %>
+                          form: { data: { turbo_confirm: "\"#{activity.title}\" will be removed from the quest.", confirm_button: "Remove" } } do %>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.5" stroke-linecap="round">
                 <path d="M5 12h14"/>
@@ -28,6 +28,6 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="sidekick__muted">No activities yet. Ask Sidekick for ideas!</p>
+    <p class="sidekick__muted">No ideas yet. Ask SideKick for some!</p>
   <% end %>
 </div>

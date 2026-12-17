@@ -1,13 +1,14 @@
 .sidekick {
-  --sk-accent: #c4f25a;
-  --sk-accent-text: #0b1120;
-  --sk-accent-soft: rgba(196, 242, 90, .12);
-  --sk-bg: #0b1120;
-  --sk-surface: #111827;
-  --sk-surface-2: #0f172a;
-  --sk-border: #1f2937;
-  --sk-text: #e2e8f0;
-  --sk-muted: #94a3b8;
+  // The app's palette (config/_colors.scss); light mode overrides these in components/_theme.scss.
+  --sk-accent: #{$sq-accent};
+  --sk-accent-text: #{$sq-base};
+  --sk-accent-soft: #{rgba($sq-accent, .12)};
+  --sk-bg: #{$sq-base};
+  --sk-surface: #{$sq-surface};
+  --sk-surface-2: #{$sq-raised};
+  --sk-border: #{$sq-border};
+  --sk-text: #{$sq-text};
+  --sk-muted: #{$sq-muted};
   --sk-radius: 12px;
 
   display: grid;
@@ -56,7 +57,7 @@
   flex-shrink: 0;
   border-radius: 8px;
   background: var(--sk-accent-soft);
-  border: 1px solid rgba(196, 242, 90, .2);
+  border: 1px solid rgba($sq-accent, .2);
   color: var(--sk-accent);
 }
 .sidekick__logo { width: 36px; height: 36px; font-size: 16px; }
@@ -149,7 +150,7 @@
   > :last-child { margin-bottom: 0; }
   ul, ol { margin: 0 0 10px; padding-left: 20px; }
   li { margin-bottom: 4px; }
-  strong { font-weight: 600; color: #fff; }
+  strong { font-weight: 600; color: var(--sk-text); } // was white: invisible in light mode
   a { color: var(--sk-accent); }
   code {
     padding: 2px 6px;
@@ -333,7 +334,7 @@
 }
 .sidekick__error {
   margin: 0 0 8px;
-  color: #f87171;
+  color: $sq-red;
   font-size: 13px;
 
   &:empty {
@@ -362,13 +363,6 @@
   background: var(--sk-surface-2); // raised card colour that follows the light/dark theme
 
   form { margin: 0; }
-}
-.chat-suggestion__picture {
-  flex-shrink: 0;
-  width: 80px;  // wider than tall: the drawings are 640×240
-  height: 56px;
-  object-fit: cover;
-  border-radius: 10px;
 }
 .chat-suggestion__info {
   display: flex;
@@ -403,7 +397,7 @@
 .chat-suggestion__icon--add {
   border: none;
   background: var(--sk-accent);
-  color: var(--sk-accent-text); // dark on lime: white was hard to read
+  color: var(--sk-accent-text); // dark on mint: white was hard to read
   cursor: pointer;
   transition: transform .15s, filter .15s;
 
@@ -411,8 +405,8 @@
   &:active { transform: scale(0.95); }
 }
 .chat-suggestion__icon--added {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent);
 }
 .chat-suggestion__title {
   font-weight: 700;
@@ -507,8 +501,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #c4f25a;
-  color: #0b1120;
+  background: var(--sk-accent);
+  color: var(--sk-accent-text);
   font-size: 11px;
   font-weight: 700;
 }
@@ -548,9 +542,9 @@
   transition: background .15s, color .15s, border-color .15s;
 
   &:hover {
-    border-color: #ef4444;
-    background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
+    border-color: $sq-red;
+    background: rgba($sq-red, .12);
+    color: $sq-red;
   }
 
   &:focus-visible {
@@ -559,10 +553,10 @@
   }
 }
 /* a different soft colour per participant, like the design */
-.sidekick__people li:nth-child(5n+2) .sidekick__initial { background: #7dd3c0; }
-.sidekick__people li:nth-child(5n+3) .sidekick__initial { background: #f4a261; }
-.sidekick__people li:nth-child(5n+4) .sidekick__initial { background: #a5b4fc; }
-.sidekick__people li:nth-child(5n+5) .sidekick__initial { background: #e9d38a; }
+.sidekick__people li:nth-child(5n+2) .sidekick__initial { background: $sq-teal; }
+.sidekick__people li:nth-child(5n+3) .sidekick__initial { background: $sq-orange; }
+.sidekick__people li:nth-child(5n+4) .sidekick__initial { background: $sq-blue; }
+.sidekick__people li:nth-child(5n+5) .sidekick__initial { background: $sq-pink; }
 
 .sidekick__person-name { flex: 1; }
 .sidekick__person-budget { color: var(--sk-muted); }

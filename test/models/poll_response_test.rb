@@ -62,7 +62,7 @@ class PollResponseTest < ActiveSupport::TestCase
     response = ballot({ @bowling_option => 1 })
 
     assert_not response.valid?
-    assert_includes response.errors[:base], "Voting is closed for this event"
+    assert_includes response.errors[:base], "Voting is closed for this quest"
   end
 
   test "a participant has only one ballot per poll" do

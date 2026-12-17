@@ -1,37 +1,55 @@
-<%# Shared by activities/new and activities/edit. Price is per person in the event's currency: empty = unknown, 0 = free. %>
+<%# Shared by activities/new and activities/edit: two cards side by side from lg up, as tall as
+    each other (the details, then the "Kind of activity" tile picker); stacked on phones.
+    Price is per person in the event's currency: empty = unknown, 0 = free. %>
 <%= simple_form_for [@event, @activity] do |f| %>
-  <%= f.input :title, label: "Activity name", placeholder: "e.g. Bowling, a picnic, an escape room" %>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <section class="card h-100">
+        <div class="card-body p-4 d-flex flex-column">
+          <h5 class="card-title mb-3">The idea</h5>
 
-  <%= f.input :category,
-              label: "Kind of activity",
-              collection: activity_category_options,
-              include_blank: false,
-              hint: "Picks the picture on the activity card." %>
+          <%= f.input :title, label: "Idea name", placeholder: "e.g. Bowling, a picnic, an escape room" %>
 
-  <%= f.input :description,
-              label: "Description (optional)",
-              as: :text,
-              required: false,
-              placeholder: "What it is, what to bring…",
-              input_html: { rows: 3 } %>
+          <%= f.input :description,
+                      label: "Description (optional)",
+                      as: :text,
+                      required: false,
+                      placeholder: "What it is, what to bring…",
+                      input_html: { rows: 3 } %>
 
-  <div class="row g-3">
-    <div class="col-sm-7">
-      <%= f.input :location, label: "Location (optional)", required: false,
-                             placeholder: "Name of the place or address" %>
+          <div class="row g-3">
+            <div class="col-sm-7">
+              <%= f.input :location, label: "Location (optional)", required: false,
+                                     placeholder: "Name of the place or address" %>
+            </div>
+
+            <div class="col-sm-5">
+              <%= f.input :price,
+                          label: "Price per person (#{@event.currency_symbol})",
+                          required: false,
+                          hint: "Empty = unknown, 0 = free.",
+                          input_html: { min: 0, max: 99_999.99, step: 0.01 } %>
+            </div>
+          </div>
+
+          <%= f.input :booking_url, as: :url, label: "Booking or ticket link (optional)", required: false,
+                                   placeholder: "https://…", hint: "Shown as a Book button on the final plan." %>
+
+          <%# At the bottom of the card, also when the picker card next to it is taller. %>
+          <div class="mt-auto pt-2">
+            <%= f.submit @activity.persisted? ? "Save changes" : "Add idea", class: "btn btn-primary" %>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <div class="col-sm-5">
-      <%= f.input :price,
-                  label: "Price per person (#{@event.currency_symbol})",
-                  required: false,
-                  hint: "Empty = unknown, 0 = free.",
-                  input_html: { min: 0, max: 99_999.99, step: 0.01 } %>
+    <div class="col-lg-6">
+      <section class="card h-100">
+        <div class="card-body p-4 d-flex flex-column">
+          <%= render "activities/category_picker", f: f, hint: "Picks the icon on the idea card.",
+                                                  legend_class: "h5 card-title mb-1", fill: true %>
+        </div>
+      </section>
     </div>
   </div>
-
-  <%= f.input :booking_url, as: :url, label: "Booking or ticket link (optional)", required: false,
-                           placeholder: "https://…", hint: "Shown as a Book button on the final plan." %>
-
-  <%= f.submit @activity.persisted? ? "Save changes" : "Add activity", class: "btn btn-primary" %>
 <% end %>

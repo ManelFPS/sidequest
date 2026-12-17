@@ -1,8 +1,8 @@
-<div class="container py-5" style="max-width: 600px;">
+<div class="container py-4" style="max-width: 650px;">
   <% if @event.final_plan? %>
     <%# Opening the link (GET) doesn't start a session, so the plan is shown here directly. %>
-    <h2 class="mb-1"><%= @event.name %></h2>
-    <p class="text-muted mb-4">
+    <h1 class="mb-1"><%= @event.name %></h1>
+    <p class="text-body-secondary mb-4">
       Hi <strong><%= @participant.name %></strong>,
       <% if @event.completed? %>
         this happened on <%= l(@event.scheduled_at.to_date, format: "%a %-d %b") %>. How was it?
@@ -25,10 +25,10 @@
 
     <%= render "events/attendance", event: @event %>
   <% else %>
-    <div class="card shadow-sm">
+    <div class="card">
       <div class="card-body p-4">
-        <h2 class="card-title mb-2">You're invited to <%= @event.name %>!</h2>
-        <p class="text-muted mb-4">
+        <h1 class="h2 card-title mb-2">You're invited to <%= @event.name %>!</h1>
+        <p class="text-body-secondary mb-4">
           Hi <strong><%= @participant.name %></strong>,
           <% if @participant.submitted? %>
             you've already responded. Click below to see or change your answers.

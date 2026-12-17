@@ -32,6 +32,15 @@ class AiChatResponderTest < ActiveSupport::TestCase
     assert responder.send(:wants_activity_cards?, "Which activities could we do on Saturday?")
   end
 
+  test "asking which ideas fit lists the existing ones; asking for suggestions that fit doesn't" do
+    responder = AiChatResponder.new(AiChat.new(event: create_event))
+
+    assert responder.send(:asks_what_fits?, "Which of our activities fit the budget?")
+    assert responder.send(:asks_what_fits?, "Which ideas can everyone afford?")
+    assert_not responder.send(:asks_what_fits?, "Suggest 3 activities that fit everyone's budget")
+    assert_not responder.send(:asks_what_fits?, "Recommend something that fits our budget")
+  end
+
   test "model and thinking effort come from config vars; only gpt-4 models get a temperature" do
     responder = AiChatResponder.new(AiChat.create!(event: create_event))
     assert_equal "gpt-5.6-terra", AiChatResponder.model

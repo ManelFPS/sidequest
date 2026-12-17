@@ -48,7 +48,7 @@
   &:focus-visible {
     background: linear-gradient(135deg, rgba($sq-red, .55), rgba($sq-red, .25));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 22px rgba($sq-red, .38);
-    color: #fff;
+    color: $sq-text;
     transform: translateY(-1px);
 
     .bin-lid { transform: translateY(-2px) rotate(-22deg); }
@@ -64,7 +64,7 @@
     border-top-color: rgba(255, 255, 255, .8);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 4px 14px rgba($sq-light-red, .15);
 
-    &:hover, &:focus-visible { background: $sq-light-red; color: #fff; }
+    &:hover, &:focus-visible { background: $sq-light-red; color: $sq-light-surface; }
   }
 }
 
