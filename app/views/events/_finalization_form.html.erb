@@ -2,11 +2,11 @@
     can re-render events/show with validation errors. The form is folded (fold_controller.js)
     so the right column fits the screen; the suggestion stays visible above it. It opens
     from the step strip's link, and by itself when finalizing failed (to show the errors).
-    When the organizer opens it, the page scrolls to its bottom ("Finalize quest"). %>
+    Opening it doesn't scroll the column: that would push the SideKick card out of view. %>
 <% ready = @event.activities.any? %>
 <% failed = @event.errors.any? %>
 <% fold_data = { controller: "fold", action: "click->fold#click", fold_open: failed,
-                 fold_key_value: "make-it-final-#{@event.id}", fold_forced_value: failed, fold_scroll_value: true } %>
+                 fold_key_value: "make-it-final-#{@event.id}", fold_forced_value: failed } %>
 <%= tag.section class: "card dashboard-anchor", id: "make-it-final", data: (ready ? fold_data : {}) do %>
   <div class="card-body p-4">
     <% if ready %>
@@ -18,8 +18,11 @@
       <% activity_id = suggestion[:activity]&.id || @event.selected_activity_id %>
       <% scheduled_at = suggestion[:starts_at] || @event.scheduled_at %>
 
-      <div class="d-flex justify-content-between align-items-start gap-3" data-fold-target="header">
-        <h5 class="card-title mb-0">Make it final</h5>
+      <div class="d-flex justify-content-between align-items-center gap-3" data-fold-target="header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="icon-tile icon-tile--mint icon-tile--sm"><%= render "shared/icons/finish_flag" %></span>
+          <h5 class="card-title mb-0">Make it final</h5>
+        </div>
         <%= fold_arrow label: "the finalize form", open: failed, controls: "make-it-final-body" %>
       </div>
 
@@ -72,7 +75,10 @@
       <% end %>
       </div>
     <% else %>
-      <h5 class="card-title">Make it final</h5>
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="icon-tile icon-tile--mint icon-tile--sm"><%= render "shared/icons/finish_flag" %></span>
+        <h5 class="card-title mb-0">Make it final</h5>
+      </div>
       <p class="small text-body-secondary mb-0">
         Add at least one idea before finalizing the quest.
       </p>

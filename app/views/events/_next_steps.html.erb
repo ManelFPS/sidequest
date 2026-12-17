@@ -7,9 +7,7 @@
                 class: "planning-step-card #{'is-active' if step[:next]} #{'is-done' if step[:state] == :done}",
                 aria: { current: (step[:next] ? "step" : nil) } do %>
 
-      <span class="planning-step-card__number">
-        <%= step[:state] == :done ? "✓" : index + 1 %>
-      </span>
+      <span class="planning-step-card__number"><%= index + 1 %></span>
 
       <span class="planning-step-card__title">
         <%= step[:label] %>
@@ -18,6 +16,13 @@
       <span class="planning-step-card__detail">
         <%= step[:detail] %>
       </span>
+
+      <% if step[:state] == :done %>
+        <span class="planning-step-card__done" title="Done">
+          <%= render "shared/icons/check" %>
+          <span class="visually-hidden">Done</span>
+        </span>
+      <% end %>
 
     <% end %>
   <% end %>

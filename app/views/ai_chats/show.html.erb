@@ -12,7 +12,7 @@
   <section class="sidekick__chat">
 
     <header class="sidekick__header">
-      <div class="sidekick__logo">✦</div>
+      <div class="sidekick__logo"><%= render "shared/icons/sidekick" %></div>
       <div class="sidekick__heading">
         <h1>SideKick</h1>
         <p><span class="sidekick__online"></span>Your personal AI companion for every quest</p>
@@ -37,7 +37,7 @@
     <main class="sidekick__body" data-chat-target="body">
       <% if @ai_chat.ai_messages.empty? %>
         <div class="sidekick__empty" id="sidekick_empty">
-          <div class="sidekick__empty-logo">✦</div>
+          <div class="sidekick__empty-logo"><%= render "shared/icons/sidekick" %></div>
           <h2>How can I help plan <%= @event.name %>?</h2>
           <p>I know your group's preferences, budgets, availabilities and suggested ideas.</p>
 
@@ -70,7 +70,7 @@
       <% stuck = waiting && last_message.updated_at < 1.minute.ago %>
 
       <div class="chat-typing <%= 'is-visible' if waiting && !stuck %>" data-chat-target="typing">
-        <div class="chat-message__avatar">✦</div>
+        <div class="chat-message__avatar"><%= render "shared/icons/sidekick" %></div>
         <div class="chat-typing__bubble">
           <span></span><span></span><span></span>
         </div>

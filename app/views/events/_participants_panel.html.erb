@@ -16,7 +16,10 @@
   <div class="card-body p-4">
     <div data-fold-target="header">
       <div class="d-flex justify-content-between align-items-start gap-3">
-        <h5 class="card-title mb-0">Guests</h5>
+        <div class="d-flex align-items-center gap-2">
+          <span class="icon-tile icon-tile--mint icon-tile--sm"><%= render "shared/icons/user_check" %></span>
+          <h5 class="card-title mb-0">Guests</h5>
+        </div>
 
         <div class="d-flex align-items-start gap-2">
           <%# Short on purpose (it shares the header with the title and the arrow, also on phones);

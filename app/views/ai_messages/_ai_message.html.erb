@@ -3,7 +3,7 @@
      data-role="<%= ai_message.role %>">
 
   <% if ai_message.role == "assistant" %>
-    <div class="chat-message__avatar">✦</div>
+    <div class="chat-message__avatar"><%= render "shared/icons/sidekick" %></div>
   <% end %>
 
   <div class="chat-message__content">

@@ -8,7 +8,10 @@
 
 <section class="card">
   <div class="card-body p-4">
-    <h5 class="card-title">Planning window</h5>
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <span class="icon-tile icon-tile--mint icon-tile--sm"><%= render "shared/icons/calendar" %></span>
+      <h5 class="card-title mb-0">Planning window</h5>
+    </div>
     <p class="fw-medium mb-3">
       <%= event.earliest_date.strftime("%d %B") %> – <%= event.latest_date.strftime("%d %B %Y") %>
     </p>
