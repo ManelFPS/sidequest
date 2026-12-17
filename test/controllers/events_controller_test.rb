@@ -467,7 +467,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "success messages close by themselves, warnings stay" do
+  test "success messages close after 4 seconds, warnings after 8" do
     sign_in @organizer
 
     patch event_path(@event), params: { event: { name: "Renamed" } }
@@ -479,7 +479,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
                           scheduled_at: Time.zone.local(2027, 1, 15, 19))
     get edit_event_path(@event)
     follow_redirect!
-    assert_select ".alert", text: /already been finalized/
-    assert_select ".alert[data-controller=auto-dismiss]", count: 0
+    assert_select ".alert-warning[data-controller=auto-dismiss][data-auto-dismiss-delay-value='8000']",
+                  text: /already been finalized/
   end
 end
