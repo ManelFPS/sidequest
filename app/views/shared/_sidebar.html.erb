@@ -4,7 +4,9 @@
   <button class="btn btn-link link-light text-decoration-none px-2 fs-4 lh-1" type="button"
           data-bs-toggle="offcanvas" data-bs-target="#app-sidebar" aria-controls="app-sidebar"
           aria-label="Open menu">☰</button>
-  <%= render "shared/logo", height: "1.75rem" %>
+  <%= link_to root_path, class: "d-inline-flex" do %>
+    <%= render "shared/logo", height: "1.75rem" %>
+  <% end %>
 
   <%# Same rule as the dashboard's SideKick card: a GET must not create the chat. %>
   <% if show_sidekick_topbar_button? %>
@@ -24,7 +26,9 @@
   </div>
 
   <div class="sidebar-brand">
-    <%= render "shared/logo", height: "2.5rem", css_class: "mb-2" %>
+    <%= link_to root_path, class: "d-inline-flex" do %>
+      <%= render "shared/logo", height: "2.5rem", css_class: "mb-2" %>
+    <% end %>
     <div class="sidebar-tagline">Plan less. Meet more.</div>
   </div>
 

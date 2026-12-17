@@ -29,6 +29,9 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     # The logo in the phone top bar and the sidebar, one copy per theme each.
     assert_select ".app-topbar .sq-logo img[alt=SideQuest]", 2
     assert_select "aside#app-sidebar .sq-logo img[alt=SideQuest]", 2
+    # Both logos lead to Home.
+    assert_select ".app-topbar a[href='/'] .sq-logo"
+    assert_select "aside#app-sidebar a[href='/'] .sq-logo"
   end
 
   test "the sidebar avatar changes on a refresh but not on Turbo visits" do
