@@ -18,7 +18,7 @@
           <% ai_message.suggestions.each_with_index do |suggestion, index| %>
             <div class="chat-suggestion">
               <%# Older cards have no category: the helper shows "other". %>
-              <%= activity_image_tag suggestion["category"], class: "chat-suggestion__picture" %>
+              <%= activity_icon_tile suggestion["category"], size: :sm %>
               <div class="chat-suggestion__info">
                 <%= link_to activity_maps_url(suggestion["title"], suggestion["location"]),
                             target: "_blank", rel: "noopener",

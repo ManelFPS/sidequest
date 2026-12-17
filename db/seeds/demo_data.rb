@@ -52,7 +52,7 @@ class DemoData
                 "Stroll the old elevated railway from Chelsea to Hudson Yards.")
     food = idea(@live_event, "Food crawl at Chelsea Market", "Chelsea Market", 25, "food",
                 "Tacos, dumplings and dessert: everyone picks a stall.")
-    escape = idea(@live_event, "Escape room at The Escape Game", "The Escape Game", 45, "games",
+    escape = idea(@live_event, "Escape room at The Escape Game", "The Escape Game", 45, "escape_room",
                   "60 minutes to solve the room together.", booking_url: "https://theescapegame.com/nyc/")
     activity_poll(@live_event, [escape, food, walk],
                   alex => [escape, food], jordan => [food, escape, walk], sam => [escape, walk])
@@ -61,7 +61,7 @@ class DemoData
 
     @shown_event = past_event(crew, "Comedy night", "Laughs downtown, then late-night slices.", days_ago: 10) do |e|
       people = %w[Alex Jordan Sam Priya Chris].map { |name| guest(e, name, budget: 40, likes: "Comedy, pizza") }
-      show = idea(e, "Late show at the Comedy Cellar", "Comedy Cellar", 25, "party",
+      show = idea(e, "Late show at the Comedy Cellar", "Comedy Cellar", 25, "comedy",
                   "The famous basement club in Greenwich Village.")
       pizza = idea(e, "Slices at Joe's Pizza", "Joe's Pizza, Greenwich Village", 5, "food", "Classic New York slices.")
       activity_poll(e, [show, pizza], people[0] => [show, pizza], people[1] => [show], people[2] => [pizza, show])
@@ -81,7 +81,7 @@ class DemoData
 
     past_event(college, "Reunion brunch", "Catching up over pancakes.", days_ago: 30) do |e|
       people = %w[Maya Leo Nina Omar Tess].map { |name| guest(e, name, budget: 45, likes: "Brunch, coffee") }
-      brunch = idea(e, "Brunch at Jack's Wife Freda", "Jack's Wife Freda, SoHo", 35, "food",
+      brunch = idea(e, "Brunch at Jack's Wife Freda", "Jack's Wife Freda, SoHo", 35, "cafe",
                     "Shakshuka and rosewater waffles.")
       finalize(e, brunch, day: 1, hour: 11)
       rsvp(people, %i[going going going going not_going])

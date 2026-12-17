@@ -364,13 +364,6 @@
 
   form { margin: 0; }
 }
-.chat-suggestion__picture {
-  flex-shrink: 0;
-  width: 80px;  // wider than tall: the drawings are 640×240
-  height: 56px;
-  object-fit: cover;
-  border-radius: 10px;
-}
 .chat-suggestion__info {
   display: flex;
   flex: 1;

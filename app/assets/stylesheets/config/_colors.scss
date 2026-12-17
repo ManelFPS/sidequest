@@ -37,3 +37,14 @@ $sq-light-teal: #1c7466;
 $sq-light-orange: #9a4a12;
 $sq-light-blue: #3f53c4;
 $sq-light-red: #c42f3a;
+
+// Icon tiles (activity categories, components/_icon_tile.scss), from the mockup's tiles.
+// Each tone: dark tile, bright icon (dark mode); pale tile, deeper icon (light mode).
+$sq-tile-tones: (
+  mint:   (bg: #11372f, icon: $sq-accent, light-bg: $sq-light-accent-soft, light-icon: $sq-light-accent-text),
+  blue:   (bg: #1c2650, icon: $sq-blue,   light-bg: #e3e8fd, light-icon: #4a63d6),
+  amber:  (bg: #3a2d1c, icon: $sq-orange, light-bg: #fff1da, light-icon: #b7791f),
+  plum:   (bg: #32204a, icon: $sq-pink,   light-bg: #fde6f1, light-icon: #c8478a),
+  violet: (bg: #2b1e50, icon: $sq-violet, light-bg: #ece9ff, light-icon: #6a5ae0),
+  teal:   (bg: #123a3f, icon: $sq-teal,   light-bg: #dcf3ef, light-icon: #1f8f80)
+);

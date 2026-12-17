@@ -36,6 +36,14 @@
 
 // Ideas card (activities/_activity_list): full cards when open, one compact row each when
 // folded. Each idea carries both, so ideas SideKick adds live arrive in the right form.
+// (No d-flex on .idea-compact: Bootstrap's d-* classes are !important and would beat the
+// display: none here, showing both versions.)
+.idea-compact {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .ideas-card {
   &[data-fold-open="true"] .idea-compact { display: none; }
 
@@ -49,14 +57,6 @@
       max-width: 100%;
     }
   }
-}
-
-.idea-compact__picture {
-  flex: none;
-  width: 3rem;
-  height: 2.25rem;
-  object-fit: cover;
-  border-radius: .5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,8 +4,8 @@
 <div id="<%= dom_id(activity, :column) %>" class="idea-column col-12 col-md-6">
   <div class="idea-full h-100"><%= render "activities/activity", activity: activity %></div>
 
-  <div class="idea-compact d-flex align-items-center gap-3 bg-body-tertiary border rounded-3 px-3 py-2">
-    <%= activity_image_tag activity.category, class: "idea-compact__picture" %>
+  <div class="idea-compact bg-body-tertiary border rounded-3 px-3 py-2">
+    <%= activity_icon_tile activity.category, size: :sm %>
     <div class="min-w-0 flex-grow-1">
       <div class="fw-semibold text-truncate"><%= activity.title %></div>
       <div class="small text-body-secondary text-truncate"><%= activity_price(activity) %></div>

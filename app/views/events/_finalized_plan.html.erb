@@ -14,7 +14,7 @@
          data-ticket-starts-at-value="<%= event.scheduled_at.strftime("%Y-%m-%dT%H:%M:%S") %>"
          data-ticket-key-value="quest-ticket-<%= event.id %>-<%= event.scheduled_at.to_i %>">
   <div class="quest-ticket__main">
-    <%= activity_picture activity, variant: "banner" %>
+    <%= activity_icon_tile activity.category, size: :band %>
 
     <div class="p-4">
       <p class="small fw-bold text-primary mb-2">IT'S A PLAN</p>

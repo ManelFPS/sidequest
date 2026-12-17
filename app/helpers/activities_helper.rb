@@ -10,28 +10,21 @@ module ActivitiesHelper
     "#{money(activity.price, activity.event)} per person"
   end
 
-  # The drawing for an activity category. Takes the category string, so it works for a saved
-  # Activity and for a SideKick suggestion card (a hash); anything unknown shows "other".
-  def activity_image_tag(category, **)
-    picture = Activity::CATEGORIES.fetch(category.to_s, Activity::CATEGORIES["other"])[:picture]
-    image_tag(picture, alt: "", **)
+  # The icon tile for an activity category: a rounded square in the category's tone with its
+  # line icon (Activity::CATEGORIES, components/_icon_tile.scss). Takes the category string, so
+  # it works for a saved Activity and for a SideKick suggestion card (a hash); anything unknown
+  # shows "other". size: :sm (compact rows, SideKick cards), :md (idea cards), :band (ticket).
+  def activity_icon_tile(category, size: :md)
+    key = Activity::CATEGORIES.key?(category.to_s) ? category.to_s : "other"
+    tone = Activity::CATEGORIES[key][:tone]
+
+    tag.span render("shared/icons/categories/#{key}"),
+             class: "icon-tile icon-tile--#{tone} icon-tile--#{size}",
+             title: Activity::CATEGORIES[key][:label]
   end
 
-  # The activity's picture: its category drawing, swapped for a real photo of the place when
-  # Google has one (PlacePhotosController, loaded lazily so the page itself stays fast).
-  # variant: "card" (dashboard idea cards) or "banner" (the final plan ticket).
-  def activity_picture(activity, variant:)
-    css_class = PlacePhotosController::VARIANTS.fetch(variant)
-    drawing = activity_image_tag(activity.category, class: css_class)
-    return drawing unless activity.google_place_id.present? && GooglePlaces.enabled?
-
-    signed_id = activity.signed_id(purpose: :place_photo, expires_in: 1.day)
-    turbo_frame_tag place_photo_frame_id(activity, variant),
-                    src: place_photo_path(signed_id, variant: variant), loading: :lazy do
-      drawing
-    end
-  end
-
+  # Google Places photos (#106) are dormant since 16 Dec (icon tiles instead); only
+  # PlacePhotosController still uses this. Delete with it after the demo.
   def place_photo_frame_id(activity, variant)
     "place_photo_#{activity.id}_#{variant}"
   end
@@ -45,10 +38,6 @@ module ActivitiesHelper
     else
       "Added by you"
     end
-  end
-
-  def activity_category_options
-    Activity::CATEGORIES.map { |key, category| [category[:label], key] }
   end
 
   # Opens a Google Maps search for the activity – always leads to real results

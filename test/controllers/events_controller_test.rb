@@ -111,8 +111,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get event_path(@event)
 
-    # The plan card shows the activity's picture ("other" = the friends drawing).
-    assert_select "img.activity-picture-banner[src*='friends']"
+    # The ticket shows the activity's icon tile ("other" = violet sparkles).
+    assert_select ".quest-ticket .icon-tile--band.icon-tile--violet[title=Other]"
     assert_match "Going (1)", response.body
     assert_match "No reply yet (1)", response.body
     assert_select "span", text: "(free that day)", count: 1

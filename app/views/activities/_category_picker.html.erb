@@ -1,0 +1,25 @@
+<%# "Kind of activity" as a grid of icon tiles instead of a dropdown (a <select> can't show
+    icons). Plain radio buttons underneath (Bootstrap's btn-check hides the dot), so it works
+    with the keyboard and without JavaScript. Used by the organizer's activity form and the
+    guests' "Suggest an idea" card. Locals: f (the activity form builder), hint (optional) %>
+<% chosen = f.object.category.presence || "other" %>
+<fieldset class="mb-3">
+  <legend class="form-label fs-6 mb-1">Kind of activity</legend>
+  <% if local_assigns[:hint] %>
+    <p class="form-text mt-0 mb-2"><%= hint %></p>
+  <% end %>
+
+  <div class="category-picker">
+    <% Activity::CATEGORIES.each do |key, category| %>
+      <%= f.radio_button :category, key, class: "btn-check", checked: key == chosen %>
+      <%= f.label :category, value: key, class: "category-picker__option" do %>
+        <%= activity_icon_tile key, size: :sm %>
+        <span class="category-picker__name"><%= category[:label] %></span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if f.object.errors[:category].any? %>
+    <div class="invalid-feedback d-block"><%= f.object.errors.full_messages_for(:category).to_sentence %></div>
+  <% end %>
+</fieldset>

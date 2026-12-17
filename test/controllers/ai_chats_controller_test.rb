@@ -32,7 +32,7 @@ class AiChatsControllerTest < ActionDispatch::IntegrationTest
     message = chat.ai_messages.create!(role: "assistant", content: "Here's an idea:", suggestions: [card])
 
     get event_ai_chat_path(@event)
-    assert_select "img.chat-suggestion__picture[src*='mountains']"
+    assert_select ".chat-suggestion .icon-tile.icon-tile--mint[title=?] svg", "Outdoors & nature"
 
     assert_difference -> { @event.activities.count }, 1 do
       post add_suggestion_event_ai_chat_path(@event), params: { message_id: message.id, index: 0 }

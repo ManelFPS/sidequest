@@ -1,5 +1,6 @@
-# The real photo of an activity's place (GooglePlaces), loaded lazily into a turbo frame by
-# ActivitiesHelper#activity_picture on the dashboard and the final plan (also guest pages).
+# The real photo of an activity's place (GooglePlaces), loaded lazily into a turbo frame.
+# Dormant since 16 Dec: pages show category icon tiles instead and no longer link here.
+# Delete after the demo, with GooglePlaces, PlaceLookupJob and their tests (#106).
 # Like CalendarsController, the link itself is the key: a signed activity id that expires,
 # so guests without an account can load it too. It only ever shows a public photo.
 class PlacePhotosController < ApplicationController

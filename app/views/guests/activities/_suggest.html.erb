@@ -36,8 +36,7 @@
                                 input_html: { min: 0, max: 99_999.99, step: 0.01 } %>
           </div>
         </div>
-        <%= f.input :category, label: "Kind of activity", collection: activity_category_options,
-                               include_blank: false %>
+        <%= render "activities/category_picker", f: f %>
         <%= f.submit "Suggest", class: "btn btn-primary" %>
       <% end %>
     <% else %>
