@@ -14,8 +14,15 @@ class AiChatResponder
   ADD_REQUEST = /\badd\b|\bremove\b|\bdelete\b|hinzuf|entfern|lösch/i
   # Messages asking which activities fit the budget → show ALL fitting activities
   FIT_REQUEST = /\b(fit|fits|afford|affordable)\b|within (the |our )?budget|passen|leisten/i
+  # …unless they ask for new suggestions ("Suggest 3 activities that fit everyone's budget",
+  # the first quick question): then only the new cards, not the ideas already in the event.
+  SUGGEST_REQUEST = /\b(suggest|recommend|propose|find|give me)\b|vorschlag|empfiehl/i
   # Messages asking for more/new ideas → the tool refuses repeats
   MORE_REQUEST = /\b(more|new|other|another|different|else)\b|mehr|neue|andere/i
+  # Messages asking about the budget → the answer always names the lowest budget
+  BUDGET_QUESTION = /budget|afford|leisten/i
+  # Shown when the AI writes no text of its own
+  FALLBACK_INTRO = "Here are some ideas:"
 
   attr_reader :suggestions
 
@@ -64,7 +71,8 @@ class AiChatResponder
     # Guarantee 3: "which activities fit?" → always show every activity within the limit
     @suggestions = with_all_fitting_activities(@suggestions) if asks_what_fits?(user_message.content) && !new_only
 
-    clean_reply(reply)
+    text = clean_reply(reply)
+    with_budget_answer(text, user_message.content)
   end
 
   def self.model
@@ -101,6 +109,8 @@ class AiChatResponder
       as many participants as possible are available.
       Reply in the language the [User message] is written in
       (English unless it is clearly another language).
+      In your replies, use the app's words: the event is a "quest",
+      activities are "ideas" and participants are "guests" (lowercase in sentences).
 
       RECOMMENDING AND ADDING ACTIVITIES
       You have three tools: suggestion, add and remove (see REMOVING ACTIVITIES below).
@@ -205,7 +215,9 @@ class AiChatResponder
       response, not just once.
       When the user asks for MORE, NEW or OTHER recommendations, only suggest
       activities that are not in the activity list and not in the earlier
-      suggestion cards above.
+      suggestion cards above. Pick a clearly different TYPE than before
+      (e.g. outdoor, food, nightlife, sport, workshop, day trip) and check the
+      lists above before calling the tool, so it isn't refused.
       Prices: #{price_guidance}
       If the user asks about the budget, answer it first in the intro sentence
       (e.g. "The lowest budget in the group is #{min_budget_text}. These activities fit it:").
@@ -320,8 +332,10 @@ class AiChatResponder
   def previous_suggestions_text
     return "None yet." if previous_suggestions.empty?
 
+    added_titles = @event.activities.pluck(:title).map(&:downcase)
+
     previous_suggestions.map do |s|
-      status = s["added"] ? "added" : "not added"
+      status = added_titles.include?(s["title"].to_s.downcase) ? "added" : "not added"
       price = s["price"] ? @event.format_money(s["price"]) : "price unknown"
       "- #{s['title']} (#{s['location']}, #{price}, #{status})"
     end.join("\n")
@@ -329,17 +343,25 @@ class AiChatResponder
 
   # Safety net: remove copied "[Activities shown ...]" blocks from the AI's text
   def clean_reply(reply)
-    reply.to_s.sub(/\[Activities shown to the user as cards:?\].*\z/m, "").strip.presence || "Here are some ideas:"
+    reply.to_s.sub(/\[Activities shown to the user as cards:?\].*\z/m, "").strip.presence || FALLBACK_INTRO
+  end
+
+  def with_budget_answer(text, question)
+    return text unless question.match?(BUDGET_QUESTION) && min_budget
+    return text unless text == FALLBACK_INTRO # the AI wrote its own intro → trust it
+
+    "The lowest budget in the group is #{min_budget_text}. These ideas fit it:"
   end
 
   def wants_activity_cards?(text)
-    return false if text.match?(DATE_QUESTION) && !text.match?(/activit|aktivit/i)
+    activity_words = /activit|aktivit|what (can|could|should) we do|\bideas?\b/i
+    return false if text.match?(DATE_QUESTION) && !text.match?(activity_words)
 
     text.match?(ACTIVITY_REQUEST) && !text.match?(ADD_REQUEST)
   end
 
   def asks_what_fits?(text)
-    text.match?(FIT_REQUEST) && text.match?(/activit|budget|aktivit/i)
+    text.match?(FIT_REQUEST) && text.match?(/activit|budget|aktivit|ideas?/i) && !text.match?(SUGGEST_REQUEST)
   end
 
   def wants_new_ideas?(text)

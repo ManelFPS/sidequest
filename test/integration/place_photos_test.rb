@@ -1,6 +1,7 @@
 require "test_helper"
 
-# Real photos of an activity's place (Google Places), with the drawing as fallback.
+# Real photos of an activity's place (Google Places), with the icon tile as fallback.
+# Dormant since 16 Dec (no page links to them); delete with the code after the demo.
 # Never calls Google: GooglePlaces is stubbed everywhere.
 class PlacePhotosTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
@@ -73,12 +74,12 @@ class PlacePhotosTest < ActionDispatch::IntegrationTest
     assert_select "figcaption a[href=?]", PHOTO[:author_url]
   end
 
-  test "no photo shows the drawing, and an unknown variant is a card" do
+  test "no photo shows the icon tile, and an unknown variant is a card" do
     GooglePlaces.stub(:new, fake_places(photo: nil)) do
       get place_photo_path(@signed_id, variant: "<script>")
     end
 
-    assert_select "turbo-frame#place_photo_#{@activity.id}_card img.activity-picture[src*='culture']"
+    assert_select "turbo-frame#place_photo_#{@activity.id}_card .icon-tile--md.icon-tile--violet"
     assert_select "figcaption", 0
   end
 
@@ -88,14 +89,13 @@ class PlacePhotosTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the dashboard loads the photo lazily only for activities with a place" do
-    other = @event.activities.create!(title: "Picnic")
+  test "the dashboard shows the icon tile, not the photo (Places photos are dormant since 16 Dec)" do
     @activity.update_column(:google_place_id, "ChIJ123")
     sign_in @event.group.user
 
     get event_path(@event)
 
-    assert_select "turbo-frame#place_photo_#{@activity.id}_card[loading=lazy][src^='/place-photos/']"
-    assert_select "turbo-frame#place_photo_#{other.id}_card", 0
+    assert_select "#column_activity_#{@activity.id} .icon-tile--violet"
+    assert_select "turbo-frame#place_photo_#{@activity.id}_card", 0
   end
 end

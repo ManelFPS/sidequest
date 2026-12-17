@@ -1,0 +1,112 @@
+// The pixel-art sidebar: its landscape (shared/_sidebar_world) and the colours of its pixels.
+// The letters are the ones used in config/pixel_art/world.txt.
+
+:root,
+[data-bs-theme="dark"] {
+  --px-mountain: #26336b;
+  --px-mountain-shade: #1c2650;
+  --px-snow: #{$sq-blue};
+  --px-hill: #17464a;
+  --px-hill-edge: #24666a;
+  --px-ground: #11372f;
+  --px-tree: #1f7a66;
+  --px-tree-shade: #155447;
+  --px-trunk: #6b4a35;
+  --px-trail: #{$sq-text};
+  --px-pole: #{$sq-text};
+  --px-tent: #{$sq-orange};
+  --px-tent-shade: #b98443;
+  --px-tent-door: #3a2d1c;
+}
+
+[data-bs-theme="light"] {
+  --px-mountain: #b9c5f7;
+  --px-mountain-shade: #{$sq-blue};
+  --px-snow: #fff;
+  --px-hill: #8fdcc6;
+  --px-hill-edge: #b9eedd;
+  --px-ground: #4fbf9f;
+  --px-tree: #1f8f80;
+  --px-tree-shade: #{$sq-light-teal};
+  --px-trunk: #7a5238;
+  --px-trail: #{$sq-light-text};
+  --px-pole: #{$sq-light-text};
+  --px-tent: #{$sq-orange};
+  --px-tent-shade: #e39a3f;
+  --px-tent-door: #{$sq-light-orange};
+}
+
+.pixel-art {
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.px-m { fill: var(--px-mountain); }
+.px-n { fill: var(--px-mountain-shade); }
+.px-i { fill: var(--px-snow); }
+.px-h { fill: var(--px-hill); }
+.px-j { fill: var(--px-hill-edge); }
+.px-g { fill: var(--px-ground); }
+.px-t { fill: var(--px-tree); }
+.px-u { fill: var(--px-tree-shade); }
+.px-k { fill: var(--px-trunk); }
+.px-p { fill: var(--px-trail); }
+.px-q { fill: var(--px-pole); }
+.px-a { fill: $sq-accent; }
+.px-e { fill: var(--px-tent); }
+.px-f { fill: var(--px-tent-shade); }
+.px-d { fill: var(--px-tent-door); }
+.px-y { fill: $sq-orange; }
+.px-x { fill: #fff; }
+.px-s { fill: $sq-text; }
+.px-c { fill: #fff; }
+.px-o { fill: $sq-gold; }
+
+// Bleeds to the sidebar's edges. On short screens it gives up its height first,
+// cropping the sky, so the menu and the user card always fit.
+.sidebar-world {
+  position: relative;
+  flex: 0 1 120px;
+  min-height: 0;
+  margin: 0 -1rem;
+  overflow: hidden;
+}
+
+.sidebar-world-scene {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 261px;
+  height: 120px;
+}
+
+.sidebar-world-scene .pixel-art { position: absolute; }
+.sidebar-world-land { left: 0; bottom: 0; }
+
+// Sun and moon take turns: one sets behind the mountains as the other rises,
+// in whole-pixel steps. Night also brings out the stars and lights the campfire.
+.sidebar-world-sun,
+.sidebar-world-moon {
+  left: 171px;
+  top: 3px;
+  transition: transform .8s steps(16, end);
+}
+
+.sidebar-world-sun { color: $sq-orange; transform: translateY(96px); }
+.sidebar-world-moon { color: $sq-text; }
+.px-c { opacity: 0; }
+
+.px-s, .px-c, .px-x, .px-y { transition: opacity .4s steps(3, end); }
+
+[data-bs-theme="light"] {
+  .sidebar-world-sun { transform: none; }
+  .sidebar-world-moon { transform: translateY(96px); }
+  .px-s, .px-x, .px-y { opacity: 0; }
+  .px-c { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-world-sun,
+  .sidebar-world-moon,
+  .px-s, .px-c, .px-x, .px-y { transition: none; }
+}

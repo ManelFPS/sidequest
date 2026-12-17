@@ -3,12 +3,8 @@ class GroupsController < ApplicationController
 
   def index
     current_user.events.complete_past!
+    # Upcoming events are on Home (pages#home); My groups is only the groups.
     @groups = current_user.groups.includes(:events, :photo).order(:name)
-
-    @upcoming_events = current_user.events
-                                   .where("latest_date >= ? OR scheduled_at >= ?", Date.current, Time.current)
-                                   .includes(:group, :participants, :polls, :selected_activity)
-                                   .order(:earliest_date)
   end
 
   def show
@@ -25,7 +21,8 @@ class GroupsController < ApplicationController
     @group = current_user.groups.build(group_params)
 
     if @group.save
-      redirect_to @group, notice: "Group created."
+      # A new group is empty: go straight on to planning its first event.
+      redirect_to new_group_event_path(@group), notice: "Group created. Now plan your first quest."
     else
       render :new, status: :unprocessable_entity
     end

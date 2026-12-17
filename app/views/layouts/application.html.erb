@@ -3,7 +3,18 @@
     and components/_theme.scss; the user switches with shared/_theme_toggle. %>
 <html data-bs-theme="<%= chosen_theme || "dark" %>">
   <head>
-    <title><%= content_for(:title) || "SideQuest" %></title>
+    <title><%= meta_title %></title>
+    <%# Title, description and share card (link previews): MetaTagsHelper, defaults in config/meta.yml. %>
+    <meta name="description" content="<%= meta_description %>">
+    <meta property="og:title" content="<%= meta_title %>">
+    <meta property="og:description" content="<%= meta_description %>">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<%= request.base_url + request.path %>">
+    <meta property="og:image" content="<%= meta_image %>">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="SideQuest">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="SideQuest">
@@ -42,7 +53,15 @@
         </main>
       </div>
     <% else %>
-      <%= render "shared/theme_toggle", css_class: "theme-toggle--corner" %>
+      <% if guest_page? %>
+        <%# Guests: logo and theme switch in a slim header, as wide as the guest pages' content. %>
+        <header class="container d-flex justify-content-between align-items-center pt-3" style="max-width: 650px;">
+          <%= render "shared/logo", height: "2rem" %>
+          <%= render "shared/theme_toggle" %>
+        </header>
+      <% else %>
+        <%= render "shared/theme_toggle", css_class: "theme-toggle--corner" %>
+      <% end %>
       <%# The landing page shows flashes inside its card instead. %>
       <%= render "shared/flashes" unless content_for?(:flashes_in_page) %>
       <%= yield %>

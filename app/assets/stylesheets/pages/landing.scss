@@ -22,7 +22,10 @@
     display: inline-flex;
     padding: 6px;
     border-radius: 999px;
-    background: rgba($sq-lime, .12);
+    background: rgba($sq-accent, .12);
+    color: $sq-accent;
+
+    svg { width: 14px; height: 14px; }
   }
 
   .landing-panel {
@@ -95,4 +98,9 @@
       padding: 1.75rem;
     }
   }
+}
+
+[data-bs-theme="light"] .landing-page .landing-check {
+  background: $sq-light-accent-soft;
+  color: $sq-light-accent-text;
 }

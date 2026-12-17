@@ -1,8 +1,9 @@
+<% content_for :meta_title, "Edit idea for #{@event.name}" %>
 <div class="container py-4">
   <%= link_to "← #{@event.name}", event_path(@event),
               class: "link-secondary text-decoration-none small" %>
 
-  <h1 class="mt-2 mb-1">Edit activity</h1>
+  <h1 class="mt-2 mb-1">Edit idea</h1>
   <p class="text-body-secondary mb-4">
     <% if @activity.ai? %>
       Suggested by SideKick. Your changes keep it marked as a SideKick idea.
@@ -11,13 +12,5 @@
     <% end %>
   </p>
 
-  <div class="row">
-    <div class="col-lg-7">
-      <section class="card">
-        <div class="card-body p-4">
-          <%= render "form" %>
-        </div>
-      </section>
-    </div>
-  </div>
+  <%= render "form" %>
 </div>

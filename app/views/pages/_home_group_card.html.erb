@@ -1,0 +1,18 @@
+<%# One group on Home: its picture (GroupsHelper#group_picture) with the name on it, then the
+    number of quests, the latest one's status and "View group →". The whole card is the link.
+    Locals: group (events and photo preloaded) %>
+<% latest_event = group.events.max_by(&:created_at) %>
+
+<article class="card h-100 position-relative overflow-hidden">
+  <%= group_picture group, name: group.name %>
+
+  <div class="card-body p-3 d-flex align-items-center gap-3">
+    <div class="min-w-0 flex-grow-1">
+      <p class="small text-body-secondary mb-0 text-truncate">
+        <%= group.events.any? ? pluralize(group.events.size, "quest") : "No quests yet" %>
+        <% if latest_event %>· <%= latest_event.status.humanize %><% end %>
+      </p>
+    </div>
+    <%= link_to "View group →", group_path(group), class: "btn btn-sm btn-outline-primary text-nowrap stretched-link" %>
+  </div>
+</article>

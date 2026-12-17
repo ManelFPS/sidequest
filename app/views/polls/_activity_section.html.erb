@@ -3,7 +3,7 @@
 <% activities = @event.activities.order(:title).to_a %>
 
 <% if activities.size < 2 %>
-  <p class="small text-body-secondary mb-0">Add at least two activity ideas to poll them.</p>
+  <p class="small text-body-secondary mb-0">Add at least two ideas to poll them.</p>
 <% else %>
   <%= render "polls/question_field", scope: "activity_poll", poll: poll %>
 

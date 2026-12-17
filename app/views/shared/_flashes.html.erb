@@ -1,4 +1,5 @@
-<%# Success messages (notice) close by themselves after a few seconds; warnings (alert) stay until closed. %>
+<%# Messages close by themselves: success messages (notice) after 4 s, warnings (alert) after 8 s,
+    since they need more reading time. The × closes either sooner. %>
 <% if notice %>
   <div class="alert alert-info alert-dismissible fade show m-1" role="alert" data-controller="auto-dismiss">
     <%= notice %>
@@ -7,7 +8,8 @@
   </div>
 <% end %>
 <% if alert %>
-  <div class="alert alert-warning alert-dismissible fade show m-1" role="alert">
+  <div class="alert alert-warning alert-dismissible fade show m-1" role="alert"
+       data-controller="auto-dismiss" data-auto-dismiss-delay-value="8000">
     <%= alert %>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
     </button>

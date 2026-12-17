@@ -11,7 +11,7 @@
           aria-label="Invite link for <%= participant.name %>">
 
   <button type="button"
-          class="btn btn-sm btn-outline-secondary py-1 px-2"
+          class="btn btn-sm btn-outline-primary py-1 px-2"
           data-action="clipboard#copy"
           title="Copy invite link"
           aria-label="Copy invite link for <%= participant.name %>">
@@ -26,14 +26,14 @@
   <%= link_to whatsapp_invite_url(participant),
               target: "_blank",
               rel: "noopener",
-              class: "btn btn-sm btn-outline-secondary py-1 px-2",
+              class: "btn btn-sm btn-outline-primary py-1 px-2",
               title: "Send by Whatsapp",
               aria: { label: "Send invite to #{participant.name} by Whatsapp" } do %>
     <%= render "shared/icons/whatsapp" %>
   <% end %>
 
   <%= link_to email_invite_url(participant),
-              class: "btn btn-sm btn-outline-secondary py-1 px-2",
+              class: "btn btn-sm btn-outline-primary py-1 px-2",
               title: "Send by email",
               aria: { label: "Send invite by email to #{participant.name}" } do %>
     <%= render "shared/icons/mail" %>

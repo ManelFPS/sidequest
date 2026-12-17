@@ -7,7 +7,10 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
 
     get new_event_activity_path(event)
     assert_response :success
-    assert_select "select[name='activity[category]'] option[value=music]", text: "Music & concerts"
+    # "Kind of activity" is a grid of icon tiles (radio buttons), "other" chosen by default.
+    assert_select ".category-picker input[type=radio][name='activity[category]']", Activity::CATEGORIES.size
+    assert_select "input#activity_category_other[checked]"
+    assert_select "label[for=activity_category_music] .icon-tile--violet + .category-picker__name", "Music & concerts"
 
     assert_difference -> { event.activities.count }, 1 do
       post event_activities_path(event), params: { activity: { title: "Karaoke", price: "0", category: "music" } }
@@ -19,7 +22,7 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "music", karaoke.category
 
     follow_redirect!
-    assert_select "img.activity-picture[src*='music']"
+    assert_select ".icon-tile.icon-tile--violet[title=?]", "Music & concerts"
   end
 
   # No publish step: a new idea can go straight into a poll and become the plan.
@@ -107,7 +110,7 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to event_ai_chat_path(event)
-    assert_equal "The activity could not be deleted.", flash[:alert]
+    assert_equal "The idea could not be deleted.", flash[:alert]
     assert event.activities.exists?(bowling.id)
   end
 end

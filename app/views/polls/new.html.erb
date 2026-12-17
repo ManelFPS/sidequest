@@ -1,25 +1,27 @@
+<% content_for :meta_title, "New poll for #{@event.name}" %>
 <div class="container py-4">
   <%= link_to "← #{@event.name}", event_path(@event),
               class: "link-secondary text-decoration-none small" %>
 
   <h1 class="mt-2 mb-1">New poll</h1>
   <p class="text-body-secondary mb-4">
-    Poll your activity ideas, your possible dates, or both at once. Leave a section empty to skip it.
+    Poll your ideas, your possible dates, or both at once. Leave a section empty to skip it.
   </p>
 
   <%= form_with url: event_polls_path(@event), method: :post do %>
+    <%# Two columns of cards; the last card of each grows so both columns end level. %>
     <div class="row g-4">
       <div class="col-lg-7 d-flex flex-column gap-4">
         <section class="card">
           <div class="card-body p-4">
-            <h5 class="card-title mb-1">Activities</h5>
-            <p class="small text-body-secondary mb-3">Tick two or more activity ideas for participants to rank.</p>
+            <h5 class="card-title mb-1">Ideas</h5>
+            <p class="small text-body-secondary mb-3">Tick two or more ideas for guests to rank.</p>
             <%= render "polls/errors", poll: @activity_poll %>
             <%= render "polls/activity_section", poll: @activity_poll %>
           </div>
         </section>
 
-        <section class="card">
+        <section class="card flex-grow-1">
           <div class="card-body p-4">
             <h5 class="card-title mb-1">Dates</h5>
             <p class="small text-body-secondary mb-3">Offer two or more days and times. Pick from the days most people are free.</p>
@@ -28,11 +30,6 @@
                                              days: @date_days, times: @date_times %>
           </div>
         </section>
-
-        <div class="d-flex align-items-center gap-2">
-          <%= submit_tag "Create poll", class: "btn btn-primary" %>
-          <%= link_to "Cancel", event_path(@event), class: "btn btn-link link-secondary text-decoration-none" %>
-        </div>
       </div>
 
       <div class="col-lg-5 d-flex flex-column gap-4">
@@ -44,7 +41,7 @@
         <section class="card">
           <div class="card-body p-4">
             <h5 class="card-title mb-1">Who's free</h5>
-            <p class="small text-body-secondary mb-3">From the days participants picked.</p>
+            <p class="small text-body-secondary mb-3">From the days guests picked.</p>
 
             <% if free_days.any? %>
               <ul class="list-unstyled mb-0">
@@ -69,18 +66,25 @@
           </div>
         </section>
 
-        <section class="card">
-          <div class="card-body p-4">
-            <h5 class="card-title">How voting works</h5>
-            <ul class="small text-body-secondary mb-0 ps-3 d-flex flex-column gap-2">
-              <li>Participants open their invite link and tap the options in order, favourite first.</li>
+        <section class="card flex-grow-1">
+          <%# The card grows to end level with the Dates card; the points sit in the middle of the
+              space below the title, a little apart, instead of spreading over all of it. %>
+          <div class="card-body p-4 d-flex flex-column">
+            <h5 class="card-title mb-4">How voting works</h5>
+            <ul class="small text-body-secondary mb-0 ps-3 d-flex flex-column flex-grow-1 justify-content-center gap-3">
+              <li>Guests open their invite link and tap the options in order, favourite first.</li>
               <li>A 1st choice gets the most points. They can also pick "None of the above".</li>
-              <li>Activity and date polls are ranked separately.</li>
+              <li>Idea and date polls are ranked separately.</li>
               <li>Voting closes when you make the plan final.</li>
             </ul>
           </div>
         </section>
       </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 mt-4">
+      <%= submit_tag "Create poll", class: "btn btn-primary" %>
+      <%= link_to "Cancel", event_path(@event), class: "btn btn-link link-secondary text-decoration-none" %>
     </div>
   <% end %>
 </div>

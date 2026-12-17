@@ -12,7 +12,7 @@ class EventsController < ApplicationController
     @event = @group.events.build(event_params)
 
     if @event.save
-      redirect_to event_path(@event), notice: "Event created successfully."
+      redirect_to event_path(@event), notice: "Quest created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -28,7 +28,7 @@ class EventsController < ApplicationController
   def update
     if @event.update(event_params)
       redirect_to event_path(@event),
-                  notice: "Event updated successfully.",
+                  notice: "Quest updated.",
                   status: :see_other
     else
       render :edit, status: :unprocessable_entity
@@ -41,7 +41,7 @@ class EventsController < ApplicationController
 
     if @event.save
       redirect_to event_path(@event),
-                  notice: "Event finalized successfully.",
+                  notice: "Quest finalized. Everyone can see the plan now.",
                   status: :see_other
     else
       @event.status = @event.status_in_database
@@ -52,12 +52,12 @@ class EventsController < ApplicationController
   # Undo "finalize": back to open, RSVP replies cleared, everything else kept (Event#reopen!).
   def reopen
     unless @event.finalized?
-      return redirect_to event_path(@event), alert: "Only a finalized event can be reopened.", status: :see_other
+      return redirect_to event_path(@event), alert: "Only a finalized quest can be reopened.", status: :see_other
     end
 
     @event.reopen!
     redirect_to event_path(@event), status: :see_other,
-                notice: "The event is open again. Voting has reopened and guests' replies were cleared. " \
+                notice: "The quest is open again. Voting has reopened and guests' replies were cleared. " \
                         "Make it final is filled in again, with the group's best pick if there is one."
   end
 
@@ -66,7 +66,7 @@ class EventsController < ApplicationController
     group = @event.group
     @event.destroy!
 
-    redirect_to group_path(group), notice: "Event deleted.", status: :see_other
+    redirect_to group_path(group), notice: "Quest deleted.", status: :see_other
   end
 
   private
@@ -83,7 +83,7 @@ class EventsController < ApplicationController
     return unless @event.final_plan?
 
     redirect_to event_path(@event),
-                alert: "This event has already been finalized.",
+                alert: "This quest has already been finalized.",
                 status: :see_other
   end
 

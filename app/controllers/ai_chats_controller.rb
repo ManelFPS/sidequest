@@ -1,6 +1,7 @@
 class AiChatsController < ApplicationController
   before_action :set_event
   before_action :ensure_event_open
+  helper_method :organizer?
 
   def show
     # A GET must not create records: the "Ask SideKick" button POSTs to #create.
@@ -28,6 +29,8 @@ class AiChatsController < ApplicationController
 
   def add_suggestion
     @ai_chat = @event.ai_chat
+    return head :not_found unless @ai_chat
+
     message = @ai_chat.ai_messages.find(params[:message_id])
     index = params[:index].to_i
     suggestion = message.suggestions[index]
@@ -35,7 +38,7 @@ class AiChatsController < ApplicationController
 
     already_exists = @event.activities.where("LOWER(title) = ?", suggestion["title"].downcase).exists?
 
-    unless suggestion["added"] || already_exists
+    unless already_exists
       @event.activities.create!(
         title: suggestion["title"],
         description: suggestion["description"],
@@ -63,10 +66,26 @@ class AiChatsController < ApplicationController
   end
 
   def create
-    @ai_chat = AiChat.find_or_create_by!(event: @event)
+    @ai_chat = AiChat.create_or_find_by!(event: @event)
 
     redirect_to event_ai_chat_path(@event),
                 status: :see_other
+  end
+
+  def clear
+    unless organizer?
+      redirect_to event_ai_chat_path(@event), alert: "Only the organizer can clear the chat."
+      return
+    end
+
+    ai_chat = @event.ai_chat
+    if ai_chat
+      ai_chat.ai_messages.delete_all
+      # Everyone who has the chat open reloads it and sees the empty chat
+      Turbo::StreamsChannel.broadcast_refresh_to(ai_chat)
+    end
+
+    redirect_to event_ai_chat_path(@event), notice: "Chat cleared.", status: :see_other
   end
 
   private
@@ -79,7 +98,11 @@ class AiChatsController < ApplicationController
     return unless @event.final_plan?
 
     redirect_to event_path(@event),
-                alert: "This event has already been finalized.",
+                alert: "This quest has already been finalized.",
                 status: :see_other
+  end
+
+  def organizer?
+    @event.group.user_id == current_user.id
   end
 end

@@ -1,15 +1,17 @@
-<%# Organizer: participants with invite links, availability and actions.
+<%# Organizer: participants on the open dashboard, two lines each: name, status, Copy link and
+    a "•••" menu (send, edit, new link, revoke, remove), then their dates and budget.
+    The full links are on the finalized page's Invite links card (participants/_invite_link).
     Usage in events/show: render "participants/list", event: @event %>
 <% participants = event.participants.includes(:availabilities).order(:created_at) %>
 
 <% if participants.empty? %>
-  <p class="text-muted">No participants yet.</p>
+  <p class="text-muted">No guests yet.</p>
 <% else %>
   <ul class="list-group mb-3">
     <% participants.each do |participant| %>
-      <li class="list-group-item">
-        <div class="d-flex justify-content-between align-items-start gap-3">
-          <div class="flex-grow-1">
+      <li class="list-group-item" data-controller="clipboard">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <div class="min-w-0">
             <strong><%= participant.name %></strong>
             <% if participant.user_id.present? && participant.user_id == current_user&.id %>
               <span class="text-muted">(you)</span>
@@ -21,48 +23,85 @@
             <% else %>
               <span class="badge bg-warning text-dark ms-1">Waiting</span>
             <% end %>
-
-            <div class="small text-muted mt-1">
-              <% if participant.availabilities.any? %>
-                Available: <%= participant.availabilities.map { |a| l(a.available_on, format: :short) }.join(", ") %>
-              <% else %>
-                No dates yet
-              <% end %>
-              <% if participant.budget.present? %> · Budget: <%= money(participant.budget.to_i, event) %><% end %>
-            </div>
-
-            <% unless participant.access_revoked? %>
-              <%= render "participants/invite_link", participant: participant, css_class: "mt-2" %>
-            <% end %>
           </div>
 
-          <div class="d-flex flex-column gap-1">
-            <%= link_to edit_event_participant_path(event, participant), class: "btn btn-sm btn-outline-primary",
-                        title: "Edit", aria: { label: "Edit #{participant.name}" } do %>
-              <%= render "shared/icons/pencil" %>
-            <% end %>
-            <%= button_to regenerate_access_event_participant_path(event, participant),
-                          method: :patch, class: "btn btn-sm btn-outline-secondary w-100",
-                          title: "New link", aria: { label: "New link for #{participant.name}" },
-                          form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } do %>
-              <%= render "shared/icons/refresh" %>
-            <% end %>
+          <div class="d-flex gap-1 flex-shrink-0">
             <% unless participant.access_revoked? %>
-              <%= button_to revoke_access_event_participant_path(event, participant),
-                            method: :patch, class: "btn btn-sm btn-outline-warning w-100",
-                            title: "Revoke", aria: { label: "Revoke link for #{participant.name}" },
-                            form: { data: { turbo_confirm: "#{participant.name}'s invite link will stop working. Continue?" } } do %>
-                <%= render "shared/icons/ban" %>
-              <% end %>
+              <%# Copy reads the link from this field; hidden, but still selectable if copying is blocked. %>
+              <input type="text" readonly tabindex="-1" class="visually-hidden"
+                     value="<%= guest_invitation_url(token: participant.token) %>"
+                     data-clipboard-target="source"
+                     aria-label="Invite link for <%= participant.name %>">
+              <button type="button" class="btn btn-sm btn-outline-primary" data-action="clipboard#copy"
+                      aria-label="Copy invite link for <%= participant.name %>">
+                <span data-clipboard-target="idle"><%= render "shared/icons/copy" %> Copy</span>
+                <span data-clipboard-target="done" hidden><%= render "shared/icons/check" %> Copied</span>
+              </button>
             <% end %>
-            <%= button_to event_participant_path(event, participant),
-                          method: :delete, class: "btn btn-sm btn-outline-danger w-100",
-                          title: "Remove", aria: { label: "Remove #{participant.name}" },
-                          form: { data: { turbo_confirm: "Remove #{participant.name}?" } } do %>
-              <%= render "shared/icons/trash" %>
-            <% end %>
+
+            <div class="dropdown">
+              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="dropdown"
+                      aria-expanded="false" aria-label="More for <%= participant.name %>">•••</button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <% unless participant.access_revoked? %>
+                  <li>
+                    <%= link_to whatsapp_invite_url(participant), target: "_blank", rel: "noopener",
+                                class: "dropdown-item d-flex align-items-center gap-2" do %>
+                      <%= render "shared/icons/whatsapp" %> Send by WhatsApp
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to email_invite_url(participant), class: "dropdown-item d-flex align-items-center gap-2" do %>
+                      <%= render "shared/icons/mail" %> Send by email
+                    <% end %>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                <% end %>
+                <li>
+                  <%= link_to edit_event_participant_path(event, participant),
+                              class: "dropdown-item d-flex align-items-center gap-2" do %>
+                    <%= render "shared/icons/pencil" %> Edit
+                  <% end %>
+                </li>
+                <li>
+                  <%= button_to regenerate_access_event_participant_path(event, participant),
+                                method: :patch, class: "dropdown-item d-flex align-items-center gap-2",
+                                form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } do %>
+                    <%= render "shared/icons/refresh" %> New link
+                  <% end %>
+                </li>
+                <% unless participant.access_revoked? %>
+                  <li>
+                    <%= button_to revoke_access_event_participant_path(event, participant),
+                                  method: :patch, class: "dropdown-item d-flex align-items-center gap-2",
+                                  form: { data: { turbo_confirm: "#{participant.name}'s invite link will stop working. Continue?" } } do %>
+                      <%= render "shared/icons/ban" %> Revoke link
+                    <% end %>
+                  </li>
+                <% end %>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <%= button_to event_participant_path(event, participant),
+                                method: :delete, class: "dropdown-item d-flex align-items-center gap-2 text-danger",
+                                form: { data: { turbo_confirm: "Remove #{participant.name}?" } } do %>
+                    <%= render "shared/icons/trash" %> Remove
+                  <% end %>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
+
+        <div class="small text-muted mt-1">
+          <% if participant.availabilities.any? %>
+            Available: <%= participant.availabilities.map { |a| l(a.available_on, format: :short) }.join(", ") %>
+          <% else %>
+            No dates yet
+          <% end %>
+          <% if participant.budget.present? %> · Budget: <%= money(participant.budget.to_i, event) %><% end %>
+        </div>
+
+        <span class="visually-hidden" role="status" data-clipboard-target="status"></span>
       </li>
     <% end %>
   </ul>

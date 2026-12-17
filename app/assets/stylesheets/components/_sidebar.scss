@@ -1,4 +1,3 @@
-$sidekick-lime: #c4f25a;
 
 .app {
   display: flex;
@@ -41,7 +40,9 @@ $sidekick-lime: #c4f25a;
   --bs-offcanvas-width: 260px;
   display: flex;
   flex-direction: column;
-  padding: 1.5rem 1rem 1rem;
+  padding: 1.5rem 1rem 0;
+  font-family: $pixel-font; // the menu itself keeps the body font (below)
+  overflow: hidden auto;
   background: var(--bs-tertiary-bg) !important;
 
   @include media-breakpoint-up(lg) {
@@ -59,10 +60,13 @@ $sidekick-lime: #c4f25a;
 }
 
 .sidebar-tagline {
-  font-size: .7rem;
+  font-size: .9rem;
   color: var(--bs-secondary-color);
   margin-top: .25rem;
 }
+
+// The menu: the app's normal look, above the pixel-art landscape.
+.sidebar .nav { font-family: $body-font; }
 
 // "This event": a line above, a small label and the event's name.
 // The line sits midway: above it, the "My groups" link's padding (.55rem) and the
@@ -88,25 +92,27 @@ $sidekick-lime: #c4f25a;
   color: var(--bs-emphasis-color);
 }
 
+// Links as in the Home mockup: light text, the active one a filled mint pill with navy text.
 .sidebar-link {
   display: flex;
   align-items: center;
-  gap: .6rem;
-  padding: .55rem .6rem;
-  border-radius: .5rem;
-  font-size: .875rem;
-  color: var(--bs-secondary-color);
+  gap: .7rem;
+  padding: .65rem .8rem;
+  border-radius: .75rem;
+  font-size: .95rem;
+  font-weight: 500;
+  color: var(--bs-body-color);
   text-decoration: none;
   transition: background-color .15s, color .15s;
 
   &:hover {
-    background: rgba(255, 255, 255, .04);
-    color: var(--bs-body-color);
+    background: rgba(255, 255, 255, .05);
+    color: var(--bs-emphasis-color);
   }
 
   &.active {
-    background: rgba($sidekick-lime, .1);
-    color: $sidekick-lime;
+    background: $sq-accent;
+    color: $sq-base;
     font-weight: 600;
   }
 }
@@ -116,32 +122,55 @@ $sidekick-lime: #c4f25a;
   display: flex;
   align-items: center;
   gap: .75rem;
-  padding: .75rem;
-  border: 1px solid var(--bs-border-color);
-  border-radius: .75rem;
+  padding: .6rem;
+  // A game dialogue box standing on the landscape's ground, with notched corners.
+  --edge: var(--bs-body-color);
+  position: relative;
+  margin-inline: 3px;
+  margin-bottom: 1rem;
+  background: var(--sq-surface);
+  box-shadow: 0 -3px var(--edge), 0 3px var(--edge), -3px 0 var(--edge), 3px 0 var(--edge);
+  isolation: isolate;
+
+  // The ground goes on behind the box, down to the sidebar's bottom edge.
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: -3px calc(-1rem - 3px) -1rem;
+    background: var(--px-ground);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--sq-surface);
+    box-shadow: inherit;
+  }
 }
 
 .sidebar-avatar {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: $sidekick-lime;
-  color: #0b1120;
+  background: $sq-accent;
+  color: $sq-base;
   font-weight: 700;
   font-size: .85rem;
-  object-fit: cover; // the avatar is a photo or GIF: fill the circle without stretching
+  object-fit: cover; // the avatar is a photo or GIF: fill the square without stretching
 }
 
 .sidebar-user-name {
-  font-size: .8rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
 .sidebar-user-meta {
-  font-size: .7rem;
+  font-size: .9rem;
   color: var(--bs-secondary-color);
 
   a {
@@ -153,3 +182,13 @@ $sidekick-lime: #c4f25a;
 }
 
 .min-w-0 { min-width: 0; }
+
+// The theme switch in the sidebar: square, like everything else here.
+// (Two classes, to win over .theme-toggle in _theme.scss, which is imported later.)
+.theme-toggle.theme-toggle--pixel {
+  grid-template-columns: repeat(2, 33px);
+  border: 3px solid var(--bs-border-color);
+  border-radius: 0;
+
+  &::before { width: 33px; border-radius: 0; }
+}

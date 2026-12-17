@@ -1,0 +1,154 @@
+// The liquid-glass card on the landing page (sign in, sign up, password cards).
+// Two layers sit behind the card's content:
+//   ::before  the clear rim, which bends the trail behind it like thick glass
+//   ::after   the frosted middle, which keeps the text readable
+// The rim comes first, so it bends only the scene and not the frosted middle.
+// The scene they float over is pages/_landing_scene.html.erb.
+
+.landing-page {
+  --glass-rim: 14px;
+  --glass-radius: 34px;
+  --glass-fill: #{rgba($sq-surface, .66)};
+  --glass-rim-fill: #{rgba($sq-text, .06)};
+  --glass-light: #{rgba(#fff, .55)};
+  --glass-light-soft: #{rgba(#fff, .2)};
+  --glass-shadow: 0 24px 60px #{rgba(#000, .4)};
+  --glass-well: #{rgba($sq-base, .45)};
+  --glass-well-edge: #{rgba($sq-text, .16)};
+  --scene-trail: #{rgba($sq-text, .4)};
+
+  .landing-panel {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .landing-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .landing-scene-trail {
+    fill: none;
+    stroke: var(--scene-trail);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 1 16;
+  }
+
+  .landing-scene-stop--mint { fill: $sq-accent; }
+  .landing-scene-stop--teal { fill: $sq-teal; }
+  .landing-scene-stop--orange { fill: $sq-orange; }
+  .landing-scene-stop--blue { fill: $sq-blue; }
+
+  .landing-card {
+    position: relative;
+    isolation: isolate;
+    background: none;
+    border: 0;
+    border-radius: var(--glass-radius);
+    box-shadow: var(--glass-shadow);
+    // A backdrop-filter here would hide the scene from the two layers below.
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    &::before {
+      inset: 0;
+      border: var(--glass-rim) solid transparent;
+      border-radius: inherit;
+      background: var(--glass-rim-fill) border-box;
+      -webkit-backdrop-filter: url("#landing-lens") saturate(140%);
+      backdrop-filter: url("#landing-lens") saturate(140%);
+      // Only the rim: the whole box minus its middle.
+      -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+      mask-composite: exclude;
+    }
+
+    &::after {
+      inset: var(--glass-rim);
+      border-radius: calc(var(--glass-radius) - var(--glass-rim));
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+    }
+
+    .card-body {
+      position: relative;
+
+      // Light catching the edge: bright top left, fainter bottom right.
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--glass-radius);
+        box-shadow:
+          inset 1.5px 1.5px 1px var(--glass-light),
+          inset -1px -1px 1px var(--glass-light-soft);
+        pointer-events: none;
+      }
+    }
+  }
+
+  .landing-card .form-control {
+    background-color: var(--glass-well);
+    border-color: var(--glass-well-edge);
+
+    &:focus { border-color: $sq-accent; }
+  }
+
+  // The button is a drop of the same glass, filled with mint.
+  .landing-card .btn-primary {
+    box-shadow:
+      inset 0 1.5px 1px rgba(#fff, .55),
+      inset 0 -6px 12px rgba(#fff, .16),
+      0 8px 22px rgba($sq-accent, .22);
+
+    &:active { transform: scale(.985); }
+
+    &:focus-visible { outline: 2px solid var(--bs-body-color); outline-offset: 3px; }
+  }
+}
+
+[data-bs-theme="light"] .landing-page {
+  --glass-fill: #{rgba($sq-light-surface, .68)};
+  --glass-rim-fill: #{rgba(#fff, .22)};
+  --glass-light: #{rgba(#fff, .95)};
+  --glass-light-soft: #{rgba(#fff, .7)};
+  --glass-shadow: 0 24px 60px #{rgba($sq-light-text, .16)};
+  --glass-well: #{rgba($sq-light-surface, .6)};
+  --glass-well-edge: #{rgba($sq-light-text, .16)};
+  --scene-trail: #{rgba($sq-light-text, .34)};
+
+  .landing-card .form-control:focus { border-color: $sq-light-accent; }
+}
+
+// Solid card when blur isn't available, or the device asks for less transparency.
+@mixin landing-card-solid {
+  .landing-page .landing-card {
+    background: var(--sq-surface);
+
+    &::before,
+    &::after { display: none; }
+
+    .form-control { background-color: var(--sq-raised); }
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @include landing-card-solid;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  @include landing-card-solid;
+}

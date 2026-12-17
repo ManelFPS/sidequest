@@ -1,0 +1,18 @@
+// Headings are in Outfit (Bootstrap's $headings-font-family, set in config/_fonts):
+// page titles (h1–h3) Bold, card titles (h4–h6) SemiBold, and the big lines ExtraBold
+// (the landing headline and the ticket's title here; the Home greeting in components/_home).
+h4, h5, h6,
+.h4, .h5, .h6 {
+  font-weight: 600;
+}
+
+.landing-page .landing-headline,
+.quest-ticket__main h2 {
+  font-weight: 800;
+}
+
+// Small labels that happen to be headings stay in Inter, like the rest of the small text.
+.sidekick__sidebar-title,
+.danger-zone__title {
+  font-family: $body-font;
+}

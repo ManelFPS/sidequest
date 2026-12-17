@@ -1,20 +1,22 @@
 <%# One activity idea on the event dashboard. Also rendered by the live broadcast
     (Activity#broadcast_to_event_page), so it must not use current_user. Locals: activity %>
 <div class="bg-body-tertiary border rounded-3 p-3 h-100 d-flex flex-column">
-  <div class="mb-3"><%= activity_picture activity, variant: "card" %></div>
+  <div class="d-flex align-items-start gap-3 mb-2">
+    <%= activity_icon_tile activity.category, size: :md %>
 
-  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-    <h6 class="fw-bold mb-0">
-      <%= link_to activity_maps_url(activity.title, activity.location),
-                  target: "_blank", rel: "noopener",
-                  class: "activity-title-link",
-                  title: "Show on Google Maps" do %>
-        <%= activity.title %> <span class="small">↗</span>
-      <% end %>
-    </h6>
-    <span class="badge border text-body-secondary fw-medium flex-shrink-0">
-      <%= activity_source_label(activity) %>
-    </span>
+    <div class="min-w-0 flex-grow-1">
+      <h6 class="fw-bold mb-1">
+        <%= link_to activity_maps_url(activity.title, activity.location),
+                    target: "_blank", rel: "noopener",
+                    class: "activity-title-link",
+                    title: "Show on Google Maps" do %>
+          <%= activity.title %> <span class="small">↗</span>
+        <% end %>
+      </h6>
+      <span class="badge border text-body-secondary fw-medium">
+        <%= activity_source_label(activity) %>
+      </span>
+    </div>
   </div>
 
   <p class="small text-body-secondary fw-medium mb-2">
@@ -44,7 +46,7 @@
                     method: :delete,
                     class: "btn btn-sm btn-link link-danger text-decoration-none",
                     title: "Delete", aria: { label: "Delete #{activity.title}" },
-                    form: { data: { turbo_confirm: "Delete this activity?" } } do %>
+                    form: { data: { turbo_confirm: "Delete this idea?" } } do %>
         <%= render "shared/icons/trash" %>
       <% end %>
     </div>

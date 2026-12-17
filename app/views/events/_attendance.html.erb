@@ -17,7 +17,7 @@
     <p class="text-body-secondary small">Replies to the final plan.</p>
 
     <% if attendance.values.all?(&:empty?) %>
-      <p class="text-body-secondary mb-0">No participants yet.</p>
+      <p class="text-body-secondary mb-0">No guests yet.</p>
     <% else %>
       <% groups.each do |key, label, badge| %>
         <% next if attendance[key].empty? %>

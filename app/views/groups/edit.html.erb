@@ -1,3 +1,4 @@
+<% content_for :meta_title, "Edit #{@group.name_in_database}" %>
 <div class="container py-4">
   <%= link_to "← #{@group.name_in_database}", group_path(@group),
               class: "link-secondary text-decoration-none small" %>
@@ -15,7 +16,7 @@
       <%= button_to group_path(@group),
                     method: :delete,
                     class: "btn btn-link link-danger text-decoration-none px-0",
-                    form: { data: { turbo_confirm: "Delete this group and all its events? This can't be undone." } } do %>
+                    form: { data: { turbo_confirm: "Delete this group and all its quests? This can't be undone." } } do %>
         <%= render "shared/icons/trash" %> Delete group
       <% end %>
     </div>

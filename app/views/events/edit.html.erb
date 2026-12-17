@@ -1,18 +1,25 @@
+<% content_for :meta_title, "Edit #{@event.name_in_database}" %>
 <div class="container py-4">
   <%= link_to "← #{@event.name_in_database}", event_path(@event),
               class: "link-secondary text-decoration-none small" %>
 
-  <h1 class="mt-2 mb-4">Edit event</h1>
+  <h1 class="mt-2 mb-4">Edit quest</h1>
 
   <div class="row">
     <div class="col-lg-7">
       <section class="card mb-4">
         <div class="card-body p-4">
           <%= render "form" %>
+
+          <%# Outside the form on purpose: a button_to is a form of its own, and a form inside
+              another form makes the browser submit the outer one (it saved instead of deleting). %>
+          <hr class="my-4">
+          <%= button_to "Delete quest", event_path(@event),
+                        method: :delete,
+                        class: "btn btn-danger text-white",
+                        form: { data: { turbo_confirm: "Delete this quest and everything in it? This can't be undone." } } %>
         </div>
       </section>
-
-      <%= render "events/delete_button", event: @event %>
     </div>
   </div>
 </div>

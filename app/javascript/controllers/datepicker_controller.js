@@ -11,6 +11,9 @@ import flatpickr from "flatpickr"
 //
 // With data-datepicker-multiple-value="true" it becomes an always-visible calendar
 // where you tap several days; the value is "yyyy-mm-dd, yyyy-mm-dd".
+// Add data-datepicker-dropdown-value="true" to show that calendar as a dropdown instead
+// (opens on click, stays open while you tap days, closes when you click elsewhere); the
+// field then shows the days as "Sat 19 Dec, Sun 20 Dec" (New poll's Dates card).
 //
 // The dropdown shows two months on wide screens and one on phones. flatpickr fixes the
 // number of months when it's built, so it's rebuilt (while closed) whenever the window
@@ -18,12 +21,12 @@ import flatpickr from "flatpickr"
 const TWO_MONTHS_FROM = 768
 
 export default class extends Controller {
-  static values = { min: String, max: String, multiple: Boolean, time: Boolean }
+  static values = { min: String, max: String, multiple: Boolean, time: Boolean, dropdown: Boolean }
 
   connect() {
     this.build()
 
-    if (!this.multipleValue) {
+    if (!this.inline) {
       this.onResize = () => this.rebuildIfNeeded()
       window.addEventListener("resize", this.onResize)
     }
@@ -42,8 +45,17 @@ export default class extends Controller {
       locale: { firstDayOfWeek: 1 }
     }
 
-    const options = this.multipleValue
+    const options = this.inline
       ? { mode: "multiple", inline: true, conjunction: ", " }
+      : this.multipleValue
+      ? {
+          mode: "multiple",
+          conjunction: ", ",
+          altInput: true,
+          altFormat: "D j M",
+          showMonths: this.monthsToShow(),
+          onReady: (_dates, _str, instance) => { instance.altInput.placeholder = "Pick days…" }
+        }
       : {
           altInput: true,
           altFormat: this.timeValue ? "d/m/Y H:i" : "d/m/Y",
@@ -67,6 +79,11 @@ export default class extends Controller {
 
     this.picker.destroy()
     this.build()
+  }
+
+  // Several days on an always-open calendar (the default for multiple), not a dropdown.
+  get inline() {
+    return this.multipleValue && !this.dropdownValue
   }
 
   monthsToShow() {

@@ -1,11 +1,11 @@
-// The final plan's ticket (events/_finalized_plan): the plan, a tear line and a lime stub.
+// The final plan's ticket (events/_finalized_plan): the plan, a tear line and a mint stub.
 // Phones: stub below. From sm up: stub on the right.
 .quest-ticket {
   --notch: 11px;
   position: relative;
   display: flex;
   flex-direction: column;
-  max-width: 760px;
+  // Full width like the cards below it (it used to stop at 760px and leave a gap on the right).
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .22));
 
   @include media-breakpoint-up(sm) { flex-direction: row; }
@@ -14,6 +14,7 @@
 .quest-ticket__main {
   flex: 1;
   min-width: 0;
+  container-type: inline-size; // the facts below follow the ticket's width, not the screen's
   overflow: hidden;
   background: var(--sq-surface);
   border-radius: 1rem 1rem 0 0;
@@ -37,6 +38,12 @@
   dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 }
 
+// A wide ticket (organizer page on a laptop): the four facts in one row. Guest pages are
+// narrower (650px), so they keep the 2×2 grid.
+@container (min-width: 720px) {
+  .quest-ticket__facts { grid-template-columns: repeat(4, 1fr); }
+}
+
 .quest-ticket__stub {
   position: relative;
   display: flex;
@@ -44,7 +51,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.5rem;
-  background: $sq-lime;
+  background: $sq-accent;
   color: $sq-base;
   border-top: 2px dashed rgba($sq-base, .45);
   border-radius: 0 0 1rem 1rem;

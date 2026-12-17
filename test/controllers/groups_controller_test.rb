@@ -16,12 +16,12 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h5", "Friends"
-    assert_match "1 event", response.body
+    assert_match "1 quest", response.body
     assert_match "Weekend trip", response.body
-    # Upcoming events come from every group, so each row names its group.
-    assert_select "a.stretched-link[href=?]", event_path(@event), "Friends - Weekend trip"
+    # Upcoming events are on Home, not here.
+    assert_select "h5", text: "Upcoming events", count: 0
     assert_select "h5", "Climbing crew"
-    assert_select "a[href=?]", new_group_event_path(empty_group), "New event →"
+    assert_select "a[href=?]", new_group_event_path(empty_group), "New quest →"
     assert_select ".sidebar-user-name", "Organizer" # the user's name, not their email
     # Phones: the ☰ button opens the sidebar as a slide-in menu.
     assert_select "button[data-bs-toggle=offcanvas][data-bs-target='#app-sidebar']"
@@ -29,6 +29,9 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     # The logo in the phone top bar and the sidebar, one copy per theme each.
     assert_select ".app-topbar .sq-logo img[alt=SideQuest]", 2
     assert_select "aside#app-sidebar .sq-logo img[alt=SideQuest]", 2
+    # Both logos lead to Home.
+    assert_select ".app-topbar a[href='/'] .sq-logo"
+    assert_select "aside#app-sidebar a[href='/'] .sq-logo"
   end
 
   test "the sidebar avatar changes on a refresh but not on Turbo visits" do
@@ -50,9 +53,10 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Friends"
-    assert_match "Possible dates: 10 Jan – 20 Jan · 2 participants · 1 responded", response.body
+    assert_match "Possible dates: 10 Jan – 20 Jan · 2 guests · 1 responded", response.body
     assert_select "a.stretched-link[href=?]", event_path(@event), "Weekend trip" # the whole row links to it
-    assert_select "a[href=?]", new_group_event_path(@group), "New event"
+    assert_select ".icon-tile--sm.icon-tile--violet[title=?]", "Still planning" # open: the calendar tile
+    assert_select "a[href=?]", new_group_event_path(@group), "New quest"
   end
 
   test "the group page shows the plan of a finalized event" do
@@ -63,12 +67,13 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     get group_path(@group)
 
     assert_match "Fri 15 Jan · 19:00 · Bowling · 0 going", response.body
+    assert_select ".icon-tile--sm[title=Other]" # final: the chosen idea's icon
   end
 
   test "the organizer creates, renames and deletes a group" do
     post groups_path, params: { group: { name: "Uni friends" } }
     group = @organizer.groups.find_by!(name: "Uni friends")
-    assert_redirected_to group_path(group)
+    assert_redirected_to new_group_event_path(group) # straight on to its first event
 
     patch group_path(group), params: { group: { name: "Uni crew" } }
     assert_equal "Uni crew", group.reload.name

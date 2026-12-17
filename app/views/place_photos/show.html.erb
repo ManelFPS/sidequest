@@ -1,4 +1,4 @@
-<%# The frame's content: Google's photo with its author's credit (Google's rules), or the drawing. %>
+<%# The frame's content: Google's photo with its author's credit (Google's rules), or the icon tile. Dormant since 16 Dec (#106): no page links here any more. %>
 <%= turbo_frame_tag place_photo_frame_id(@activity, @variant) do %>
   <% if @photo %>
     <figure class="mb-0">
@@ -15,6 +15,6 @@
       </figcaption>
     </figure>
   <% else %>
-    <%= activity_image_tag @activity.category, class: @css_class %>
+    <%= activity_icon_tile @activity.category, size: (@variant == "banner" ? :band : :md) %>
   <% end %>
 <% end %>

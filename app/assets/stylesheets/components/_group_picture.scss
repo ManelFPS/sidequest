@@ -1,14 +1,98 @@
-// Group pictures, ready-made or uploaded (GroupsHelper#group_image_tag): card top, page banner, form picker.
-.group-picture {
-  display: block;
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
+// Group pictures (GroupsHelper#group_picture / #group_band): a band in the picture's tone (the
+// icon-tile--<tone> class sets --tile-bg and --tile-icon) with a gradient, the icon as a faint
+// diagonal pattern and as a badge on the right; or the organizer's photo.
+// Sizes: card (My groups, Home), banner (group page, form preview), option (form picker).
+
+.group-band {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 1rem 1.25rem;
+  background:
+    linear-gradient(135deg, transparent 0%, color-mix(in srgb, var(--tile-icon) 28%, transparent) 100%),
+    var(--tile-bg);
+
+  // The pattern: the icon tile from --band-pattern used as a mask, so it takes the tone's
+  // icon colour in both themes; turned a little, and larger than the band so no edge shows.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: var(--tile-icon);
+    opacity: .22;
+    -webkit-mask: var(--band-pattern) 0 0 / 64px 64px repeat;
+    mask: var(--band-pattern) 0 0 / 64px 64px repeat;
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
 }
 
-.group-picture--banner {
+.group-band--card { height: 120px; }
+
+.group-band--banner {
   height: clamp(120px, 20vw, 200px);
   border-radius: $border-radius-lg;
+}
+
+.group-band--option { height: 72px; }
+
+.group-band__name {
+  position: relative;
+  max-width: calc(100% - 4.5rem); // clear of the badge
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--bs-emphasis-color);
+  overflow-wrap: anywhere;
+}
+
+.group-band__badge {
+  position: absolute;
+  top: 50%;
+  right: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid color-mix(in srgb, var(--tile-icon) 35%, transparent);
+  border-radius: .9rem;
+  background: var(--tile-bg);
+  color: var(--tile-icon);
+  transform: translateY(-50%);
+
+  svg { width: 55%; height: 55%; }
+}
+
+.group-band--banner .group-band__badge { width: 4rem; height: 4rem; border-radius: 1.1rem; }
+.group-band--option .group-band__badge { right: .6rem; width: 2.25rem; height: 2.25rem; border-radius: .6rem; }
+
+// The organizer's own photo fills the band; a name on it gets a shade underneath.
+.group-band--photo {
+  background: $sq-raised;
+
+  &::before { display: none; }
+
+  .group-band__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .group-band__name {
+    color: $sq-text;
+    text-shadow: 0 1px 8px rgba($sq-base, .8);
+  }
+}
+
+[data-bs-theme="light"] .group-band:not(.group-band--photo) {
+  background:
+    linear-gradient(135deg, transparent 0%, color-mix(in srgb, var(--tile-icon) 35%, transparent) 100%),
+    var(--tile-bg);
+
+  &::before { opacity: .28; }
 }
 
 // Form: each picture is the label of a visually hidden radio button.
@@ -25,7 +109,6 @@
   border-radius: $border-radius;
   cursor: pointer;
 
-  .group-picture { height: 72px; }
   .group-picture-option__name { display: block; padding: .35rem .6rem; font-size: .85rem; font-weight: 500; }
 
   .btn-check:checked + & {

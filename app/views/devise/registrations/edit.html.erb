@@ -1,3 +1,4 @@
+<% content_for :meta_title, "Your profile" %>
 <%# The profile page (RegistrationsController). Two forms for the same user: the one that
     was sent shows its errors, the other one keeps the saved values. %>
 <% password_sent = params[:user]&.key?(:password) %>
@@ -34,12 +35,12 @@
       <section class="danger-zone" aria-labelledby="delete-account-title">
         <div class="min-w-0">
           <h2 class="danger-zone__title" id="delete-account-title">Delete account</h2>
-          <p class="danger-zone__text">Also deletes your groups and events. This can't be undone.</p>
+          <p class="danger-zone__text">Also deletes your groups and quests. This can't be undone.</p>
         </div>
         <%= button_to user_registration_path,
                       method: :delete,
                       class: "btn-glass-danger",
-                      form: { class: "flex-shrink-0", data: { turbo_confirm: "Delete your account with all your groups and events? This can't be undone." } } do %>
+                      form: { class: "flex-shrink-0", data: { turbo_confirm: "Delete your account with all your groups and quests? This can't be undone." } } do %>
           <%= render "shared/icons/bin" %> Delete
         <% end %>
       </section>

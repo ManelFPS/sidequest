@@ -71,7 +71,7 @@ body {
   transition: color .25s ease;
 }
 
-[data-bs-theme="dark"] .theme-toggle__icon--moon { color: $sq-lime; }
+[data-bs-theme="dark"] .theme-toggle__icon--moon { color: $sq-accent; }
 
 [data-bs-theme="light"] {
   .theme-toggle::before {
@@ -98,11 +98,12 @@ body {
   justify-content: space-between;
   gap: .75rem;
   margin: auto .25rem .75rem; // margin-top auto: sits with the user card at the bottom
-  font-size: .8rem;
+  padding-top: .75rem; // keeps clear of the menu on short screens
+  font-size: .9rem;
   font-weight: 500;
   color: var(--bs-secondary-color);
 
-  + .sidebar-user { margin-top: 0; }
+  ~ .sidebar-user { margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,17 +118,33 @@ body {
 
 [data-bs-theme="light"] {
   // Accent colours used as text: deeper shades, readable on white.
-  .text-primary { color: $sq-light-lime-text !important; }
+  .text-primary { color: $sq-light-accent-text !important; }
   .text-danger { color: $sq-light-red !important; }
   .link-secondary { color: $sq-light-muted !important; }
   .link-danger { color: $sq-light-red !important; }
   .link-light { color: var(--bs-body-color) !important; }
-  .border-primary { border-color: darken($sq-lime, 25%) !important; }
+  .border-primary { border-color: $sq-light-accent !important; }
+
+  // Buttons by day: the deeper mint of the light-mode logo, navy text.
+  .btn-primary {
+    --bs-btn-bg: #{$sq-light-accent};
+    --bs-btn-border-color: #{$sq-light-accent};
+    --bs-btn-hover-bg: #{darken($sq-light-accent, 6%)};
+    --bs-btn-hover-border-color: #{darken($sq-light-accent, 6%)};
+    --bs-btn-active-bg: #{darken($sq-light-accent, 10%)};
+    --bs-btn-active-border-color: #{darken($sq-light-accent, 10%)};
+    --bs-btn-disabled-bg: #{$sq-light-accent};
+    --bs-btn-disabled-border-color: #{$sq-light-accent};
+  }
 
   .btn-outline-primary {
-    --bs-btn-color: #{$sq-light-lime-text};
-    --bs-btn-border-color: #{darken($sq-lime, 25%)};
+    --bs-btn-color: #{$sq-light-accent-text};
+    --bs-btn-border-color: #{$sq-light-accent};
     --bs-btn-hover-color: #{$sq-base};
+    --bs-btn-hover-bg: #{$sq-light-accent};
+    --bs-btn-hover-border-color: #{$sq-light-accent};
+    --bs-btn-active-bg: #{darken($sq-light-accent, 6%)};
+    --bs-btn-active-border-color: #{darken($sq-light-accent, 6%)};
   }
 
   .btn-outline-secondary {
@@ -145,17 +162,16 @@ body {
   .sidebar-link {
     &:hover { background: rgba($sq-light-text, .05); }
 
+    // The filled pill in the deeper day mint, like the buttons and the logo.
     &.active {
-      background: #e6f7cc;
-      color: darken($sq-light-lime-text, 6%);
+      background: $sq-light-accent;
+      color: $sq-light-text;
     }
   }
 
   // Landing page and the sign-in / sign-up cards
   .landing-page {
-    .landing-check { background: $sq-light-lime-text; }
     .landing-panel { background: $sq-light-raised; border-color: $sq-light-border; }
-    .landing-card { box-shadow: 0 1px 2px rgba($sq-light-text, .06), 0 8px 24px rgba($sq-light-text, .06); }
     .form-label { color: $sq-light-muted; }
 
     .form-control:-webkit-autofill {
@@ -171,7 +187,7 @@ body {
 
   // SideKick chat: its own colour variables, plus accent used as text.
   .sidekick {
-    --sk-accent-soft: #e6f7cc;
+    --sk-accent-soft: #{$sq-light-accent-soft};
     --sk-bg: #{$sq-light-base};
     --sk-surface: #{$sq-light-surface};
     --sk-surface-2: #{$sq-light-raised};
@@ -185,7 +201,7 @@ body {
   .sidekick__empty-logo,
   .sidekick__badge,
   .chat-message__bubble a,
-  .chat-message__copy:hover { color: $sq-light-lime-text; }
+  .chat-message__copy:hover { color: $sq-light-accent-text; }
 
   .chat-message__bubble strong { color: $sq-light-text; }
   .chat-retry__btn { color: $sq-base; }
@@ -212,7 +228,7 @@ body {
   }
 
   .flatpickr-months .flatpickr-prev-month:hover svg,
-  .flatpickr-months .flatpickr-next-month:hover svg { fill: $sq-light-lime-text; }
+  .flatpickr-months .flatpickr-next-month:hover svg { fill: $sq-light-accent-text; }
 
   span.flatpickr-weekday { color: $sq-light-muted; }
 

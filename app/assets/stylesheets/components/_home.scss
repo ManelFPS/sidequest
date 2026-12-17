@@ -1,5 +1,92 @@
-// Signed-in home page (pages/home). The banner is always dark purple, so the
-// name stays bright lime in both themes.
-.home-welcome-name {
-  color: $sq-lime;
+// Signed-in Home (pages/home and its partials), after Manuel's mockup (16 Dec).
+
+// Nicole's banner: the scene covers the box from the right (friends and tent stay in view);
+// the text sits on the sky on the left, with a shade behind it so it stays readable when the
+// box is narrow and the scene slides under the text. The text stays light in both themes;
+// light mode swaps in a daytime picture (plain CSS, so the right one shows from the first paint).
+.home-banner {
+  --home-banner-image: #{image-url("sidequest_banner.webp")};
+
+  [data-bs-theme="light"] & {
+    --home-banner-image: #{image-url("sidequest_banner_light.webp")};
+  }
+
+  display: flex;
+  align-items: center;
+  min-height: clamp(240px, 26vw, 340px);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid rgba($sq-text, .08);
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(90deg, rgba($sq-base, .75) 0%, rgba($sq-base, .35) 45%, rgba($sq-base, 0) 70%),
+    var(--home-banner-image) right bottom / cover no-repeat,
+    $sq-base;
+  // The picture's own logo sits top-left: start the text below it.
+  padding-top: clamp(4.5rem, 9vw, 6rem);
+}
+
+.home-banner__text { max-width: 36rem; }
+
+.home-banner__title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+  color: $sq-text;
+
+  .text-primary { color: $sq-accent !important; } // mint in both themes: the banner stays dark
+}
+
+.home-banner__subtitle { color: rgba($sq-text, .75); }
+
+// Upcoming quest cards.
+.quest-card .icon-tile--band {
+  height: 7rem;
+
+  svg { width: 48px; height: 48px; }
+}
+
+.quest-card__status {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+}
+
+.quest-card__chevron {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: rgba($sq-accent, .12);
+  color: $sq-accent;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+// "Need inspiration?": violet, dark text in both themes.
+.home-inspiration {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border-radius: $border-radius-lg;
+  background: $sq-violet;
+  color: $sq-base;
+
+  .btn-dark {
+    --bs-btn-bg: #{$sq-base};
+    --bs-btn-border-color: #{$sq-base};
+    --bs-btn-hover-bg: #{$sq-surface};
+    --bs-btn-hover-border-color: #{$sq-surface};
+  }
+}
+
+.home-inspiration__title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: .5rem;
+}
+
+[data-bs-theme="light"] .quest-card__chevron {
+  background: $sq-light-accent-soft;
+  color: $sq-light-accent-text;
 }

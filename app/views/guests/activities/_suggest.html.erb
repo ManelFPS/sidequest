@@ -3,7 +3,7 @@
 <% ideas = event.activities.order(:created_at) %>
 <% left = Activity::GUEST_SUGGESTION_LIMIT - participant.suggested_activities.count %>
 
-<section class="card shadow-sm mt-4" id="suggest-idea">
+<section class="card mt-4" id="suggest-idea">
   <div class="card-body p-4">
     <h5 class="card-title mb-1">Suggest an idea</h5>
     <p class="small text-body-secondary mb-3">
@@ -26,7 +26,7 @@
 
     <% if left.positive? %>
       <%= simple_form_for Activity.new, url: guests_event_activities_path(event) do |f| %>
-        <%= f.input :title, label: "Activity", placeholder: "e.g. Karaoke, a picnic, an escape room" %>
+        <%= f.input :title, label: "Idea", placeholder: "e.g. Karaoke, a picnic, an escape room" %>
         <div class="row g-2">
           <div class="col-sm-7">
             <%= f.input :location, label: "Where (optional)", required: false, placeholder: "Place or area" %>
@@ -36,8 +36,7 @@
                                 input_html: { min: 0, max: 99_999.99, step: 0.01 } %>
           </div>
         </div>
-        <%= f.input :category, label: "Kind of activity", collection: activity_category_options,
-                               include_blank: false %>
+        <%= render "activities/category_picker", f: f %>
         <%= f.submit "Suggest", class: "btn btn-primary" %>
       <% end %>
     <% else %>

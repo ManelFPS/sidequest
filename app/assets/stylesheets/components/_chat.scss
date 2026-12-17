@@ -1,19 +1,21 @@
 .sidekick {
-  --sk-accent: #c4f25a;
-  --sk-accent-text: #0b1120;
-  --sk-accent-soft: rgba(196, 242, 90, .12);
-  --sk-bg: #0b1120;
-  --sk-surface: #111827;
-  --sk-surface-2: #0f172a;
-  --sk-border: #1f2937;
-  --sk-text: #e2e8f0;
-  --sk-muted: #94a3b8;
+  // The app's palette (config/_colors.scss); light mode overrides these in components/_theme.scss.
+  --sk-accent: #{$sq-accent};
+  --sk-accent-text: #{$sq-base};
+  --sk-accent-soft: #{rgba($sq-accent, .12)};
+  --sk-bg: #{$sq-base};
+  --sk-surface: #{$sq-surface};
+  --sk-surface-2: #{$sq-raised};
+  --sk-border: #{$sq-border};
+  --sk-text: #{$sq-text};
+  --sk-muted: #{$sq-muted};
   --sk-radius: 12px;
 
   display: grid;
   grid-template-columns: 1fr 300px;
+  grid-template-rows: minmax(0, 1fr);   // ← new: the row may not grow taller than the page
   gap: 24px;
-  flex: 1;       // fills .sidekick-page below the back link
+  flex: 1;
   min-height: 0;
   color: var(--sk-text);
   font-size: 14px;
@@ -25,10 +27,12 @@
   flex-direction: column;
   gap: .5rem;
   height: calc(100vh - 4rem); // .app-content has 2rem padding top + bottom
+  height: calc(100dvh - 4rem);
 
   // Phones: 1rem padding top + bottom and the 3.5rem top bar (_sidebar.scss).
   @include media-breakpoint-down(lg) {
     height: calc(100vh - 5.5rem);
+    height: calc(100dvh - 5.5rem);
   }
 }
 
@@ -37,6 +41,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  height: 100%;
   background: var(--sk-surface);
   border: 1px solid var(--sk-border);
   border-radius: 16px;
@@ -48,7 +53,9 @@
   align-items: center;
   gap: 12px;
   padding: 18px 24px;
+  flex-shrink: 0;
 }
+
 .sidekick__logo,
 .chat-message__avatar {
   display: grid;
@@ -56,7 +63,7 @@
   flex-shrink: 0;
   border-radius: 8px;
   background: var(--sk-accent-soft);
-  border: 1px solid rgba(196, 242, 90, .2);
+  border: 1px solid rgba($sq-accent, .2);
   color: var(--sk-accent);
 }
 .sidekick__logo { width: 36px; height: 36px; font-size: 16px; }
@@ -70,7 +77,29 @@
   border-radius: 50%;
   background: var(--sk-accent);
 }
+/* "Clear chat" button – pushed to the right side of the header */
+.sidekick__header form {
+  margin: 0 0 0 auto;
+}
+.sidekick__clear {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--sk-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sk-muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
 
+  &:hover {
+    color: #ef4444;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+  }
+}
 /* ---------- Messages area ---------- */
 .sidekick__body {
   flex: 1;
@@ -149,7 +178,7 @@
   > :last-child { margin-bottom: 0; }
   ul, ol { margin: 0 0 10px; padding-left: 20px; }
   li { margin-bottom: 4px; }
-  strong { font-weight: 600; color: #fff; }
+  strong { font-weight: 600; color: var(--sk-text); } // was white: invisible in light mode
   a { color: var(--sk-accent); }
   code {
     padding: 2px 6px;
@@ -259,6 +288,7 @@
 /* ---------- Input ---------- */
 .sidekick__footer {
   padding: 12px 24px 14px;
+  flex-shrink: 0;
 }
 .sidekick__quick {
   display: flex;
@@ -333,7 +363,7 @@
 }
 .sidekick__error {
   margin: 0 0 8px;
-  color: #f87171;
+  color: $sq-red;
   font-size: 13px;
 
   &:empty {
@@ -362,13 +392,6 @@
   background: var(--sk-surface-2); // raised card colour that follows the light/dark theme
 
   form { margin: 0; }
-}
-.chat-suggestion__picture {
-  flex-shrink: 0;
-  width: 80px;  // wider than tall: the drawings are 640×240
-  height: 56px;
-  object-fit: cover;
-  border-radius: 10px;
 }
 .chat-suggestion__info {
   display: flex;
@@ -403,7 +426,7 @@
 .chat-suggestion__icon--add {
   border: none;
   background: var(--sk-accent);
-  color: var(--sk-accent-text); // dark on lime: white was hard to read
+  color: var(--sk-accent-text); // dark on mint: white was hard to read
   cursor: pointer;
   transition: transform .15s, filter .15s;
 
@@ -411,8 +434,8 @@
   &:active { transform: scale(0.95); }
 }
 .chat-suggestion__icon--added {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent);
 }
 .chat-suggestion__title {
   font-weight: 700;
@@ -436,6 +459,7 @@
 }
 /* ---------- Side panel ---------- */
 .sidekick__sidebar {
+  min-height: 0;
   overflow-y: auto;
 }
 .sidekick__sidebar-title {
@@ -507,17 +531,12 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #c4f25a;
-  color: #0b1120;
+  background: var(--sk-accent);
+  color: var(--sk-accent-text);
   font-size: 11px;
   font-weight: 700;
 }
 /* ---------- Activities list in the side panel ---------- */
-.sidekick__activities li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .sidekick__activity-title {
   flex: 1;
   min-width: 0;            // long titles wrap instead of pushing the icon out
@@ -548,9 +567,9 @@
   transition: background .15s, color .15s, border-color .15s;
 
   &:hover {
-    border-color: #ef4444;
-    background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
+    border-color: $sq-red;
+    background: rgba($sq-red, .12);
+    color: $sq-red;
   }
 
   &:focus-visible {
@@ -559,10 +578,10 @@
   }
 }
 /* a different soft colour per participant, like the design */
-.sidekick__people li:nth-child(5n+2) .sidekick__initial { background: #7dd3c0; }
-.sidekick__people li:nth-child(5n+3) .sidekick__initial { background: #f4a261; }
-.sidekick__people li:nth-child(5n+4) .sidekick__initial { background: #a5b4fc; }
-.sidekick__people li:nth-child(5n+5) .sidekick__initial { background: #e9d38a; }
+.sidekick__people li:nth-child(5n+2) .sidekick__initial { background: $sq-teal; }
+.sidekick__people li:nth-child(5n+3) .sidekick__initial { background: $sq-orange; }
+.sidekick__people li:nth-child(5n+4) .sidekick__initial { background: $sq-blue; }
+.sidekick__people li:nth-child(5n+5) .sidekick__initial { background: $sq-pink; }
 
 .sidekick__person-name { flex: 1; }
 .sidekick__person-budget { color: var(--sk-muted); }
@@ -574,10 +593,6 @@
   flex-shrink: 0;
   text-align: right;
 }
-.sidekick__activities li > span:first-child {
-  min-width: 0;
-}
-
 /* ---------- Animations ---------- */
 @keyframes sk-bounce {
   0%, 60%, 100% { transform: translateY(0); opacity: .4; }

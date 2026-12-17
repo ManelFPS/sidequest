@@ -13,6 +13,14 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Sam", response.body
   end
 
+  test "guest pages have a header with the logo; the landing page keeps its own" do
+    get guest_invitation_path(token: @participant.token)
+    assert_select "header img[alt=SideQuest]", 2 # the dark- and light-mode copies
+
+    get root_path
+    assert_select "header img[alt=SideQuest]", 0
+  end
+
   test "an unknown token is rejected" do
     get guest_invitation_path(token: "not-a-real-token")
 
@@ -44,7 +52,7 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
     post guest_invitation_path(token: @participant.token)
     assert_redirected_to guests_event_participant_path(@event)
     follow_redirect!
-    assert_select "a", "Edit My Response"
+    assert_select "a", "Edit my response"
   end
 
   test "reopening the link in the same browser skips the invite page" do
@@ -55,7 +63,7 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to guests_event_participant_path(@event)
     follow_redirect!
-    assert_select "h3", "Your response"
+    assert_select "h5", "Your response"
   end
 
   test "another participant's link in the same browser still shows the invite page" do
@@ -88,7 +96,7 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to guests_event_participant_path(@event)
     follow_redirect!
-    assert_select "h3", "Your response"
+    assert_select "h5", "Are you coming?"
   end
 
   private

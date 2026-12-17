@@ -21,7 +21,7 @@ class PollOption < ApplicationRecord
     if activity.nil?
       errors.add(:activity, "must be chosen")
     elsif activity.event_id != poll.event_id
-      errors.add(:activity, "must belong to this event")
+      errors.add(:activity, "must belong to this quest")
     end
   end
 

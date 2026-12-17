@@ -10,7 +10,7 @@
 
   <div data-controller="poll-times" data-poll-times-scope-value="<%= scope %>">
     <p class="small text-body-secondary mb-2">
-      Tap the days to offer (<%= window.first.strftime("%d %b") %> – <%= window.last.strftime("%d %b %Y") %>),
+      Pick the days to offer (<%= window.first.strftime("%d %b") %> – <%= window.last.strftime("%d %b %Y") %>),
       then set a time for each (<%= PollsController::DEFAULT_TIME %> if you leave it empty).
     </p>
 
@@ -20,6 +20,7 @@
                        data: {
                          controller: "datepicker",
                          datepicker_multiple_value: true,
+                         datepicker_dropdown_value: true, # opens on click instead of always showing
                          datepicker_min_value: window.first.iso8601,
                          datepicker_max_value: window.last.iso8601,
                          action: "change->poll-times#sync"

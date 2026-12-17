@@ -1,39 +1,57 @@
 class Activity < ApplicationRecord
-  # Each category has a label (for the form), a drawing (ActivitiesHelper#activity_image_tag)
-  # and a hint telling SideKick what belongs in it (Activity.category_guide).
-  # Most drawings are shared with the group pictures; "other" is the fallback.
+  # Each category has a label (for the form), an icon tile (ActivitiesHelper#activity_icon_tile:
+  # the icon is shared/icons/categories/_<key>, the tone one of the colour families in
+  # components/_icon_tile.scss) and a hint telling SideKick what belongs in it
+  # (Activity.category_guide). "other" is the fallback. 24 on purpose (decided 16 Dec): more
+  # would give SideKick near-duplicates to choose between; rarer kinds fit a broader one.
   CATEGORIES = {
-    "outdoors" => { label: "Outdoors & nature", picture: "groups/mountains.svg",
-                    hint: "hiking, picnics, parks, gardens, nature walks, cycling" },
-    "beach" => { label: "Beach & water", picture: "groups/beach.svg",
+    "outdoors" => { label: "Outdoors & nature", tone: "mint",
+                    hint: "hiking, picnics, parks, gardens, nature walks, bike rides, zoos" },
+    "beach" => { label: "Beach & water", tone: "blue",
                  hint: "beach days, swimming, surfing, kayaking, boat trips" },
-    "food" => { label: "Food & dinner", picture: "groups/dinner.svg",
-                hint: "restaurants, dinners, brunch, food markets, food tours" },
-    "drinks" => { label: "Drinks & café", picture: "activities/drinks.svg",
-                  hint: "bars, pubs, wine or beer tasting, cafés, rooftop drinks" },
-    "culture" => { label: "Museum & culture", picture: "activities/culture.svg",
+    "food" => { label: "Food & dinner", tone: "amber",
+                hint: "restaurants, dinners, food markets, food tours" },
+    "cafe" => { label: "Café & brunch", tone: "teal",
+                hint: "coffee, brunch, bakeries, tea rooms, dessert spots" },
+    "drinks" => { label: "Drinks & bars", tone: "plum",
+                  hint: "bars, pubs, wine or beer tasting, rooftop drinks" },
+    "culture" => { label: "Museum & culture", tone: "violet",
                    hint: "museums, galleries, exhibitions, monuments, historic sites" },
-    "cinema" => { label: "Cinema & theatre", picture: "activities/cinema.svg",
-                  hint: "films, theatre, stand-up comedy, shows" },
-    "music" => { label: "Music & concerts", picture: "groups/music.svg",
-                 hint: "concerts, karaoke, live music, festivals, DJ sets" },
-    "games" => { label: "Games", picture: "groups/games.svg",
-                 hint: "board games, trivia or quiz nights, escape rooms, bowling, arcades, video games" },
-    "sports" => { label: "Sports", picture: "groups/sports.svg",
-                  hint: "football, padel, climbing, running, gym classes, watching a match" },
-    "workshop" => { label: "Workshop & class", picture: "activities/workshop.svg",
+    "cinema" => { label: "Cinema", tone: "teal",
+                  hint: "films at the cinema, open-air screenings, film festivals" },
+    "theatre" => { label: "Theatre & shows", tone: "plum",
+                   hint: "theatre, musicals, opera, ballet, dance or circus shows" },
+    "comedy" => { label: "Comedy", tone: "amber",
+                  hint: "stand-up comedy, comedy clubs, improv shows" },
+    "music" => { label: "Music & concerts", tone: "violet",
+                 hint: "concerts, live music, festivals, DJ sets" },
+    "karaoke" => { label: "Karaoke", tone: "plum",
+                   hint: "karaoke bars, private karaoke rooms" },
+    "games" => { label: "Games", tone: "violet",
+                 hint: "board games, card games, trivia or quiz nights, bowling, mini golf" },
+    "escape_room" => { label: "Escape room", tone: "mint",
+                       hint: "escape rooms, puzzle rooms, murder mystery games" },
+    "video_games" => { label: "Video games & arcade", tone: "blue",
+                       hint: "arcades, video game bars, VR experiences, gaming nights" },
+    "watch_party" => { label: "Watch party", tone: "teal",
+                       hint: "watching a match, a film or a series finale together, at home or in a bar" },
+    "sports" => { label: "Sports", tone: "amber",
+                  hint: "football, padel, climbing, running, gym classes, karting" },
+    "wellness" => { label: "Wellness & spa", tone: "mint",
+                    hint: "spas, saunas, yoga, massages, hot springs" },
+    "workshop" => { label: "Workshop & class", tone: "teal",
                     hint: "cooking classes, pottery, painting, crafts, any hands-on class" },
-    "city" => { label: "City & sightseeing", picture: "groups/city.svg",
-                hint: "city walks, sightseeing, guided tours, shopping, viewpoints" },
-    "party" => { label: "Party", picture: "groups/birthday.svg",
+    "city" => { label: "City & sightseeing", tone: "blue",
+                hint: "city walks, sightseeing, guided tours, viewpoints, shopping" },
+    "party" => { label: "Party", tone: "plum",
                  hint: "birthdays, house parties, nightclubs, dancing" },
-    "camping" => { label: "Camping", picture: "groups/campfire.svg",
+    "camping" => { label: "Camping", tone: "mint",
                    hint: "camping, campfires, overnight trips in nature" },
-    "winter" => { label: "Snow & winter", picture: "groups/winter.svg",
+    "winter" => { label: "Snow & winter", tone: "blue",
                   hint: "skiing, snowboarding, ice skating, snow trips" },
-    "trip" => { label: "Day trip", picture: "groups/travel.svg",
-                hint: "day trips or weekends to another town, road trips" },
-    "other" => { label: "Other", picture: "groups/friends.svg",
+    "trip" => { label: "Day trip", tone: "amber",
+                hint: "day trips or weekends to another town, road trips, theme parks" },
+    "other" => { label: "Other", tone: "violet",
                  hint: "anything that fits none of the above" }
   }.freeze
 
@@ -109,11 +127,13 @@ class Activity < ApplicationRecord
                          partial: "activities/activity_column",
                          locals: { activity: self }
     broadcast_activities_card
+    refresh_suggestion_cards
   end
 
   def broadcast_removal
     broadcast_remove_to event, target: "column_activity_#{id}"   # card on the event page
     broadcast_activities_card                                    # side panel in the chat
+    refresh_suggestion_cards
   end
 
   # Re-renders the whole "Activities" card in the chat's side panel (list + count)
@@ -140,6 +160,20 @@ class Activity < ApplicationRecord
       errors.add(:base, "The plan is final, so new ideas are closed")
     elsif suggested_by && Activity.where(suggested_by: suggested_by).count >= GUEST_SUGGESTION_LIMIT
       errors.add(:base, "You can suggest up to #{GUEST_SUGGESTION_LIMIT} ideas")
+    end
+  end
+
+  # Re-renders every chat message that shows a card for this idea
+  def refresh_suggestion_cards
+    chat = event.ai_chat
+    return unless chat
+
+    chat.ai_messages.where(role: "assistant").find_each do |message|
+      next unless message.suggestions.any? { |s| s["title"].to_s.casecmp?(title) }
+
+      message.broadcast_replace_to chat,
+                                   partial: "ai_messages/ai_message",
+                                   locals: { ai_message: message }
     end
   end
 end

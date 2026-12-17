@@ -225,7 +225,7 @@ class Event < ApplicationRecord
 
     return unless selected_activity.nil? || selected_activity.event_id != id
 
-    errors.add(:selected_activity_id, "must belong to this event")
+    errors.add(:selected_activity_id, "must belong to this quest")
   end
 
   def scheduled_date_within_range

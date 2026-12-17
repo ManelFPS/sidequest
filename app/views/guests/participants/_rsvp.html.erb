@@ -19,7 +19,7 @@
         <%= button_to label, rsvp_guests_event_participant_path(event),
                       method: :patch,
                       params: { rsvp: value },
-                      class: "btn #{participant.rsvp == value ? 'btn-primary' : 'btn-outline-secondary'}",
+                      class: "btn #{participant.rsvp == value ? 'btn-primary' : 'btn-outline-primary'}",
                       aria: { pressed: participant.rsvp == value } %>
       <% end %>
     </div>

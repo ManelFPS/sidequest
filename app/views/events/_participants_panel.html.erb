@@ -1,35 +1,55 @@
 <%# Organizer: participants overview on the event dashboard (open events only).
-    The list and form partials belong to the participants feature. %>
+    The card folds (fold_controller.js): the summary line and "Still waiting for" always show;
+    the list, "Copy guests from…" and the add form fold away. Open while there are no guests
+    yet. The list and form partials belong to the participants feature. %>
 <% active_participants = event.participants.active %>
 <%# The organizer takes part too: their own dates, preferences and votes. %>
 <% joined = event.participants.exists?(user: current_user) %>
+<% submitted_count = active_participants.submitted.count %>
+<% total_count = active_participants.count %>
+<% guests = active_participants.any? { |participant| participant.user_id != event.group.user_id } %>
+<% open = total_count.zero? %>
 
-<section class="card">
+<section class="card dashboard-anchor" id="participants" data-fold-open="<%= open %>"
+         data-controller="fold" data-fold-key-value="participants-<%= event.id %>"
+         data-action="click->fold#click">
   <div class="card-body p-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-      <div>
-        <h5 class="card-title mb-1">Participants</h5>
-        <% submitted_count = active_participants.submitted.count %>
-        <% total_count = active_participants.count %>
-        <p class="small text-body-secondary mb-0">
-          <%= submitted_count %> of <%= total_count %> responded
-        </p>
+    <div data-fold-target="header">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <h5 class="card-title mb-0">Guests</h5>
+
+        <div class="d-flex align-items-start gap-2">
+          <%# Short on purpose (it shares the header with the title and the arrow, also on phones);
+              the tooltip says what it does. %>
+          <%= button_to joined ? "My answers" : "Join in",
+                        join_event_participants_path(event),
+                        class: "btn btn-sm btn-outline-primary text-nowrap",
+                        title: joined ? "Your dates, preferences and votes" : "Add your own dates and preferences, and vote too" %>
+          <%= fold_arrow label: "guests", open: open, controls: "participants-body" %>
+        </div>
+      </div>
+
+      <%# One line: answers so far, the bar, and "everyone's done" when nobody is left. %>
+      <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 small mt-2">
+        <span class="text-body-secondary text-nowrap"><%= submitted_count %> of <%= total_count %> responded</span>
         <% if total_count.positive? %>
-          <div class="progress mt-2" style="height: .4rem; min-width: 10rem;" role="progressbar" aria-label="Responses"
-               aria-valuenow="<%= submitted_count %>" aria-valuemin="0" aria-valuemax="<%= total_count %>">
+          <div class="progress flex-grow-1" style="height: .4rem; min-width: 6rem; max-width: 14rem;" role="progressbar"
+               aria-label="Responses" aria-valuenow="<%= submitted_count %>" aria-valuemin="0" aria-valuemax="<%= total_count %>">
             <div class="progress-bar" style="width: <%= (100 * submitted_count / total_count) %>%"></div>
           </div>
         <% end %>
+        <% if guests && event.waiting_on.empty? %>
+          <span class="text-success">Everyone has answered and voted ✓</span>
+        <% end %>
       </div>
-
-      <%= button_to joined ? "My response & votes" : "Join in: add my dates & vote",
-                    join_event_participants_path(event),
-                    class: "btn btn-sm btn-outline-secondary" %>
     </div>
 
     <%= render "events/waiting_for", event: event %>
-    <%= render "participants/list", event: event %>
-    <%= render "participants/new", event: event %>
-    <%= render "participants/copy_from", event: event %>
+
+    <div id="participants-body" class="mt-4" data-fold-target="body" <%= "hidden" unless open %>>
+      <%= render "participants/list", event: event %>
+      <%= render "participants/copy_from", event: event %>
+      <%= render "participants/new", event: event %>
+    </div>
   </div>
 </section>

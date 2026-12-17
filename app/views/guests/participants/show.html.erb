@@ -1,7 +1,9 @@
-<div class="container py-5" style="max-width: 650px;">
+<% content_for :meta_title, @event.name %>
+<div class="container py-4" style="max-width: 650px;">
   <%# The organizer filling in their own response gets a way back to the dashboard. %>
   <% if user_signed_in? && @participant.user_id == current_user.id %>
-    <%= link_to "← Back to event dashboard", event_path(@event), class: "btn btn-sm btn-outline-secondary mb-3" %>
+    <%= link_to "← Back to the quest dashboard", event_path(@event),
+                class: "d-inline-block link-secondary text-decoration-none small mb-3" %>
   <% end %>
 
   <% if @event.final_plan? %>
@@ -13,32 +15,41 @@
     <%= render "events/attendance", event: @event %>
   <% end %>
 
-  <div class="card shadow-sm">
-    <div class="card-body p-4">
-      <h3 class="mb-3">Your response</h3>
-      <p><strong>Event:</strong> <%= @event.name %></p>
-      <p><strong>Budget:</strong> <%= @participant.budget.present? ? money(@participant.budget, @event) : "Not set" %></p>
-      <p><strong>Preferred Location:</strong> <%= @participant.preferred_location.presence || "Not set" %></p>
-      <p><strong>Preferences:</strong> <%= @participant.preferences.presence || "None" %></p>
+  <%# Open event: what's left to do first (polls), then their answers, then ideas.
+      Once the plan is final these no longer matter, so they're hidden. %>
+  <% unless @event.final_plan? %>
+    <h1 class="mb-1"><%= @event.name %></h1>
+    <p class="text-body-secondary mb-4">
+      Hi <strong><%= @participant.name %></strong>! Vote, check your answers, or suggest an idea.
+    </p>
 
-      <h5 class="mt-4">Your Available Dates</h5>
-      <% if @participant.availabilities.any? %>
-        <ul>
-          <% @participant.availabilities.each do |availability| %>
-            <li><%= l(availability.available_on, format: :long) %></li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="text-muted">No dates selected yet.</p>
-      <% end %>
+    <%= render "guests/poll_responses/list", event: @event, participant: @participant %>
 
-      <% unless @event.final_plan? %>
-        <%= link_to "Edit My Response", edit_guests_event_participant_path(@event), class: "btn btn-outline-primary mt-3" %>
-      <% end %>
-    </div>
-  </div>
+    <section class="card">
+      <div class="card-body p-4">
+        <h5 class="card-title mb-3">Your response</h5>
 
-  <%= render "guests/activities/suggest", event: @event, participant: @participant unless @event.final_plan? %>
+        <dl class="row small mb-0">
+          <dt class="col-5 col-sm-4 fw-normal text-body-secondary">Available dates</dt>
+          <dd class="col-7 col-sm-8">
+            <%= @participant.availabilities.map { |a| a.available_on.strftime("%a %-d %b") }.join(", ").presence || "None yet" %>
+          </dd>
 
-  <%= render "guests/poll_responses/list", event: @event, participant: @participant %>
+          <dt class="col-5 col-sm-4 fw-normal text-body-secondary">Budget</dt>
+          <dd class="col-7 col-sm-8"><%= @participant.budget.present? ? money(@participant.budget, @event) : "Not set" %></dd>
+
+          <dt class="col-5 col-sm-4 fw-normal text-body-secondary">Preferred location</dt>
+          <dd class="col-7 col-sm-8"><%= @participant.preferred_location.presence || "Not set" %></dd>
+
+          <dt class="col-5 col-sm-4 fw-normal text-body-secondary">Preferences</dt>
+          <dd class="col-7 col-sm-8 mb-0"><%= @participant.preferences.presence || "None" %></dd>
+        </dl>
+
+        <%= link_to "Edit my response", edit_guests_event_participant_path(@event),
+                    class: "btn btn-sm btn-outline-primary mt-3" %>
+      </div>
+    </section>
+
+    <%= render "guests/activities/suggest", event: @event, participant: @participant %>
+  <% end %>
 </div>

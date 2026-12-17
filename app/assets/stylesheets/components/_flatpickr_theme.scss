@@ -18,7 +18,7 @@
 
 .flatpickr-months .flatpickr-prev-month:hover svg,
 .flatpickr-months .flatpickr-next-month:hover svg {
-  fill: $sq-lime;
+  fill: $sq-accent;
 }
 
 span.flatpickr-weekday {
@@ -42,8 +42,8 @@ span.flatpickr-weekday {
 .flatpickr-day.selected,
 .flatpickr-day.selected:hover,
 .flatpickr-day.selected:focus {
-  background: $sq-lime;
-  border-color: $sq-lime;
+  background: $sq-accent;
+  border-color: $sq-accent;
   color: $sq-base;
   font-weight: 600;
 }

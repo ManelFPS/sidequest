@@ -3,13 +3,13 @@
   <%= f.input :name,
               label: "Group name",
               placeholder: "e.g. Climbing crew",
-              hint: "Only you see it. Friends are invited per event." %>
+              hint: "Only you see it. Friends are invited per quest." %>
 
   <fieldset class="mb-4" data-controller="picture-picker">
     <legend class="form-label fs-6">Picture</legend>
 
-    <%= group_image_tag(@group, class: "group-picture group-picture--banner mb-3",
-                                data: { picture_picker_target: "preview" }) %>
+    <%# The preview: picture_picker_controller.js swaps in the chosen band or the photo. %>
+    <div class="mb-3" data-picture-picker-target="preview"><%= group_picture @group, size: :banner %></div>
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
       <div>
@@ -34,10 +34,11 @@
           <%# None is checked while the group has its own photo. %>
           <%= f.radio_button :picture, picture, class: "btn-check",
                              checked: !@group.show_photo? && @group.picture == picture,
-                             data: { picture_picker_target: "picture", action: "picture-picker#choosePicture",
-                                     url: image_path("groups/#{picture}.svg") } %>
+                             data: { picture_picker_target: "picture", action: "picture-picker#choosePicture" } %>
           <label for="group_picture_<%= picture %>" class="group-picture-option">
-            <%= image_tag "groups/#{picture}.svg", alt: "", class: "group-picture" %>
+            <%= group_band picture, size: :option %>
+            <%# What the preview shows when this one is picked. %>
+            <template data-picture-picker-band><%= group_band picture, size: :banner %></template>
             <span class="group-picture-option__name"><%= picture.capitalize %></span>
           </label>
         </div>

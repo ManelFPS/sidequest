@@ -1,5 +1,8 @@
-// Inter, the font used in the Figma prototype.
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+// Inter for body text (the Figma prototype's font); Outfit for headings (chosen 17 Dec
+// over Guton, whose free version is personal-use only); Pixelify Sans for the pixel-art
+// sidebar. All are free (SIL Open Font Licence).
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Pixelify+Sans:wght@400;500;600&display=swap');
 
 $body-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-$headers-font: $body-font;
+$headers-font: "Outfit", $body-font;
+$pixel-font: "Pixelify Sans", $body-font;

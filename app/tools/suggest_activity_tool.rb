@@ -12,11 +12,13 @@ class SuggestActivityTool < RubyLLM::Tool
   parameter :location,    description: "Where the activity takes place (venue and/or city)"
   parameter :price,       type: :number, description: "Estimated price per person, in the event's currency"
   parameter :reasoning,   description: "Why this activity fits the group's preferences, budgets and availabilities"
-  parameter :category,    description: "Kind of activity (picks its picture): exactly one key from this list, " \
+  parameter :category,    description: "Kind of activity (picks its icon): exactly one key from this list, " \
                                        "the one that best matches what the group will actually do:\n" \
                                        "#{Activity.category_guide}"
 
   attr_reader :suggestions
+
+  MAX_CALLS = 8 # after this many tool calls, stop and show what we have
 
   # new_only: true → the user asked for MORE/NEW ideas, so repeats are refused
   def initialize(event, already_suggested: [], new_only: false)
@@ -24,9 +26,15 @@ class SuggestActivityTool < RubyLLM::Tool
     @already_suggested = already_suggested.map { |t| t.to_s.downcase }
     @new_only = new_only
     @suggestions = []
+    @calls = 0
   end
 
   def execute(title:, description:, location:, price:, reasoning:, category: nil)
+    @calls += 1
+    if @calls > MAX_CALLS
+      return halt(@suggestions.any? ? "Here are some new ideas:" : "I'm running out of new ideas for now – try asking for a different kind of activity.")
+    end
+
     key = title.downcase
 
     # No duplicate cards within one answer

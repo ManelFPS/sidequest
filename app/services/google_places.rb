@@ -6,7 +6,7 @@ require "net/http"
 #   (1,000 free a month, then about $7 per 1,000; capped per day in Google Cloud)
 # Google's rules: we store only the place ID; photo names expire and may not be cached,
 # so every photo is looked up fresh, and each one is shown with its author's credit.
-# Anything that goes wrong returns nil, so pages fall back to the category drawing.
+# Anything that goes wrong returns nil, so pages fall back to the category icon.
 class GooglePlaces
   BASE = "https://places.googleapis.com/v1".freeze
   TIMEOUT = 3 # seconds

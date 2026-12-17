@@ -1,6 +1,6 @@
-<%# One event on the group page. Open events show the planning progress, finalized
-    ones the plan. Locals: event (participants, polls, selected_activity preloaded),
-    show_group (optional: My groups' "Upcoming events" lists events of every group). %>
+<%# One event on the group page, with its icon tile (PagesHelper#quest_icon_tile, like Home's
+    cards). Open events show the planning progress, finalized ones the plan. Locals: event (participants, polls, selected_activity preloaded),
+    show_group (optional: Home's "Upcoming events" lists events of every group). %>
 <% title = if local_assigns[:show_group]
              "#{event.group.name} - #{event.selected_activity&.title || event.name}"
            else
@@ -14,14 +14,15 @@
      else
        participants = event.participants.reject(&:access_revoked?)
        ["Possible dates: #{event.earliest_date.strftime("%-d %b")} – #{event.latest_date.strftime("%-d %b")}",
-        pluralize(participants.size, "participant"),
+        pluralize(participants.size, "guest"),
         "#{participants.count(&:submitted?)} responded",
         (pluralize(event.polls.size, "poll") if event.polls.any?)]
      end %>
 
 <%# The whole row links to the event: stretched-link spreads the name's link over the row. %>
-<div class="bg-body-tertiary border rounded-3 px-3 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
-  <div class="min-w-0">
+<div class="bg-body-tertiary border rounded-3 px-3 py-3 d-flex justify-content-between align-items-center gap-3 position-relative">
+  <%= quest_icon_tile(event, size: :sm) %>
+  <div class="min-w-0 flex-grow-1">
     <%= link_to title, event_path(event), class: "fw-semibold link-light text-decoration-none stretched-link" %>
     <div class="small text-body-secondary"><%= details.compact.join(" · ") %></div>
   </div>

@@ -1,7 +1,14 @@
 class Group < ApplicationRecord
-  # Ready-made pictures to pick from: app/assets/images/groups/<name>.svg
-  PICTURES = %w[friends campfire beach mountains city dinner games sports
-                music travel study birthday family work winter].freeze
+  # Ready-made pictures to pick from (GroupsHelper#group_band, decided 17 Dec): a band in one of
+  # the icon-tile tones with the icon of shared/icons/groups/_<name> as a faint pattern. Group
+  # icons differ from the activity category icons (except city), so a group doesn't look like a quest.
+  PICTURE_TONES = {
+    "friends" => "violet", "campfire" => "amber", "beach" => "blue", "mountains" => "mint",
+    "city" => "plum", "dinner" => "amber", "games" => "violet", "sports" => "mint",
+    "music" => "plum", "travel" => "teal", "study" => "blue", "birthday" => "plum",
+    "family" => "teal", "work" => "teal", "winter" => "blue"
+  }.freeze
+  PICTURES = PICTURE_TONES.keys.freeze
 
   belongs_to :user
 
