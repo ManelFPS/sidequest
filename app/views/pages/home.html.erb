@@ -6,7 +6,10 @@
 <div class="container py-4">
   <%# Nicole's banner (the picture has only the logo and the scene; the text is ours, on the
       sky on its left). It covers the box from the right, so the friends and tent stay in view. %>
-  <section class="home-banner mb-5">
+  <section class="home-banner mb-5"
+          data-controller="theme-banner"
+          data-theme-banner-dark-value="<%= asset_path('sidequest_banner.webp') %>"
+          data-theme-banner-light-value="<%= asset_path('sidequest_banner_light.png')%>">
     <div class="home-banner__text">
       <h1 class="home-banner__title mb-1">
         <%= home_greeting %>, <span class="text-primary"><%= current_user.name.presence || current_user.email.split("@").first %></span>
