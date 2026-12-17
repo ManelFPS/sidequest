@@ -13,8 +13,9 @@
 
   display: grid;
   grid-template-columns: 1fr 300px;
+  grid-template-rows: minmax(0, 1fr);   // ← new: the row may not grow taller than the page
   gap: 24px;
-  flex: 1;       // fills .sidekick-page below the back link
+  flex: 1;
   min-height: 0;
   color: var(--sk-text);
   font-size: 14px;
@@ -26,10 +27,12 @@
   flex-direction: column;
   gap: .5rem;
   height: calc(100vh - 4rem); // .app-content has 2rem padding top + bottom
+  height: calc(100dvh - 4rem);
 
   // Phones: 1rem padding top + bottom and the 3.5rem top bar (_sidebar.scss).
   @include media-breakpoint-down(lg) {
     height: calc(100vh - 5.5rem);
+    height: calc(100dvh - 5.5rem);
   }
 }
 
@@ -38,6 +41,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  height: 100%;
   background: var(--sk-surface);
   border: 1px solid var(--sk-border);
   border-radius: 16px;
@@ -49,7 +53,9 @@
   align-items: center;
   gap: 12px;
   padding: 18px 24px;
+  flex-shrink: 0;
 }
+
 .sidekick__logo,
 .chat-message__avatar {
   display: grid;
@@ -71,7 +77,29 @@
   border-radius: 50%;
   background: var(--sk-accent);
 }
+/* "Clear chat" button – pushed to the right side of the header */
+.sidekick__header form {
+  margin: 0 0 0 auto;
+}
+.sidekick__clear {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--sk-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sk-muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
 
+  &:hover {
+    color: #ef4444;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+  }
+}
 /* ---------- Messages area ---------- */
 .sidekick__body {
   flex: 1;
@@ -260,6 +288,7 @@
 /* ---------- Input ---------- */
 .sidekick__footer {
   padding: 12px 24px 14px;
+  flex-shrink: 0;
 }
 .sidekick__quick {
   display: flex;
@@ -430,6 +459,7 @@
 }
 /* ---------- Side panel ---------- */
 .sidekick__sidebar {
+  min-height: 0;
   overflow-y: auto;
 }
 .sidekick__sidebar-title {
@@ -507,11 +537,6 @@
   font-weight: 700;
 }
 /* ---------- Activities list in the side panel ---------- */
-.sidekick__activities li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .sidekick__activity-title {
   flex: 1;
   min-width: 0;            // long titles wrap instead of pushing the icon out
@@ -568,10 +593,6 @@
   flex-shrink: 0;
   text-align: right;
 }
-.sidekick__activities li > span:first-child {
-  min-width: 0;
-}
-
 /* ---------- Animations ---------- */
 @keyframes sk-bounce {
   0%, 60%, 100% { transform: translateY(0); opacity: .4; }

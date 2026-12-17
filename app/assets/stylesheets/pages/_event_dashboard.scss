@@ -57,12 +57,12 @@
 
 .planning-step-card__detail {
   font-size: .85rem;
-  color: car(--bs-secondary-color);
+  color: var(--bs-secondary-color);
 }
 
 .planning-step-card.is-active {
   background: rgba($sq-violet, .12);
-  border: 2px solid #b7d936;
+  border: 2px solid $sq-accent;
 }
 
 .planning-step-card:hover {
