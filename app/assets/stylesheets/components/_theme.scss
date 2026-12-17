@@ -160,11 +160,11 @@ body {
 
   // Sidebar
   .sidebar-link {
-    &:hover { --fill: #{rgba($sq-light-text, .06)}; }
+    &:hover { background: rgba($sq-light-text, .05); }
 
     // The filled pill in the deeper day mint, like the buttons and the logo.
     &.active {
-      --fill: #{$sq-light-accent};
+      background: $sq-light-accent;
       color: $sq-light-text;
     }
   }

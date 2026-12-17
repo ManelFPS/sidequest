@@ -22,7 +22,7 @@ module ApplicationHelper
     active = current_page?(path)
     link_to path, class: ["sidebar-link", ("active" if active)].compact.join(" "),
                   'aria-current': (active ? "page" : nil) do
-      safe_join([pixel_art(icon), tag.span(label), (pixel_art("flag", css_class: "sidebar-link-flag") if active)])
+      safe_join([render("shared/icons/#{icon}"), tag.span(label)])
     end
   end
 

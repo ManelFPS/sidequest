@@ -41,7 +41,7 @@
   display: flex;
   flex-direction: column;
   padding: 1.5rem 1rem 0;
-  font-family: $pixel-font;
+  font-family: $pixel-font; // the menu itself keeps the body font (below)
   overflow: hidden auto;
   background: var(--bs-tertiary-bg) !important;
 
@@ -65,59 +65,57 @@
   margin-top: .25rem;
 }
 
+// The menu: the app's normal look, above the pixel-art landscape.
+.sidebar .nav { font-family: $body-font; }
+
 // "This event": a line above, a small label and the event's name.
 // The line sits midway: above it, the "My groups" link's padding (.55rem) and the
 // nav gap (.25rem) add to the margin; below it, the label's line spacing adds a little.
 .sidebar-section {
   margin: .5rem .5rem .5rem;
   padding-top: 1.15rem;
-  // The quest trail: a row of 3px dots.
-  background: repeating-linear-gradient(90deg, var(--bs-secondary-color) 0 3px, transparent 3px 9px) top / 100% 3px no-repeat;
+  border-top: 1px solid var(--bs-border-color);
 }
 
 .sidebar-section-label {
-  font-size: .9rem;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
   color: var(--bs-secondary-color);
 }
 
 .sidebar-section-title {
   margin-top: .2rem;
-  font-size: 1.05rem;
+  font-size: .95rem;
   font-weight: 600;
   color: var(--bs-emphasis-color);
 }
 
-// Game-menu links: light text, the active one filled mint with navy text and a planted flag.
-// The shadows extend the fill 3px on each side but not at the corners, which notches them.
+// Links as in the Home mockup: light text, the active one a filled mint pill with navy text.
 .sidebar-link {
   display: flex;
   align-items: center;
   gap: .7rem;
-  margin: 3px;
-  padding: .4rem .6rem;
-  --fill: transparent;
-  background: var(--fill);
-  box-shadow: 0 -3px var(--fill), 0 3px var(--fill), -3px 0 var(--fill), 3px 0 var(--fill);
-  font-size: 1.05rem;
+  padding: .65rem .8rem;
+  border-radius: .75rem;
+  font-size: .95rem;
   font-weight: 500;
   color: var(--bs-body-color);
   text-decoration: none;
-
-  &:focus-visible { outline: 3px solid var(--bs-link-color); outline-offset: 5px; }
+  transition: background-color .15s, color .15s;
 
   &:hover {
-    --fill: rgba(255, 255, 255, .07);
+    background: rgba(255, 255, 255, .05);
     color: var(--bs-emphasis-color);
   }
 
   &.active {
-    --fill: #{$sq-accent};
+    background: $sq-accent;
     color: $sq-base;
     font-weight: 600;
   }
 }
-
-.sidebar-link-flag { margin-left: auto; }
 
 .sidebar-user {
   margin-top: auto; // pushes the card to the bottom
