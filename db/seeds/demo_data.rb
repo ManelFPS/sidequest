@@ -25,12 +25,12 @@ class DemoData
   def reset!
     ActiveRecord::Base.transaction do
       @user.groups.destroy_all
-      build_sidequest_crew
       build_roommates
       build_cousins
       build_run_club
       build_meeple_and_mayhem
       build_book_snobs
+      build_sidequest_crew # last: its live quest is the newest, so Home shows this group first
     end
     self
   end
@@ -297,7 +297,8 @@ class DemoData
   def move_into_past!(event, days_ago:)
     shift = (event.scheduled_at.to_date - @today).to_i + days_ago
     event.update_columns(earliest_date: event.earliest_date - shift, latest_date: event.latest_date - shift,
-                         scheduled_at: event.scheduled_at - shift.days, status: :completed)
+                         scheduled_at: event.scheduled_at - shift.days, status: :completed,
+                         created_at: event.created_at - shift.days) # older than the open quests on the group cards
     Availability.where(participant_id: event.participant_ids)
                 .update_all(["available_on = available_on - ?::integer", shift])
     PollOption.where(poll_id: event.poll_ids).where.not(starts_at: nil)

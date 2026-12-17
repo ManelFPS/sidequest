@@ -27,6 +27,7 @@ export default class extends Controller {
 
   connect() {
     this.element.classList.remove("is-live", "is-busy", "is-loose") // a page from Turbo's cache
+    this.inputTarget.readOnly = false // answer() locks it while signing in; Back would show it locked
     this.dotsTarget.replaceChildren()
     this.checkTarget.style.opacity = 0
     ;[this.ballTarget, this.rippleTarget].forEach((circle) => circle.setAttribute("r", 0))

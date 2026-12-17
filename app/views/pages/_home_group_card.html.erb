@@ -10,7 +10,7 @@
     <div class="min-w-0 flex-grow-1">
       <p class="small text-body-secondary mb-0 text-truncate">
         <%= group.events.any? ? pluralize(group.events.size, "quest") : "No quests yet" %>
-        <% if latest_event %>· <%= latest_event.status.humanize %><% end %>
+        <% if latest_event %>· <%= event_status_label(latest_event) %><% end %>
       </p>
     </div>
     <%= link_to "View group →", group_path(group), class: "btn btn-sm btn-outline-primary text-nowrap stretched-link" %>

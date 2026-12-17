@@ -51,6 +51,11 @@ module EventsHelper
   # Status pill for an event: lime once the plan is final, grey while it's open.
   def event_status_badge(event)
     colours = event.final_plan? ? "bg-primary-subtle text-primary" : "border text-body-secondary"
-    tag.span(event.status.humanize, class: "badge rounded-pill fw-medium #{colours}")
+    tag.span(event_status_label(event), class: "badge rounded-pill fw-medium #{colours}")
+  end
+
+  # The status as users read it: "collecting" is our internal name for an open quest.
+  def event_status_label(event)
+    event.collecting? ? "Planning" : event.status.humanize
   end
 end

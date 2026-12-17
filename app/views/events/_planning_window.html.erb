@@ -10,7 +10,7 @@
   <div class="card-body p-4">
     <h5 class="card-title">Planning window</h5>
     <p class="fw-medium mb-3">
-      <%= event.earliest_date.strftime("%d %B") %> – <%= event.latest_date.strftime("%d %B %Y") %>
+      <%= event.earliest_date.strftime("%-d %B") %> – <%= event.latest_date.strftime("%-d %B %Y") %>
     </p>
 
     <% if best_days.any? %>
@@ -20,11 +20,11 @@
         <% percent = count * 100 / participant_count %>
         <div class="mb-2">
           <div class="d-flex justify-content-between small mb-1">
-            <span class="fw-medium"><%= date.strftime("%a %d %b") %></span>
+            <span class="fw-medium"><%= date.strftime("%a %-d %b") %></span>
             <span class="text-body-secondary"><%= count %> of <%= participant_count %> free</span>
           </div>
           <div class="progress" style="height: 6px;" role="progressbar"
-               aria-label="<%= date.strftime("%a %d %b") %>" aria-valuenow="<%= percent %>"
+               aria-label="<%= date.strftime("%a %-d %b") %>" aria-valuenow="<%= percent %>"
                aria-valuemin="0" aria-valuemax="100">
             <div class="progress-bar bg-success" style="width: <%= percent %>%"></div>
           </div>

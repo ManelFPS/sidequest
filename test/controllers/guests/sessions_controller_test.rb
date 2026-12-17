@@ -11,6 +11,7 @@ class Guests::SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "Sam", response.body
+    assert_select "h1", "You're invited to Weekend trip" # no "!": quest names often end with one
   end
 
   test "guest pages have a header with the logo; the landing page keeps its own" do

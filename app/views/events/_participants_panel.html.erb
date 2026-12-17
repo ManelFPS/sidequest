@@ -5,8 +5,11 @@
 <% active_participants = event.participants.active %>
 <%# The organizer takes part too: their own dates, preferences and votes. %>
 <% joined = event.participants.exists?(user: current_user) %>
-<% submitted_count = active_participants.submitted.count %>
-<% total_count = active_participants.count %>
+<%# Counts guests only (not the organizer's own participant), like the step strip and
+    "Still waiting for" (EventsHelper#planning_steps, Event#waiting_on). %>
+<% counted = active_participants.where.not(user_id: event.group.user_id).or(active_participants.where(user_id: nil)) %>
+<% submitted_count = counted.submitted.count %>
+<% total_count = counted.count %>
 <% guests = active_participants.any? { |participant| participant.user_id != event.group.user_id } %>
 <% open = total_count.zero? %>
 

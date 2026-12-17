@@ -37,6 +37,18 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_select ".quest-card", text: /Tue, 12 Jan · 19:00/
   end
 
+  test "groups are shown most recently active first" do
+    older = Group.create!(user: @event.organizer, name: "Aardvarks", created_at: 1.month.ago)
+    older.events.create!(name: "Old plan", earliest_date: Date.new(2027, 1, 10),
+                         latest_date: Date.new(2027, 1, 20), created_at: 1.month.ago)
+    Group.create!(user: @event.organizer, name: "Brand new", created_at: 1.day.ago) # no quests yet
+
+    get root_path
+
+    names = css_select(".group-band--card .group-band__name").map { |name| name.text.strip }
+    assert_equal ["Friends", "Brand new", "Aardvarks"], names
+  end
+
   test "without groups, Create a SideQuest starts with a new group" do
     @event.group.destroy!
 

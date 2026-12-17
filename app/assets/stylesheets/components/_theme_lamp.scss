@@ -105,6 +105,10 @@
   z-index: $zindex-sticky;
 }
 
+// Guest pages' header: the default height, a narrower beam so it stays inside a phone screen
+// (the header's padding is 12px; a wider beam made the page scroll sideways).
+.theme-toggle--guest { --beam: .85; }
+
 // In the sidebar it stands above the landscape, centred.
 .theme-toggle--sidebar {
   --lamp: 128px;

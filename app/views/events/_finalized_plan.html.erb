@@ -26,7 +26,7 @@
 
       <dl class="quest-ticket__facts mb-0">
         <% [
-             ["When", event.scheduled_at.strftime("%A, %d %B %Y")],
+             ["When", event.scheduled_at.strftime("%A, %-d %B %Y")],
              ["Time", event.scheduled_at.strftime("%H:%M")],
              ["Where", activity.location.presence || "To be confirmed"],
              ["Price", activity_price(activity)]
