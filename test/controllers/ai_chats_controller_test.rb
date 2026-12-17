@@ -43,4 +43,17 @@ class AiChatsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "outdoors", @event.activities.last.category
     assert message.reload.suggestions.first["added"]
   end
+
+  test "each idea in the side panel has a bin that deletes it, wired to its animation" do
+    AiChat.create!(event: @event)
+    bowling = @event.activities.create!(title: "Bowling")
+
+    get event_ai_chat_path(@event)
+
+    assert_select "aside[data-controller=idea-bin][data-action*='turbo:before-stream-render@document->idea-bin#hold']" do
+      assert_select "#sidekick_activities form[action='#{event_activity_path(@event, bowling)}']" do
+        assert_select "button.sidekick__delete[aria-label='Remove Bowling'] .bin-lid"
+      end
+    end
+  end
 end

@@ -1,0 +1,131 @@
+// The lavender bin that deletes an idea in the SideKick side panel (ai_chats/_activities_card).
+// Hover: the lid lifts and a few pixels pop out. Deleting: controllers/idea_bin_controller.js
+// adds .is-tossing (lid open, text turned into pixels), then .is-binned (lid shut, gulp).
+
+.sidekick__activities {
+  --bin: #b8adff;
+  --bin-ink: #{$sq-base};       // the icon on a filled bin
+  --bin-soft: #{rgba($sq-violet, .14)};
+  --bin-line: #{rgba($sq-violet, .35)};
+  --bin-glow: #{rgba($sq-violet, .5)};
+  --bin-pixel-1: #e4deff;
+  --bin-pixel-2: #b8adff;
+  --bin-pixel-3: #{$sq-violet};
+}
+
+[data-bs-theme="light"] .sidekick__activities {
+  --bin: #6a5ae0;
+  --bin-ink: #fff;
+  --bin-soft: #ece9ff;
+  --bin-line: #cfc7ff;
+  --bin-glow: #{rgba(#6a5ae0, .35)};
+  --bin-pixel-1: #b8adff;
+  --bin-pixel-2: #8f80f5;
+  --bin-pixel-3: #6a5ae0;
+}
+
+.sidekick__delete {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--bin-line);
+  border-radius: 9px;
+  background: var(--bin-soft);
+  color: var(--bin);
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s;
+
+  svg { width: 15px; height: 15px; overflow: visible; }
+
+  .bin-lid {
+    transform-box: fill-box;
+    transform-origin: 0% 100%; // hinged at the left
+    transition: transform .28s cubic-bezier(.3, 1.6, .5, 1);
+  }
+
+  // One pixel, copied with shadows; they pop out of the open bin in steps, like a sprite.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 2px;
+    height: 2px;
+    color: transparent;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--bin);
+    box-shadow: 0 4px 16px var(--bin-glow);
+    transform: translateY(-1px);
+
+    .bin-lid { transform: translateY(-2px) rotate(-24deg); }
+    &::before { animation: bin-pixels .6s steps(6, end); }
+  }
+
+  &:focus-visible { outline: 2px solid var(--bin); outline-offset: 2px; }
+  &:active { transform: scale(.92); }
+}
+
+@keyframes bin-pixels {
+  from {
+    opacity: 1;
+    box-shadow: 0 0 var(--bin-pixel-1), 2px 0 var(--bin-pixel-2), 4px 0 var(--bin-pixel-3), -2px 0 var(--bin-pixel-2);
+  }
+  to {
+    opacity: 0;
+    box-shadow: 2px -14px var(--bin-pixel-1), 9px -10px var(--bin-pixel-2), 14px -5px var(--bin-pixel-3), -5px -11px var(--bin-pixel-2);
+  }
+}
+
+.sidekick__activities .is-tossing {
+  > span { visibility: hidden; }
+
+  .sidekick__delete {
+    border-color: var(--bin);
+    background: var(--bin);
+    color: var(--bin-ink);
+    box-shadow: 0 0 0 4px var(--bin-soft), 0 6px 22px var(--bin-glow);
+    transform: none;
+
+    &::before { display: none; }
+    .bin-lid { transform: translateY(-4px) rotate(-42deg); }
+  }
+}
+
+.sidekick__activities .is-binned .sidekick__delete {
+  animation: bin-gulp .3s ease-out;
+
+  .bin-lid { transform: none; transition-duration: .16s; }
+}
+
+@keyframes bin-gulp {
+  30% { transform: scale(1.16, .8); }
+  65% { transform: scale(.93, 1.12); }
+  100% { transform: none; }
+}
+
+.idea-bin-pixels {
+  position: fixed;
+  z-index: $zindex-sticky;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidekick__delete,
+  .sidekick__delete .bin-lid { transition: none; }
+
+  .sidekick__delete:hover,
+  .sidekick__delete:focus-visible {
+    transform: none;
+
+    &::before { animation: none; }
+  }
+}

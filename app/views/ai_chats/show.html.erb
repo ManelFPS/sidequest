@@ -125,7 +125,8 @@
   </section>
 
   <!-- ============ SIDE PANEL ============ -->
-  <aside class="sidekick__sidebar">
+  <aside class="sidekick__sidebar" data-controller="idea-bin"
+         data-action="turbo:submit-start->idea-bin#start turbo:submit-end->idea-bin#end turbo:before-stream-render@document->idea-bin#hold">
     <h2 class="sidekick__sidebar-title">What SideKick knows</h2>
 
     <div class="sidekick__card">
