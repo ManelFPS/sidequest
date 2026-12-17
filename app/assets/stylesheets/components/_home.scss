@@ -79,14 +79,6 @@
   margin-bottom: .5rem;
 }
 
-// Group cards: the picture as a short band.
-.home-group__picture {
-  display: block;
-  width: 100%;
-  height: 110px;
-  object-fit: cover;
-}
-
 [data-bs-theme="light"] .quest-card__chevron {
   background: $sq-light-accent-soft;
   color: $sq-light-accent-text;

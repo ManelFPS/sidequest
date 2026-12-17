@@ -21,6 +21,7 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_select ".quest-card .icon-tile--violet[title=?]", "Still planning"
     assert_select ".home-inspiration a[href=?]", new_group_event_path(@event.group), text: "Plan a quest →"
     assert_select "h2", "Your groups"
+    assert_select ".group-band--card .group-band__name", "Friends" # Home's group cards: the name on the band
     assert_select "a[href=?]", group_path(@event.group), text: "View group →"
     assert_select ".sidebar a.sidebar-link.active", text: "Home"
   end
