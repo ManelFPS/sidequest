@@ -25,11 +25,10 @@ namespace :demo do
     if password && ENV["DEMO_PASSWORD"].blank?
       puts "New account. Password (save it now, it isn't shown again): #{password}"
     end
-    puts "Live event \"#{demo.live_event.name}\" invite links:"
+    # Each run makes new links: send them to the guests after the last reset.
+    puts "Live quest \"#{demo.live_event.name}\" (#{demo.live_event.group.name}) invite links:"
     demo.live_event.participants.order(:created_at).each do |participant|
-      status = participant.submitted? ? "answered" : "TO ANSWER LIVE"
-      name = participant.user_id ? "#{participant.name} (you)" : participant.name
-      puts "  #{name.ljust(12)} #{status.ljust(15)} #{host}/invite/#{participant.token}"
+      puts "  #{participant.name.ljust(10)} #{host}/invite/#{participant.token}"
     end
   end
 end

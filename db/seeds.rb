@@ -25,5 +25,5 @@ other.groups.find_or_create_by!(name: "Someone else's group") do |group|
 end
 
 puts "Done! Sign in as test@example.com / password."
-puts "Live demo event: #{demo.live_event.name} (still to answer: " \
-     "#{demo.live_event.participants.where(submitted_at: nil).pluck(:name).join(', ')})"
+puts "Live demo quest: #{demo.live_event.name} (#{demo.live_event.group.name}), guests: " \
+     "#{demo.live_event.participants.pluck(:name).join(', ')}"
