@@ -1,19 +1,24 @@
 <%# Organizer: where the planning stands, on the open dashboard (EventsHelper#planning_steps).
     Each step links to its card; the next one has a mint border. Scrolls sideways on phones.
     Locals: event %>
-<nav class="d-flex gap-2 overflow-x-auto pb-1 mb-4" aria-label="Planning steps">
+<nav class="planning-steps" aria-label="Planning steps">
   <% planning_steps(event).each_with_index do |step, index| %>
-    <%= link_to "##{step[:anchor]}",
-                class: "flex-shrink-0 d-flex align-items-center gap-2 text-decoration-none text-body " \
-                       "bg-body-tertiary border rounded-3 px-3 py-2 #{'border-primary' if step[:next]}",
+    <%= link_to "#{step[:anchor]}",
+                class: "planning-step-card #{'is-active' if step[:next]} #{'is-done' if step[:state] == :done}",
                 aria: { current: (step[:next] ? "step" : nil) } do %>
-      <span class="fw-bold <%= step[:state] == :done ? 'text-success' : 'text-body-secondary' %>">
+
+      <span class="planning-step-card__number">
         <%= step[:state] == :done ? "✓" : index + 1 %>
       </span>
-      <span>
-        <span class="d-block small fw-semibold"><%= step[:label] %></span>
-        <span class="d-block small text-body-secondary"><%= step[:detail] %></span>
+
+      <span class="planning-step-card__title">
+        <%= step[:label] %>
       </span>
+
+      <span class="planning-step-card__detail">
+        <%= step[:detail] %>
+      </span>
+
     <% end %>
   <% end %>
 </nav>

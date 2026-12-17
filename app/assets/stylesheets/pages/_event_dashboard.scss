@@ -18,3 +18,70 @@
 .dashboard-anchor {
   scroll-margin-top: 4.5rem;
 }
+
+.planning-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.planning-step-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 155px;
+  padding: 1.25rem;
+  text-decoration: none;
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.planning-step-card__number {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: $sq-violet;
+  margin-bottom: .75rem;
+}
+
+.planning-step-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--bs-body-color);
+  margin-bottom: .4rem;
+}
+
+.planning-step-card__detail {
+  font-size: .85rem;
+  color: car(--bs-secondary-color);
+}
+
+.planning-step-card.is-active {
+  background: rgba($sq-violet, .12);
+  border: 2px solid #b7d936;
+}
+
+.planning-step-card:hover {
+  border-color: $sq-violet;
+}
+
+@media (max-width: 991.98px) {
+  .planning-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .planning-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .planning-step-card {
+    min-height: 135px;
+    padding: 1rem;
+  }
+}
