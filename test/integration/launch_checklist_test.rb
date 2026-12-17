@@ -24,4 +24,13 @@ class LaunchChecklistTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Sam's birthday | SideQuest"
     assert_includes response.body, "<title>Sam&#39;s birthday | SideQuest</title>"
   end
+
+  test "the 404, 422 and 500 pages are ours, not Rails' defaults" do
+    %w[404 422 500].each do |code|
+      page = Rails.root.join("public/#{code}.html").read
+      assert_no_match(/rails-default-error-page|doesn't exist \(404|Rails/, page, "#{code}.html")
+      assert_includes page, "Back to SideQuest"
+    end
+    assert Rails.root.join("public/images/logo-dark.png").exist?
+  end
 end
