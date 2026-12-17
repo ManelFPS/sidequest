@@ -394,8 +394,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#poll-#{old_poll.id}[data-fold-open=false] #poll-#{old_poll.id}-body[hidden]"
     # Header: still planning, so the violet calendar tile.
     assert_select ".icon-tile--md.icon-tile--violet[title=?]", "Still planning"
-    # Make it final: folded, and opening it doesn't scroll the column (SideKick stays in view).
-    assert_select "section#make-it-final[data-controller=fold]:not([data-fold-scroll-value]) #make-it-final-body[hidden]"
+    # Make it final: folded, scrolls to its bottom ("Finalize quest") when opened.
+    assert_select "section#make-it-final[data-controller=fold][data-fold-scroll-value=true] #make-it-final-body[hidden]"
   end
 
   test "with few ideas and no guests yet, the ideas and participants cards start open" do
