@@ -26,6 +26,27 @@ class AiMessagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "user", @ai_chat.ai_messages.last.role
   end
 
+  test "more than 10 questions a minute are refused before they reach OpenAI" do
+    sign_in @organizer
+    ApplicationController::SIDEKICK_LIMITS.clear
+
+    10.times do
+      post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Ideas?" } }, headers: TURBO_STREAM
+    end
+
+    assert_no_enqueued_jobs(only: AiReplyJob) do
+      post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Ideas?" } }, headers: TURBO_STREAM
+    end
+    assert_response :too_many_requests
+    assert_match "Give SideKick a minute", response.body
+
+    travel 61.seconds
+    post event_ai_chat_ai_messages_path(@event), params: { ai_message: { content: "Ideas?" } }, headers: TURBO_STREAM
+    assert_response :success
+  ensure
+    ApplicationController::SIDEKICK_LIMITS.clear
+  end
+
   test "a blank message is rejected with an error" do
     sign_in @organizer
 

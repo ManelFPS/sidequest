@@ -2,6 +2,11 @@ class AiMessagesController < ApplicationController
   before_action :set_event
   before_action :ensure_event_open
   before_action :set_ai_chat
+  # Each question is a paid OpenAI call and anyone can sign up: far above normal use.
+  rate_limit to: 10, within: 1.minute, by: -> { current_user.id }, store: SIDEKICK_LIMITS,
+             with: -> { too_many_questions }
+  rate_limit to: 60, within: 1.hour, by: -> { current_user.id }, store: SIDEKICK_LIMITS,
+             with: -> { too_many_questions }, name: "hourly"
 
   def create
     @ai_message = @ai_chat.ai_messages.new(ai_message_params.merge(role: "user"))
@@ -31,6 +36,16 @@ class AiMessagesController < ApplicationController
   end
 
   private
+
+  def too_many_questions
+    message = "That's a lot of questions at once. Give SideKick a minute, then ask again."
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update("chat_errors", message), status: :too_many_requests
+      end
+      format.html { redirect_to event_ai_chat_path(params[:event_id]), alert: message }
+    end
+  end
 
   # The AI chat is private to the organizer, so only their own events are allowed
   # (not accessible_events, which also includes events they're a participant in).
