@@ -1,3 +1,4 @@
+<% content_for :meta_title, @event.name %>
 <div class="container py-4" style="max-width: 650px;">
   <%# The organizer filling in their own response gets a way back to the dashboard. %>
   <% if user_signed_in? && @participant.user_id == current_user.id %>

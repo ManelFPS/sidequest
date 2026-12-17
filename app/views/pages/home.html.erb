@@ -2,6 +2,7 @@
     mockup (16 Dec): the banner with the greeting, upcoming quests as cards with the
     inspiration card in 4th place, then the groups. Styles: components/_home.scss. %>
 <% if user_signed_in? %>
+<% content_for :meta_title, "Your home" %>
 <div class="container py-4">
   <%# Nicole's banner (the picture has only the logo and the scene; the text is ours, on the
       sky on its left). It covers the box from the right, so the friends and tent stay in view. %>
