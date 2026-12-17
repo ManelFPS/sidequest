@@ -1,4 +1,4 @@
-import { controller } from "@hotwired/stimulus"
+import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
 
@@ -15,7 +15,7 @@ export default class extends Controller {
     })
 
     this.observer.observe(document.documentElement, {
-      attribute: true,
+      attributes: true,
       attributeFilter: ["data-bs-theme"]
     })
   }
