@@ -1,0 +1,23 @@
+<%# One upcoming quest on Home: a coloured band (PagesHelper#quest_card_band) with the status,
+    then name, group, date and participants. The whole card is the link (stretched-link).
+    Locals: event (group, participants and selected_activity preloaded) %>
+<% participants = event.participants.reject(&:access_revoked?) %>
+
+<article class="quest-card card h-100 position-relative overflow-hidden">
+  <div class="position-relative">
+    <%= quest_card_band(event) %>
+    <span class="quest-card__status"><%= event_status_badge(event) %></span>
+  </div>
+
+  <div class="card-body p-3 d-flex flex-column">
+    <h3 class="h6 fw-bold mb-1 text-truncate">
+      <%= link_to event.name, event_path(event), class: "stretched-link link-body-emphasis text-decoration-none" %>
+    </h3>
+    <p class="small text-body-secondary mb-1 text-truncate"><%= event.group.name %> · <%= quest_card_when(event) %></p>
+
+    <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
+      <span class="small text-body-secondary"><%= pluralize(participants.size, "participant") %></span>
+      <span class="quest-card__chevron" aria-hidden="true">›</span>
+    </div>
+  </div>
+</article>
