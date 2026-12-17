@@ -10,7 +10,7 @@
   <%= f.input :name, label: "Name" %>
   <%= f.input :budget, label: "Budget (#{@participant.event.currency_symbol})", input_html: { min: 0, step: 1 } %>
   <%= f.input :preferred_location, label: "Preferred location" %>
-  <%= f.input :preferences, label: "Preferences (dietary, activities…)", input_html: { rows: 3 } %>
+  <%= f.input :preferences, label: "Preferences (dietary, things you enjoy…)", input_html: { rows: 3 } %>
 
   <h5 class="mt-4 mb-1">Available dates</h5>
   <p class="text-body-secondary small mb-2">

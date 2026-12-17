@@ -1,7 +1,7 @@
 <div class="container py-4" style="max-width: 650px;">
   <%# The organizer filling in their own response gets a way back to the dashboard. %>
   <% if user_signed_in? && @participant.user_id == current_user.id %>
-    <%= link_to "← Back to event dashboard", event_path(@event),
+    <%= link_to "← Back to the quest dashboard", event_path(@event),
                 class: "d-inline-block link-secondary text-decoration-none small mb-3" %>
   <% end %>
 

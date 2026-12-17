@@ -26,7 +26,7 @@
 
     <% if left.positive? %>
       <%= simple_form_for Activity.new, url: guests_event_activities_path(event) do |f| %>
-        <%= f.input :title, label: "Activity", placeholder: "e.g. Karaoke, a picnic, an escape room" %>
+        <%= f.input :title, label: "Idea", placeholder: "e.g. Karaoke, a picnic, an escape room" %>
         <div class="row g-2">
           <div class="col-sm-7">
             <%= f.input :location, label: "Where (optional)", required: false, placeholder: "Place or area" %>

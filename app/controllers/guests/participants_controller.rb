@@ -64,7 +64,7 @@ module Guests
       return if @event.completed?
 
       redirect_to guests_event_participant_path(@event),
-                  alert: "You can rate it once the event has happened.", status: :see_other
+                  alert: "You can rate it once the quest has happened.", status: :see_other
     end
 
     def rating_params
