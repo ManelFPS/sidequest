@@ -1,10 +1,11 @@
 <%# "Kind of activity" as a grid of icon tiles instead of a dropdown (a <select> can't show
     icons). Plain radio buttons underneath (Bootstrap's btn-check hides the dot), so it works
     with the keyboard and without JavaScript. Used by the organizer's activity form and the
-    guests' "Suggest an idea" card. Locals: f (the activity form builder), hint (optional) %>
+    guests' "Suggest an idea" card. Locals: f (the activity form builder), hint (optional),
+    legend_class (optional: the activity form shows it as its card's title) %>
 <% chosen = f.object.category.presence || "other" %>
 <fieldset class="mb-3">
-  <legend class="form-label fs-6 mb-1">Kind of activity</legend>
+  <legend class="<%= local_assigns[:legend_class] || "form-label fs-6 mb-1" %>">Kind of activity</legend>
   <% if local_assigns[:hint] %>
     <p class="form-text mt-0 mb-2"><%= hint %></p>
   <% end %>

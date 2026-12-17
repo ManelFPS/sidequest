@@ -364,7 +364,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
       assert_select "[data-fold-target=header]", text: /0 of 1 responded/
       assert_select "#participants-body[hidden] input[name='participant[name]']"
     end
-    # Polls: one arrow for all of them; the newest poll's results open, older ones folded.
+    # Polls: newest on top; one arrow for all of them; the newest poll's results open, older ones folded.
+    assert_select "#polls-list [data-controller=fold]:first-child#poll-#{new_poll.id}"
     assert_select "section#polls[data-controller=fold-group] button.fold-arrow[data-action='fold-group#toggle']"
     assert_select "#poll-#{new_poll.id}[data-fold-open=true] #poll-#{new_poll.id}-body:not([hidden])"
     assert_select "#poll-#{old_poll.id}[data-fold-open=false] #poll-#{old_poll.id}-body[hidden]"

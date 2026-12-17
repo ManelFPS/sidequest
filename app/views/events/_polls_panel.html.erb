@@ -1,9 +1,10 @@
 <%# Organizer: polls and their ranked results (open and finalized events). Each poll folds
     (fold_controller.js): its question and "3 of 5 voted · Leading: …" stay, the bars fold.
     Open quest: the card's arrow opens or closes all polls (fold_group_controller.js); the
-    newest poll starts open. Final plan: the results are history, so the whole card is
+    newest poll (on top) starts open. Final plan: the results are history, so the whole card is
     "Poll results (n)", folded, with every poll open inside. Locals: event %>
-<% polls = event.polls.order(:created_at) %>
+<%# Newest first: a new poll lands on top. %>
+<% polls = event.polls.order(created_at: :desc) %>
 <% final = event.final_plan? %>
 <% fold_id = "poll-results-#{event.id}" %>
 
@@ -53,7 +54,7 @@
           <% leader = results.first if results.first && results.first[:points].positive? %>
           <%# Each poll's bars fold: the newest is open while voting runs; on a final plan the
               whole card is already folded, so they're all open inside it. %>
-          <% open = final || poll == polls.last %>
+          <% open = final || poll == polls.first %>
           <% fold_id = "poll-#{poll.id}" %>
           <div id="<%= fold_id %>" class="bg-body-tertiary border rounded-3 p-3"
                data-controller="fold" data-fold-open="<%= open %>" data-action="click->fold#click">
