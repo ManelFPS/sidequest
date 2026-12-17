@@ -335,6 +335,15 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
                   @event.latest_date.iso8601
   end
 
+  test "the edit page's Delete quest button sends a DELETE, from its own form" do
+    sign_in @organizer
+    get edit_event_path(@event)
+
+    assert_select "form[action=?]:has(input[name=_method][value=delete])", event_path(@event) do
+      assert_select "button", "Delete quest"
+    end
+  end
+
   test "another organizer cannot see the event" do
     sign_in create_organizer(email: "other@example.com")
 

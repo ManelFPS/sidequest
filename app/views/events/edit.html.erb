@@ -10,6 +10,14 @@
       <section class="card mb-4">
         <div class="card-body p-4">
           <%= render "form" %>
+
+          <%# Outside the form on purpose: a button_to is a form of its own, and a form inside
+              another form makes the browser submit the outer one (it saved instead of deleting). %>
+          <hr class="my-4">
+          <%= button_to "Delete quest", event_path(@event),
+                        method: :delete,
+                        class: "btn btn-danger text-white",
+                        form: { data: { turbo_confirm: "Delete this quest and everything in it? This can't be undone." } } %>
         </div>
       </section>
     </div>
