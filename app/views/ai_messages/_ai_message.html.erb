@@ -15,6 +15,7 @@
         <% end %>
         <%# Intro sentence + cards – the rest of the text would just repeat the cards %>
         <div class="chat-suggestions">
+          <% added_titles = ai_message.ai_chat.event.activities.pluck(:title).map(&:downcase) %>
           <% ai_message.suggestions.each_with_index do |suggestion, index| %>
             <div class="chat-suggestion">
               <%# Older cards have no category: the helper shows "other". %>
@@ -41,7 +42,7 @@
                 <% end %>
               </div>
 
-              <% if suggestion["added"] %>
+              <% if added_titles.include?(suggestion["title"].to_s.downcase) %>
                 <span class="chat-suggestion__icon chat-suggestion__icon--added"
                       title="Added to ideas" aria-label="Added to ideas">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"

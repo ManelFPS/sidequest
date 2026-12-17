@@ -18,15 +18,23 @@ class SuggestActivityTool < RubyLLM::Tool
 
   attr_reader :suggestions
 
+  MAX_CALLS = 8 # after this many tool calls, stop and show what we have
+
   # new_only: true → the user asked for MORE/NEW ideas, so repeats are refused
   def initialize(event, already_suggested: [], new_only: false)
     @event = event
     @already_suggested = already_suggested.map { |t| t.to_s.downcase }
     @new_only = new_only
     @suggestions = []
+    @calls = 0
   end
 
   def execute(title:, description:, location:, price:, reasoning:, category: nil)
+    @calls += 1
+    if @calls > MAX_CALLS
+      return halt(@suggestions.any? ? "Here are some new ideas:" : "I'm running out of new ideas for now – try asking for a different kind of activity.")
+    end
+
     key = title.downcase
 
     # No duplicate cards within one answer

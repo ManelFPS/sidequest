@@ -127,11 +127,13 @@ class Activity < ApplicationRecord
                          partial: "activities/activity_column",
                          locals: { activity: self }
     broadcast_activities_card
+    refresh_suggestion_cards
   end
 
   def broadcast_removal
     broadcast_remove_to event, target: "column_activity_#{id}"   # card on the event page
     broadcast_activities_card                                    # side panel in the chat
+    refresh_suggestion_cards
   end
 
   # Re-renders the whole "Activities" card in the chat's side panel (list + count)
@@ -158,6 +160,20 @@ class Activity < ApplicationRecord
       errors.add(:base, "The plan is final, so new ideas are closed")
     elsif suggested_by && Activity.where(suggested_by: suggested_by).count >= GUEST_SUGGESTION_LIMIT
       errors.add(:base, "You can suggest up to #{GUEST_SUGGESTION_LIMIT} ideas")
+    end
+  end
+
+  # Re-renders every chat message that shows a card for this idea
+  def refresh_suggestion_cards
+    chat = event.ai_chat
+    return unless chat
+
+    chat.ai_messages.where(role: "assistant").find_each do |message|
+      next unless message.suggestions.any? { |s| s["title"].to_s.casecmp?(title) }
+
+      message.broadcast_replace_to chat,
+                                   partial: "ai_messages/ai_message",
+                                   locals: { ai_message: message }
     end
   end
 end
