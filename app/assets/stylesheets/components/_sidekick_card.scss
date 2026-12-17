@@ -1,0 +1,162 @@
+// The SideKick card on the event dashboard (events/_sidekick_card).
+// SideKick's touches: a soft mint and violet glow, its mark in a tile like the
+// chat header's, and a mint gradient "Ask SideKick" button that glows and
+// sends its arrow forward on hover.
+
+.sidekick-card {
+  position: relative;
+  overflow: hidden;
+  // Never squashed: in the dashboard column (a flex column with a max height), overflow:
+  // hidden would let it shrink to a sliver when "Make it final" opens.
+  flex-shrink: 0;
+  border-color: rgba($sq-accent, .22);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba($sq-violet, .16), transparent 60%),
+    radial-gradient(90% 70% at 0% 0%, rgba($sq-accent, .10), transparent 60%),
+    var(--bs-card-bg);
+
+  .card-body { position: relative; }
+}
+
+.sidekick-card__header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .9rem;
+}
+
+// The mark sits in the mint icon tile (components/_icon_tile), like the Planning window
+// and Make it final icons. It has more detail than a line icon, so it fills more of it.
+.icon-tile.sidekick-card__logo svg { width: 65%; height: 65%; } // beats .icon-tile svg (50%)
+
+.sidekick-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--bs-body-color);
+}
+
+.sidekick-card__status {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: .1rem 0 0;
+  font-size: .78rem;
+  color: var(--bs-secondary-color);
+}
+
+.sidekick-card__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $sq-accent;
+  box-shadow: 0 0 0 0 rgba($sq-accent, .6);
+  animation: sidekick-card-pulse 2.4s ease-out infinite;
+}
+
+@keyframes sidekick-card-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba($sq-accent, .55); }
+  70%  { box-shadow: 0 0 0 6px rgba($sq-accent, 0); }
+  100% { box-shadow: 0 0 0 0 rgba($sq-accent, 0); }
+}
+
+// The button. button_to wraps it in a form: that form needs the full width too.
+.sidekick-card form { width: 100%; }
+
+.btn-ask-sidekick {
+  --ask-from: #{$sq-accent};
+  --ask-to: #{$sq-teal};
+  --ask-glow: #{rgba($sq-accent, .35)};
+
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  // Shape (padding, border, radius) stays Bootstrap's .btn, like "Finalize quest".
+  border-color: transparent;
+  font-weight: 700;
+  color: $sq-base;
+  background: linear-gradient(135deg, var(--ask-from), var(--ask-to));
+  box-shadow: 0 6px 18px -8px var(--ask-glow);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+
+  svg { flex-shrink: 0; }
+
+  // A light sweep across the button on hover.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(#fff, .35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $sq-base;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -8px var(--ask-glow);
+    filter: brightness(1.05);
+
+    &::after {
+      transform: translateX(120%);
+      transition: transform .7s ease;
+    }
+
+    .btn-ask-sidekick__arrow { transform: translateX(3px); }
+  }
+
+  &:active {
+    color: $sq-base;
+    transform: translateY(0);
+    filter: brightness(.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ask-from);
+    outline-offset: 2px;
+  }
+}
+
+.btn-ask-sidekick__arrow {
+  display: inline-flex;
+  margin-left: .1rem;
+  transition: transform .2s ease;
+}
+
+// Light theme: the deeper day mint, as on btn-primary.
+[data-bs-theme="light"] {
+  .sidekick-card {
+    border-color: rgba($sq-light-accent, .35);
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba($sq-violet, .12), transparent 60%),
+      radial-gradient(90% 70% at 0% 0%, rgba($sq-light-accent, .10), transparent 60%),
+      var(--bs-card-bg);
+  }
+
+  .sidekick-card__dot { background: $sq-light-accent; }
+
+  .btn-ask-sidekick {
+    --ask-from: #{$sq-light-accent};
+    --ask-to: #{lighten($sq-light-teal, 12%)};
+    --ask-glow: #{rgba($sq-light-accent, .45)};
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidekick-card__dot { animation: none; }
+
+  .btn-ask-sidekick,
+  .btn-ask-sidekick__arrow { transition: none; }
+
+  .btn-ask-sidekick:hover,
+  .btn-ask-sidekick:focus-visible {
+    transform: none;
+
+    &::after { transform: translateX(-120%); transition: none; }
+    .btn-ask-sidekick__arrow { transform: none; }
+  }
+}

@@ -18,17 +18,23 @@
   <div class="card-body p-4">
     <% if final %>
       <div class="d-flex justify-content-between align-items-start gap-3" data-fold-target="header">
-        <h5 class="card-title mb-0">
-          Poll results
-          <span class="badge rounded-pill border text-body-secondary fw-medium align-middle"><%= polls.size %></span>
-        </h5>
+        <div class="d-flex align-items-center gap-2">
+          <span class="icon-tile icon-tile--mint icon-tile--sm"><%= render "shared/icons/vote" %></span>
+          <h5 class="card-title mb-0">
+            Poll results
+            <span class="badge rounded-pill border text-body-secondary fw-medium align-middle"><%= polls.size %></span>
+          </h5>
+        </div>
         <%= fold_arrow label: "poll results", open: false, controls: "#{fold_id}-body" %>
       </div>
     <% else %>
       <div class="d-flex justify-content-between align-items-start gap-3 mb-3" data-fold-group-target="header">
-        <div>
-          <h5 class="card-title mb-1">Polls</h5>
-          <p class="small text-body-secondary mb-0">Everyone ranks the options. 1st choice = most points.</p>
+        <div class="d-flex align-items-center gap-2">
+          <span class="icon-tile icon-tile--mint icon-tile--sm"><%= render "shared/icons/vote" %></span>
+          <div>
+            <h5 class="card-title mb-1">Polls</h5>
+            <p class="small text-body-secondary mb-0">Everyone ranks the options. 1st choice = most points.</p>
+          </div>
         </div>
 
         <div class="d-flex align-items-start gap-2">

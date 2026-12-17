@@ -11,10 +11,14 @@
   <%# Same rule as the dashboard's SideKick card: a GET must not create the chat. %>
   <% if show_sidekick_topbar_button? %>
     <% if @event.ai_chat.present? %>
-      <%= link_to "✦ SideKick", event_ai_chat_path(@event), class: "btn btn-sm btn-primary ms-auto" %>
+      <%= link_to event_ai_chat_path(@event), class: "btn btn-sm btn-primary btn-sidekick ms-auto" do %>
+        <%= render "shared/icons/sidekick" %> SideKick
+      <% end %>
     <% else %>
-      <%= button_to "✦ SideKick", event_ai_chat_path(@event), method: :post,
-                    class: "btn btn-sm btn-primary", form: { class: "ms-auto" } %>
+      <%= button_to event_ai_chat_path(@event), method: :post,
+                    class: "btn btn-sm btn-primary btn-sidekick", form: { class: "ms-auto" } do %>
+        <%= render "shared/icons/sidekick" %> SideKick
+      <% end %>
     <% end %>
   <% end %>
 </header>
@@ -42,12 +46,12 @@
         <div class="sidebar-section-label">This quest</div>
         <div class="sidebar-section-title text-truncate" title="<%= @event.name %>"><%= @event.name %></div>
       </div>
-      <%= sidebar_link "Overview", event_path(@event), icon: "calendar" %>
+      <%= sidebar_link "Overview", event_path(@event), icon: "dashboard" %>
       <%# A link is a GET, which must not create the chat: until it exists, the
           "Ask SideKick" button on the dashboard (a POST) is the way in.
           Finalized events have no chat page. %>
       <% if @event.ai_chat.present? && !@event.final_plan? %>
-        <%= sidebar_link "SideKick", event_ai_chat_path(@event), icon: "sparkle" %>
+        <%= sidebar_link "SideKick", event_ai_chat_path(@event), icon: "sidekick" %>
       <% end %>
     <% end %>
   </nav>

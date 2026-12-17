@@ -32,7 +32,7 @@ module ActivitiesHelper
   # The badge on an idea card: who added it.
   def activity_source_label(activity)
     if activity.ai?
-      "✦ SideKick"
+      safe_join([render("shared/icons/sidekick"), " SideKick"])
     elsif activity.guest?
       "Suggested by #{activity.suggested_by&.name || 'a guest'}"
     else
