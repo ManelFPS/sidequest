@@ -8,6 +8,10 @@ development:
 test:
   adapter: test
 
-# Uses Postgres LISTEN/NOTIFY on the main database: no extra tables or database.
+# Solid Cable: broadcasts go through the solid_cable_messages table in our main database
+# (no Redis). Not the postgresql adapter: its NOTIFY refuses messages over 8,000 bytes, and
+# SideKick replies with idea cards are bigger.
 production:
-  adapter: postgresql
+  adapter: solid_cable
+  polling_interval: 0.1.seconds
+  message_retention: 1.day
