@@ -43,7 +43,7 @@ class AiMessagesController < ApplicationController
     return unless @event.final_plan?
 
     redirect_to event_path(@event),
-                alert: "This event has already been finalized.",
+                alert: "This quest has already been finalized.",
                 status: :see_other
   end
 

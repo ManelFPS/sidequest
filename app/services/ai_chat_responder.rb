@@ -104,6 +104,8 @@ class AiChatResponder
       as many participants as possible are available.
       Reply in the language the [User message] is written in
       (English unless it is clearly another language).
+      In your replies, use the app's words: the event is a "quest",
+      activities are "ideas" and participants are "guests" (lowercase in sentences).
 
       RECOMMENDING AND ADDING ACTIVITIES
       You have three tools: suggestion, add and remove (see REMOVING ACTIVITIES below).

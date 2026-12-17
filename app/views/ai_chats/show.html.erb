@@ -23,11 +23,11 @@
         <div class="sidekick__empty" id="sidekick_empty">
           <div class="sidekick__empty-logo">✦</div>
           <h2>How can I help plan <%= @event.name %>?</h2>
-          <p>I know your group's preferences, budgets, availabilities and suggested activities.</p>
+          <p>I know your group's preferences, budgets, availabilities and suggested ideas.</p>
 
           <div class="sidekick__suggestions">
             <% [
-                 ["🎯", "Suggest 3 activities that fit everyone's budget"],
+                 ["🎯", "Suggest 3 ideas that fit everyone's budget"],
                  ["📅", "Which date works best for the group?"],
                  ["💬", "Summarize everyone's preferences"],
                  ["💰", "What is the average budget of the group?"]
@@ -75,7 +75,7 @@
         <% [
             ["📅", "Which date works best?", "Which date works best for the group?"],
             ["💬", "Summarize preferences", "Summarize everyone's preferences"],
-            ["💰", "Lowest budget?", "What is the lowest budget in the group, and which activities fit it?"]
+            ["💰", "Lowest budget?", "What is the lowest budget in the group, and which ideas fit it?"]
           ].each do |icon, label, text| %>
           <button type="button" class="sidekick__quick-chip"
                   data-action="chat#suggest"
@@ -91,7 +91,7 @@
                     data: { action: "turbo:submit-start->chat#submitting turbo:submit-end->chat#submitted" } do |f| %>
         <%= f.text_area :content,
                         rows: 1,
-                        placeholder: "Ask SideKick anything about this event…",
+                        placeholder: "Ask SideKick anything about this quest…",
                         class: "sidekick__input",
                         data: { chat_target: "input", action: "keydown->chat#keydown input->chat#resize" } %>
         <%= f.button class: "sidekick__send", data: { chat_target: "send" }, title: "Send" do %>
@@ -112,7 +112,7 @@
     <h2 class="sidekick__sidebar-title">What SideKick knows</h2>
 
     <div class="sidekick__card">
-      <h3>Event</h3>
+      <h3>Quest</h3>
       <dl class="sidekick__facts">
         <dt>Status</dt>
         <dd><span class="sidekick__badge"><%= @event.status.to_s.humanize %></span></dd>
@@ -134,7 +134,7 @@
               <% end %>
         </dd>
 
-        <dt>Activity</dt>
+        <dt>Idea</dt>
         <dd>
           <%= Activity.find_by(id: @event.selected_activity_id)&.title || "Not chosen yet" %>
         </dd>
@@ -142,7 +142,7 @@
     </div>
 
     <div class="sidekick__card">
-      <h3>Participants <span class="sidekick__count"><%= @event.participants.size %></span></h3>
+      <h3>Guests <span class="sidekick__count"><%= @event.participants.size %></span></h3>
       <% if @event.participants.any? %>
         <ul class="sidekick__people">
           <% @event.participants.each do |participant| %>
@@ -156,7 +156,7 @@
           <% end %>
         </ul>
       <% else %>
-        <p class="sidekick__muted">No participants yet.</p>
+        <p class="sidekick__muted">No guests yet.</p>
       <% end %>
     </div>
 
