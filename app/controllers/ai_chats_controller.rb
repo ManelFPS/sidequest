@@ -2,6 +2,9 @@ class AiChatsController < ApplicationController
   before_action :set_event
   before_action :ensure_event_open
   helper_method :organizer?
+  # "Try again" also asks OpenAI, so it gets the same kind of limit as new questions.
+  rate_limit to: 10, within: 1.minute, by: -> { current_user.id }, store: SIDEKICK_LIMITS, only: :retry_reply,
+             with: -> { redirect_to event_ai_chat_path(params[:event_id]), alert: "Give SideKick a minute, then try again." }
 
   def show
     # A GET must not create records: the "Ask SideKick" button POSTs to #create.
@@ -34,7 +37,7 @@ class AiChatsController < ApplicationController
     message = @ai_chat.ai_messages.find(params[:message_id])
     index = params[:index].to_i
     suggestion = message.suggestions[index]
-    return head :unprocessable_entity if suggestion.nil?
+    return head :unprocessable_entity if suggestion.nil? || suggestion["title"].blank?
 
     already_exists = @event.activities.where("LOWER(title) = ?", suggestion["title"].downcase).exists?
 

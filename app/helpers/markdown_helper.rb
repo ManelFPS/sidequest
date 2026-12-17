@@ -4,7 +4,9 @@ module MarkdownHelper
     renderer = Redcarpet::Render::HTML.new(
       filter_html: true, # ignore any raw HTML the AI writes
       hard_wrap: true,
-      safe_links_only: true
+      safe_links_only: true,
+      no_images: true # guests' answers reach the prompt: an injected image would load by itself
+                      # and could send their data to another site. Images stay plain text.
     )
     markdown = Redcarpet::Markdown.new(
       renderer,
