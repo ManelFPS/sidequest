@@ -2,15 +2,17 @@
     icons). Plain radio buttons underneath (Bootstrap's btn-check hides the dot), so it works
     with the keyboard and without JavaScript. Used by the organizer's activity form and the
     guests' "Suggest an idea" card. Locals: f (the activity form builder), hint (optional),
-    legend_class (optional: the activity form shows it as its card's title) %>
+    legend_class (optional: the activity form shows it as its card's title),
+    fill (optional: the picker fills its card's height, the tiles centred in what's left, so the extra
+    space is shared between above and below the tiles instead of all under them) %>
 <% chosen = f.object.category.presence || "other" %>
-<fieldset class="mb-3">
+<fieldset class="<%= local_assigns[:fill] ? "d-flex flex-column flex-grow-1 mb-0" : "mb-3" %>">
   <legend class="<%= local_assigns[:legend_class] || "form-label fs-6 mb-1" %>">Kind of activity</legend>
   <% if local_assigns[:hint] %>
     <p class="form-text mt-0 mb-2"><%= hint %></p>
   <% end %>
 
-  <div class="category-picker">
+  <div class="category-picker <%= "my-auto" if local_assigns[:fill] %>">
     <% Activity::CATEGORIES.each do |key, category| %>
       <%= f.radio_button :category, key, class: "btn-check", checked: key == chosen %>
       <%= f.label :category, value: key, class: "category-picker__option" do %>
