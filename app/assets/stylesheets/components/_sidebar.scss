@@ -118,7 +118,6 @@
 }
 
 .sidebar-user {
-  margin-top: auto; // pushes the card to the bottom
   display: flex;
   align-items: center;
   gap: .75rem;
@@ -182,13 +181,3 @@
 }
 
 .min-w-0 { min-width: 0; }
-
-// The theme switch in the sidebar: square, like everything else here.
-// (Two classes, to win over .theme-toggle in _theme.scss, which is imported later.)
-.theme-toggle.theme-toggle--pixel {
-  grid-template-columns: repeat(2, 33px);
-  border: 3px solid var(--bs-border-color);
-  border-radius: 0;
-
-  &::before { width: 33px; border-radius: 0; }
-}

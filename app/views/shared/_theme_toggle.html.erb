@@ -1,14 +1,52 @@
-<%# The light/dark switch (styles: components/_theme.scss, logic: theme_controller.js).
-    Locals: css_class (optional, extra classes such as "theme-toggle--corner"),
-            pixel (optional: pixel-art sun and moon, for the sidebar) %>
+<%# The light/dark switch: a floor lamp with a pull chain. Lamp on = light theme, lamp off = dark
+    theme. Click it, or drag the chain down and let go (styles: components/_theme_lamp.scss,
+    logic: theme_controller.js). One per page, because of the ids of its gradients.
+    Locals: css_class (optional, extra classes such as "theme-toggle--corner") %>
 <button type="button"
         class="theme-toggle <%= local_assigns[:css_class] %>"
         role="switch"
         aria-checked="<%= chosen_theme != "light" %>"
         aria-label="Dark theme"
-        title="Switch light and dark theme"
+        title="Pull the chain to switch light and dark theme"
         data-controller="theme"
-        data-action="theme#toggle">
-  <span class="theme-toggle__icon theme-toggle__icon--sun"><%= local_assigns[:pixel] ? pixel_art("sun") : render("shared/icons/sun") %></span>
-  <span class="theme-toggle__icon theme-toggle__icon--moon"><%= local_assigns[:pixel] ? pixel_art("moon") : render("shared/icons/moon") %></span>
+        data-action="theme#click pointerdown->theme#grab pointermove->theme#pull pointerup->theme#release pointercancel->theme#letGo">
+  <span class="lamp-beam" data-theme-target="light"></span>
+  <svg class="lamp" viewBox="0 0 72 142" aria-hidden="true">
+    <defs>
+      <linearGradient id="lamp-shade-off"><stop offset="0" stop-color="#4d465f"/><stop offset=".5" stop-color="#8f8397"/><stop offset="1" stop-color="#4d465f"/></linearGradient>
+      <linearGradient id="lamp-shade-on"><stop offset="0" stop-color="#d99f63"/><stop offset=".45" stop-color="#ffdda6"/><stop offset="1" stop-color="#dba367"/></linearGradient>
+      <linearGradient id="lamp-shade-glow" x2="0" y2="1"><stop offset=".3" stop-color="#fff3d6" stop-opacity="0"/><stop offset="1" stop-color="#fff3d6" stop-opacity=".85"/></linearGradient>
+      <linearGradient id="lamp-metal"><stop offset="0" class="lamp-metal-edge"/><stop offset=".35" class="lamp-metal-shine"/><stop offset="1" class="lamp-metal-edge"/></linearGradient>
+      <linearGradient id="lamp-brass"><stop offset="0" stop-color="#8a6526"/><stop offset=".4" stop-color="#f0cf85"/><stop offset="1" stop-color="#8a6526"/></linearGradient>
+    </defs>
+
+    <%# Base, pole and brass rings %>
+    <ellipse cx="36" cy="135.5" rx="19" ry="5" class="lamp-foot"/>
+    <ellipse cx="36" cy="133.5" rx="19" ry="4.6" fill="url(#lamp-metal)"/>
+    <rect x="34" y="52" width="4" height="81" fill="url(#lamp-metal)"/>
+    <rect x="32.8" y="50" width="6.4" height="4" rx="1" fill="url(#lamp-brass)"/>
+    <rect x="33" y="90" width="6" height="4" rx="1" fill="url(#lamp-brass)"/>
+    <rect x="32.5" y="128.5" width="7" height="4" rx="1" fill="url(#lamp-brass)"/>
+
+    <%# The chain starts inside the shade, so there is more of it to pull out %>
+    <g class="lamp-chain" data-theme-target="chain">
+      <path d="M53 14V78" class="lamp-beads"/>
+      <path d="M53 77c2.4 2 2.8 8 2 10h-4c-.8-2-.4-8 2-10z" fill="url(#lamp-brass)"/>
+    </g>
+
+    <circle cx="36" cy="45" r="6.5" class="lamp-bulb"/>
+    <path d="M22 5q14-4 28 0l14 32q-28 9-56 0z" fill="url(#lamp-shade-off)"/>
+    <ellipse cx="36" cy="37.4" rx="27.6" ry="4.4" class="lamp-inside"/>
+
+    <g class="lamp-lit" data-theme-target="light">
+      <circle cx="36" cy="45" r="6.5" fill="#ffe9bd"/>
+      <path d="M22 5q14-4 28 0l14 32q-28 9-56 0z" fill="url(#lamp-shade-on)"/>
+      <path d="M22 5q14-4 28 0l14 32q-28 9-56 0z" fill="url(#lamp-shade-glow)"/>
+      <ellipse cx="36" cy="37.4" rx="27.6" ry="4.4" fill="#fffaf0"/>
+      <g class="lamp-dust" fill="#f2b75c">
+        <path d="M14 70h1.6v1.6h-1.6z"/><path d="M60 96h2v2h-2z"/><path d="M22 104h1.4v1.4h-1.4z"/><path d="M47 112h1.6v1.6h-1.6z"/>
+      </g>
+    </g>
+  </svg>
+  <span class="lamp-hint" aria-hidden="true"><span class="lamp-hint__on">Pull for light</span><span class="lamp-hint__off">Pull for dark</span></span>
 </button>
