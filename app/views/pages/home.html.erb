@@ -37,8 +37,6 @@
         <div class="col"><%= render "pages/quest_card", event: event %></div>
       <% end %>
 
-      <div class="col"><%= render "pages/inspiration_card", groups: @groups %></div>
-
       <% quests.drop(3).each do |event| %>
         <div class="col"><%= render "pages/quest_card", event: event %></div>
       <% end %>
