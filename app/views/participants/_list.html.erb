@@ -66,7 +66,8 @@
                 <li>
                   <%= button_to regenerate_access_event_participant_path(event, participant),
                                 method: :patch, class: "dropdown-item d-flex align-items-center gap-2",
-                                form: { data: { turbo_confirm: "The old link will stop working. Continue?" } } do %>
+                                form: { data: { turbo_confirm: "The old link will stop working. Continue?",
+                                                confirm_button: "Continue", confirm_positive: true } } do %>
                     <%= render "shared/icons/refresh" %> New link
                   <% end %>
                 </li>

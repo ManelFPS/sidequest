@@ -59,7 +59,8 @@
         <%= button_to "Undo finalize", reopen_event_path(@event),
                       method: :patch,
                       class: "btn btn-link link-secondary text-decoration-none px-0",
-                      form: { data: { turbo_confirm: "Reopen this quest? Voting reopens and everyone's Going / Maybe / Can't replies are cleared. You can finalize again afterwards." } } %>
+                      form: { data: { turbo_confirm: "Reopen this quest? Voting reopens and everyone's Going / Maybe / Can't replies are cleared. You can finalize again afterwards.",
+                                      confirm_button: "Reopen", confirm_positive: true } } %>
       <% end %>
       <%= render "events/delete_button", event: @event %>
     </div>
