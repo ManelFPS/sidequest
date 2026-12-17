@@ -33,4 +33,12 @@ class LaunchChecklistTest < ActionDispatch::IntegrationTest
     end
     assert Rails.root.join("public/images/logo-dark.png").exist?
   end
+
+  test "the share image is 1200×630 and under 1 MB" do
+    path = Rails.root.join("public/images/og-image.png")
+    image = Vips::Image.new_from_file(path.to_s)
+
+    assert_equal [1200, 630], [image.width, image.height]
+    assert_operator path.size, :<, 1.megabyte
+  end
 end
