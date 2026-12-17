@@ -4,6 +4,8 @@ class Participant < ApplicationRecord
   has_secure_token :token, length: 24
 
   belongs_to :event
+  # Live refresh (Event#live_stream): the open dashboard and guest pages reload themselves. Answers, RSVP, ratings.
+  after_commit -> { event&.refresh_live_pages }
   belongs_to :user, optional: true
 
   has_many :availabilities, -> { order(:available_on) }, dependent: :destroy, inverse_of: :participant

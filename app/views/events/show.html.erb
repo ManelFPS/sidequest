@@ -4,6 +4,8 @@
 <% content_for :head do %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
+<%# Reloads by itself when guests answer, vote or reply (Event#live_stream). %>
+<%= turbo_stream_from(*@event.live_stream) %>
 
 <div class="container py-4">
   <%= link_to "← #{@event.group.name}", group_path(@event.group),

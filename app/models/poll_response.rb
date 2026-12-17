@@ -2,6 +2,8 @@
 class PollResponse < ApplicationRecord
   belongs_to :poll
   belongs_to :participant
+  # Live refresh (Event#live_stream): the open dashboard and guest pages reload themselves. Votes.
+  after_commit -> { poll&.event&.refresh_live_pages }
 
   has_many :poll_choices, -> { order(:rank) }, dependent: :destroy, inverse_of: :poll_response
   # The voting form will send one row per option; a blank rank means "not ranked".
