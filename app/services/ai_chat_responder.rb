@@ -158,11 +158,12 @@ class AiChatResponder
       Selected activity: #{selected_activity_title || 'none yet'}
 
       LOCATION
-      Where the group wants to do activities: #{event_location_text}
+      Where the group wants to do activities: #{location_for_ai}
       Only suggest venues in this location. If several places are listed,
       prefer the one most participants chose, or suggest options in each.
-      If the location is "unknown", ask the user which city or area the group
-      is in before suggesting specific venues.
+      If the location is "unknown" and the user hasn't named a city or area in
+      this chat, ask which city or area the group is in before suggesting
+      specific venues.
 
       PARTICIPANTS (#{@event.participants.count})
       #{participants_text}
@@ -192,7 +193,7 @@ class AiChatResponder
     <<~MSG
       [Live event data – replaces anything said earlier in this conversation]
       Group budget: #{budget_summary}
-      Location: #{event_location_text}
+      Location: #{location_for_ai}
 
       Activities right now (#{@event.activities.count}):
       #{activities_text}
@@ -275,6 +276,14 @@ class AiChatResponder
                                           .join(", ")
                                end
                              end
+  end
+
+  # What the AI is told about the location. When nobody has given one, a city the organizer
+  # names in the chat counts (otherwise "unknown" in the live data overrides the chat history).
+  def location_for_ai
+    return event_location_text unless event_location_text == "unknown"
+
+    "unknown – if the user named a city or area in this chat, use that"
   end
 
   def budget_summary
