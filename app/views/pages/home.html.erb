@@ -1,15 +1,12 @@
 <%# Signed out: the landing page with the sign-in card (#36). Signed in: Home, after Manuel's
-    mockup (16 Dec): the banner with the greeting, upcoming quests as cards with the
-    inspiration card in 4th place, then the groups. Styles: components/_home.scss. %>
+    mockup (16 Dec): the banner with the greeting, upcoming quests as cards
+    (the inspiration card was taken off on 17 Dec), then the groups. Styles: components/_home.scss. %>
 <% if user_signed_in? %>
 <% content_for :meta_title, "Your home" %>
 <div class="container py-4">
   <%# Nicole's banner (the picture has only the logo and the scene; the text is ours, on the
       sky on its left). It covers the box from the right, so the friends and tent stay in view. %>
-  <section class="home-banner mb-5"
-          data-controller="theme-banner"
-          data-theme-banner-dark-value="<%= asset_path('sidequest_banner.webp') %>"
-          data-theme-banner-light-value="<%= asset_path('sidequest_banner_light.png')%>">
+  <section class="home-banner mb-5">
     <div class="home-banner__text">
       <h1 class="home-banner__title mb-1">
         <%= home_greeting %>, <span class="text-primary"><%= current_user.name.presence || current_user.email.split("@").first %></span>
@@ -22,11 +19,10 @@
   <section class="mb-5">
     <h2 class="h4 fw-bold mb-3">Upcoming quests</h2>
 
-    <%# The inspiration card takes the 4th place: after the first three quests, or after fewer. %>
     <% quests = @upcoming_events.to_a %>
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
       <% if quests.empty? %>
-        <div class="col col-lg-9">
+        <div class="col-12">
           <div class="card h-100">
             <div class="card-body p-4 d-flex flex-column justify-content-center">
               <h3 class="h5">Nothing planned yet!</h3>
@@ -36,11 +32,7 @@
         </div>
       <% end %>
 
-      <% quests.first(3).each do |event| %>
-        <div class="col"><%= render "pages/quest_card", event: event %></div>
-      <% end %>
-
-      <% quests.drop(3).each do |event| %>
+      <% quests.each do |event| %>
         <div class="col"><%= render "pages/quest_card", event: event %></div>
       <% end %>
     </div>

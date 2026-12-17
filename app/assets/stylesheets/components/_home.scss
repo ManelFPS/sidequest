@@ -2,8 +2,15 @@
 
 // Nicole's banner: the scene covers the box from the right (friends and tent stay in view);
 // the text sits on the sky on the left, with a shade behind it so it stays readable when the
-// box is narrow and the scene slides under the text. Always dark, in both themes.
+// box is narrow and the scene slides under the text. The text stays light in both themes;
+// light mode swaps in a daytime picture (plain CSS, so the right one shows from the first paint).
 .home-banner {
+  --home-banner-image: #{image-url("sidequest_banner.webp")};
+
+  [data-bs-theme="light"] & {
+    --home-banner-image: #{image-url("sidequest_banner_light.webp")};
+  }
+
   display: flex;
   align-items: center;
   min-height: clamp(240px, 26vw, 340px);

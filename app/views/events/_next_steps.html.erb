@@ -3,7 +3,7 @@
     Locals: event %>
 <nav class="planning-steps" aria-label="Planning steps">
   <% planning_steps(event).each_with_index do |step, index| %>
-    <%= link_to "#{step[:anchor]}",
+    <%= link_to "##{step[:anchor]}",
                 class: "planning-step-card #{'is-active' if step[:next]} #{'is-done' if step[:state] == :done}",
                 aria: { current: (step[:next] ? "step" : nil) } do %>
 
