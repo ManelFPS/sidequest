@@ -4,14 +4,17 @@ import "controllers"
 import "@popperjs/core"
 import "bootstrap"
 
-// Replaces the browser's confirm() for every data-turbo-confirm in the app
-function confirmDialog(message, element) {
+// Replaces the browser's confirm() for every data-turbo-confirm in the app. Next to it, on the
+// form or its button: data-confirm-button is the button's text, and data-confirm-positive is
+// for good news: a mint button and no bin.
+function confirmDialog(message, form, submitter) {
   const dialog = document.getElementById("turbo-confirm")
   if (!dialog) return Promise.resolve(window.confirm(message))
 
   dialog.querySelector("[data-confirm-message]").textContent = message
-  dialog.querySelector("[data-confirm-button]").textContent =
-    element?.dataset.confirmButton || "Remove"
+  const options = { ...form?.dataset, ...submitter?.dataset }
+  dialog.querySelector("[data-confirm-button]").textContent = options.confirmButton || "Remove"
+  dialog.classList.toggle("confirm-dialog--positive", "confirmPositive" in options)
 
   dialog.returnValue = ""
   dialog.showModal()
