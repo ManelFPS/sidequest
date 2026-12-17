@@ -2,11 +2,12 @@
     can re-render events/show with validation errors. The form is folded (fold_controller.js)
     so the right column fits the screen; the suggestion stays visible above it. It opens
     from the step strip's link, and by itself when finalizing failed (to show the errors).
-    Opening it doesn't scroll the column: that would push the SideKick card out of view. %>
+    Opening it scrolls its bottom ("Finalize quest") into view; the SideKick card shrinks to its
+    title meanwhile (pages/_event_dashboard.scss), so the column has less to scroll. %>
 <% ready = @event.activities.any? %>
 <% failed = @event.errors.any? %>
 <% fold_data = { controller: "fold", action: "click->fold#click", fold_open: failed,
-                 fold_key_value: "make-it-final-#{@event.id}", fold_forced_value: failed } %>
+                 fold_key_value: "make-it-final-#{@event.id}", fold_forced_value: failed, fold_scroll_value: true } %>
 <%= tag.section class: "card dashboard-anchor", id: "make-it-final", data: (ready ? fold_data : {}) do %>
   <div class="card-body p-4">
     <% if ready %>
@@ -63,10 +64,7 @@
                       }
                     } %>
 
-        <p class="small text-body-secondary">
-          Any of the ideas, on a day inside the planning window.
-          Not everyone has to have answered.
-        </p>
+        <p class="small text-body-secondary">Not everyone has to have answered.</p>
 
         <%= f.submit "Finalize quest",
                      class: "btn btn-primary w-100",
